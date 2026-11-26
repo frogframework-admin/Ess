@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:EssApp.ViewModels"
+             x:Class="EssApp.Views.LoginPage"
+             x:DataType="vm:LoginViewModel"
+             Shell.NavBarIsVisible="False"
+             BackgroundColor="{StaticResource Primary}">
+
+    <ScrollView>
+        <VerticalStackLayout>
+            <!-- Header -->
+            <VerticalStackLayout Padding="28,72,28,40" Spacing="6">
+                <Border WidthRequest="64" HeightRequest="64" HorizontalOptions="Start"
+                        BackgroundColor="White" StrokeThickness="0" StrokeShape="RoundRectangle 18">
+                    <Label Text="ESS" FontSize="20" FontAttributes="Bold"
+                           TextColor="{StaticResource Primary}"
+                           HorizontalOptions="Center" VerticalOptions="Center" />
+                </Border>
+                <Label Text="Employee Self Service" FontSize="26" FontAttributes="Bold"
+                       TextColor="White" Margin="0,16,0,0" />
+                <Label Text="Kelola absensi, cuti, dan slip gaji Anda dalam satu aplikasi."
+                       TextColor="White" Opacity="0.85" />
+            </VerticalStackLayout>
+
+            <!-- Form -->
+            <Border BackgroundColor="{StaticResource PageBackground}" StrokeThickness="0"
+                    StrokeShape="RoundRectangle 28,28,0,0" Padding="24,32"
+                    MinimumHeightRequest="560">
+                <VerticalStackLayout Spacing="18">
+                    <Label Text="Masuk ke akun Anda" Style="{StaticResource HeadlineLabel}" />
+
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="NIK / Email" Style="{StaticResource FieldLabel}" />
+                        <Border Style="{StaticResource InputBorder}">
+                            <Entry Text="{Binding Username}" Placeholder="contoh: EMP001"
+                                   Keyboard="Email" ReturnType="Next" IsSpellCheckEnabled="False" />
+                        </Border>
+                    </VerticalStackLayout>
+
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="Password" Style="{StaticResource FieldLabel}" />
+                        <Border Style="{StaticResource InputBorder}">
+                            <Entry Text="{Binding Password}" Placeholder="Masukkan password"
+                                   IsPassword="True" ReturnType="Go"
+                                   ReturnCommand="{Binding LoginCommand}" />
+                        </Border>
+                    </VerticalStackLayout>
+
+                    <Label Text="{Binding ErrorMessage}" TextColor="{StaticResource Danger}"
+                           IsVisible="{Binding HasError}" />
+
+                    <Button Text="Masuk" Command="{Binding LoginCommand}" />
+
+                    <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
+
+                    <VerticalStackLayout IsVisible="{Binding IsDemoMode}" Spacing="2">
+                        <Label Text="Mode demo (password: password)" Style="{StaticResource CaptionLabel}"
+                               HorizontalOptions="Center" FontAttributes="Bold" />
+                        <Label Text="Karyawan: EMP001 • Atasan: MGR001" Style="{StaticResource CaptionLabel}"
+                               HorizontalOptions="Center" />
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

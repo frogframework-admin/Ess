@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="EssApp.csproj">
+    <Deploy Solution="Debug|*" />
+  </Project>
+</Solution>

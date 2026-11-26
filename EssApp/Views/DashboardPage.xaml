@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:EssApp.ViewModels"
+             xmlns:models="clr-namespace:EssApp.Models"
+             x:Class="EssApp.Views.DashboardPage"
+             x:DataType="vm:DashboardViewModel"
+             Title="Beranda"
+             Shell.NavBarIsVisible="False">
+
+    <RefreshView IsRefreshing="{Binding IsRefreshing}" Command="{Binding RefreshCommand}">
+        <ScrollView>
+            <VerticalStackLayout Spacing="16" Padding="0,0,0,24">
+
+                <!-- Header profil -->
+                <Border BackgroundColor="{StaticResource Primary}" StrokeThickness="0"
+                        StrokeShape="RoundRectangle 0,0,28,28" Padding="20,48,20,28">
+                    <Grid ColumnDefinitions="*,Auto,Auto" RowDefinitions="Auto,Auto,Auto" RowSpacing="2" ColumnSpacing="10">
+                        <Label Text="{Binding Greeting}" TextColor="White" Opacity="0.85" />
+                        <Label Grid.Row="1" Text="{Binding EmployeeName}" TextColor="White"
+                               FontSize="22" FontAttributes="Bold" />
+                        <Label Grid.Row="2" Text="{Binding PositionText}" TextColor="White"
+                               Opacity="0.85" FontSize="13" />
+                        <!-- Lonceng notifikasi -->
+                        <Grid Grid.Column="1" Grid.RowSpan="3" WidthRequest="48" HeightRequest="48" VerticalOptions="Center">
+                            <Grid.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding OpenNotificationsCommand}" />
+                            </Grid.GestureRecognizers>
+                            <Border BackgroundColor="#33FFFFFF" StrokeThickness="0" StrokeShape="RoundRectangle 24">
+                                <Label Text="🔔" FontSize="20" HorizontalOptions="Center" VerticalOptions="Center" />
+                            </Border>
+                            <Border IsVisible="{Binding HasUnread}" BackgroundColor="{StaticResource Danger}"
+                                    StrokeThickness="2" Stroke="{StaticResource Primary}" StrokeShape="RoundRectangle 10"
+                                    MinimumWidthRequest="20" HeightRequest="20" Padding="5,0"
+                                    HorizontalOptions="End" VerticalOptions="Start" Margin="0,-4,-4,0">
+                                <Label Text="{Binding UnreadBadgeText}" TextColor="White" FontSize="10" FontAttributes="Bold"
+                                       HorizontalOptions="Center" VerticalOptions="Center" />
+                            </Border>
+                        </Grid>
+
+                        <Border Grid.Column="2" Grid.RowSpan="3" WidthRequest="52" HeightRequest="52"
+                                StrokeShape="RoundRectangle 26" BackgroundColor="White"
+                                StrokeThickness="0" VerticalOptions="Center">
+                            <Label Text="{Binding Initials}" TextColor="{StaticResource Primary}"
+                                   FontAttributes="Bold" FontSize="18"
+                                   HorizontalOptions="Center" VerticalOptions="Center" />
+                        </Border>
+                    </Grid>
+                </Border>
+
+                <!-- Absensi hari ini -->
+                <Border Style="{StaticResource Card}" Margin="16,0">
+                    <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" RowSpacing="2">
+                        <Label Text="Absensi Hari Ini" Style="{StaticResource CaptionLabel}" />
+                        <Label Grid.Row="1" Text="{Binding TodayAttendanceText}"
+                               Style="{StaticResource TitleLabel}" />
+                        <Button Grid.Column="1" Grid.RowSpan="2" Text="Buka"
+                                Style="{StaticResource SecondaryButton}"
+                                Command="{Binding GoToAttendanceCommand}"
+                                HeightRequest="40" Padding="18,0" VerticalOptions="Center" />
+                    </Grid>
+                </Border>
+
+                <!-- Persetujuan tim (khusus atasan) -->
+                <Border Style="{StaticResource Card}" Margin="16,0" IsVisible="{Binding IsManager}"
+                        BackgroundColor="#FFF7ED" Stroke="#FED7AA">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding GoToApprovalsCommand}" />
+                    </Border.GestureRecognizers>
+                    <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" RowSpacing="2">
+                        <Label Text="Persetujuan Tim (Cuti &amp; Klaim)" Style="{StaticResource CaptionLabel}" />
+                        <Label Grid.Row="1" Style="{StaticResource TitleLabel}"
+                               Text="{Binding PendingApprovalCount, StringFormat='{0} pengajuan menunggu Anda'}" />
+                        <Button Grid.Column="1" Grid.RowSpan="2" Text="Tinjau" HeightRequest="40"
+                                Padding="18,0" VerticalOptions="Center" BackgroundColor="{StaticResource Warning}"
+                                Command="{Binding GoToApprovalsCommand}" />
+                    </Grid>
+                </Border>
+
+                <!-- Ringkasan cuti -->
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="12" Margin="16,0">
+                    <Border Style="{StaticResource Card}">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding GoToLeaveCommand}" />
+                        </Border.GestureRecognizers>
+                        <VerticalStackLayout Spacing="4">
+                            <Label Text="Sisa Cuti Tahunan" Style="{StaticResource CaptionLabel}" />
+                            <Label Text="{Binding AnnualLeaveRemaining, StringFormat='{0} hari'}"
+                                   Style="{StaticResource StatValueLabel}" />
+                        </VerticalStackLayout>
+                    </Border>
+                    <Border Grid.Column="1" Style="{StaticResource Card}">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding GoToLeaveCommand}" />
+                        </Border.GestureRecognizers>
+                        <VerticalStackLayout Spacing="4">
+                            <Label Text="Menunggu Persetujuan" Style="{StaticResource CaptionLabel}" />
+                            <Label Text="{Binding PendingLeaveCount, StringFormat='{0} pengajuan'}"
+                                   Style="{StaticResource StatValueLabel}" />
+                        </VerticalStackLayout>
+                    </Border>
+                </Grid>
+
+                <!-- Slip gaji terakhir -->
+                <Border Style="{StaticResource Card}" Margin="16,0">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding GoToPayslipCommand}" />
+                    </Border.GestureRecognizers>
+                    <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" RowSpacing="2">
+                        <Label Text="{Binding LatestPayslipPeriod, StringFormat='Gaji bersih {0}'}"
+                               Style="{StaticResource CaptionLabel}" />
+                        <Label Grid.Row="1" Text="{Binding LatestNetPay, StringFormat='{0:C0}'}"
+                               Style="{StaticResource StatValueLabel}" />
+                        <Label Grid.Column="1" Grid.RowSpan="2" Text="›" FontSize="28"
+                               TextColor="{StaticResource Gray400}" VerticalOptions="Center" />
+                    </Grid>
+                </Border>
+
+                <!-- Menu cepat -->
+                <Label Text="Menu Cepat" Style="{StaticResource TitleLabel}" Margin="16,8,16,0" />
+                <Grid ColumnDefinitions="*,*,*" ColumnSpacing="10" Margin="16,0">
+                    <Button Text="Ajukan Cuti" FontSize="13" Padding="4,0" Command="{Binding RequestLeaveCommand}" />
+                    <Button Grid.Column="1" Text="Klaim Biaya" FontSize="13" Padding="4,0"
+                            Style="{StaticResource SecondaryButton}"
+                            Command="{Binding GoToClaimsCommand}" />
+                    <Button Grid.Column="2" Text="Slip Gaji" FontSize="13" Padding="4,0"
+                            Style="{StaticResource SecondaryButton}"
+                            Command="{Binding GoToPayslipCommand}" />
+                </Grid>
+
+                <!-- Pengumuman -->
+                <Label Text="Pengumuman" Style="{StaticResource TitleLabel}" Margin="16,8,16,0" />
+                <VerticalStackLayout Spacing="12" Margin="16,0"
+                                     BindableLayout.ItemsSource="{Binding Announcements}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="models:Announcement">
+                            <Border Style="{StaticResource Card}">
+                                <VerticalStackLayout Spacing="4">
+                                    <Label Text="{Binding Title}" FontAttributes="Bold" FontSize="15" />
+                                    <Label Text="{Binding DateText}" Style="{StaticResource CaptionLabel}" />
+                                    <Label Text="{Binding Content}" MaxLines="3"
+                                           LineBreakMode="TailTruncation" />
+                                </VerticalStackLayout>
+                            </Border>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                    <BindableLayout.EmptyView>
+                        <Label Text="Belum ada pengumuman." Style="{StaticResource CaptionLabel}" />
+                    </BindableLayout.EmptyView>
+                </VerticalStackLayout>
+            </VerticalStackLayout>
+        </ScrollView>
+    </RefreshView>
+</ContentPage>

@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:EssApp.ViewModels"
+             xmlns:models="clr-namespace:EssApp.Models"
+             x:Class="EssApp.Views.AttendancePage"
+             x:DataType="vm:AttendanceViewModel"
+             Title="Absensi">
+
+    <Grid RowDefinitions="Auto,Auto,*" Padding="16" RowSpacing="14">
+
+        <!-- Jam & tombol clock in/out -->
+        <Border Style="{StaticResource Card}" BackgroundColor="{StaticResource Primary}"
+                StrokeThickness="0" Padding="20">
+            <VerticalStackLayout Spacing="14">
+                <VerticalStackLayout HorizontalOptions="Center">
+                    <Label Text="{Binding CurrentTime}" FontSize="40" FontAttributes="Bold"
+                           TextColor="White" HorizontalOptions="Center" />
+                    <Label Text="{Binding CurrentDate}" TextColor="White" Opacity="0.85"
+                           HorizontalOptions="Center" />
+                </VerticalStackLayout>
+
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                    <Border BackgroundColor="#26FFFFFF" StrokeThickness="0"
+                            StrokeShape="RoundRectangle 12" Padding="12">
+                        <VerticalStackLayout>
+                            <Label Text="Clock In" TextColor="White" Opacity="0.85" FontSize="12" />
+                            <Label Text="{Binding ClockInText}" TextColor="White"
+                                   FontSize="22" FontAttributes="Bold" />
+                        </VerticalStackLayout>
+                    </Border>
+                    <Border Grid.Column="1" BackgroundColor="#26FFFFFF" StrokeThickness="0"
+                            StrokeShape="RoundRectangle 12" Padding="12">
+                        <VerticalStackLayout>
+                            <Label Text="Clock Out" TextColor="White" Opacity="0.85" FontSize="12" />
+                            <Label Text="{Binding ClockOutText}" TextColor="White"
+                                   FontSize="22" FontAttributes="Bold" />
+                        </VerticalStackLayout>
+                    </Border>
+                </Grid>
+
+                <Button Text="Clock In" IsVisible="{Binding CanClockIn}"
+                        Command="{Binding ClockInCommand}"
+                        BackgroundColor="White" TextColor="{StaticResource Primary}" />
+                <Button Text="Clock Out" IsVisible="{Binding CanClockOut}"
+                        Command="{Binding ClockOutCommand}"
+                        BackgroundColor="White" TextColor="{StaticResource Danger}" />
+                <Label Text="✓ Absensi hari ini sudah lengkap" IsVisible="{Binding IsDoneToday}"
+                       TextColor="White" FontAttributes="Bold" HorizontalOptions="Center" />
+                <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" Color="White" />
+            </VerticalStackLayout>
+        </Border>
+
+        <!-- Navigasi bulan -->
+        <Grid Grid.Row="1" ColumnDefinitions="Auto,*,Auto">
+            <Button Text="‹" Style="{StaticResource SecondaryButton}" WidthRequest="44"
+                    Padding="0" FontSize="22" Command="{Binding PreviousMonthCommand}" />
+            <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
+                <Label Text="{Binding MonthText}" Style="{StaticResource TitleLabel}"
+                       HorizontalOptions="Center" />
+                <Label Text="{Binding SummaryText}" Style="{StaticResource CaptionLabel}"
+                       HorizontalOptions="Center" />
+            </VerticalStackLayout>
+            <Button Grid.Column="2" Text="›" Style="{StaticResource SecondaryButton}"
+                    WidthRequest="44" Padding="0" FontSize="22"
+                    Command="{Binding NextMonthCommand}" />
+        </Grid>
+
+        <!-- Riwayat -->
+        <RefreshView Grid.Row="2" IsRefreshing="{Binding IsRefreshing}" Command="{Binding RefreshCommand}">
+            <CollectionView ItemsSource="{Binding History}" SelectionMode="None">
+                <CollectionView.ItemsLayout>
+                    <LinearItemsLayout Orientation="Vertical" ItemSpacing="8" />
+                </CollectionView.ItemsLayout>
+                <CollectionView.EmptyView>
+                    <Label Text="Tidak ada data absensi di bulan ini." Style="{StaticResource CaptionLabel}"
+                           HorizontalOptions="Center" Margin="0,24" />
+                </CollectionView.EmptyView>
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="models:AttendanceRecord">
+                        <Border Style="{StaticResource Card}" Padding="14,12">
+                            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="18">
+                                <VerticalStackLayout VerticalOptions="Center">
+                                    <Label Text="{Binding DayText}" FontAttributes="Bold" />
+                                    <Label Text="{Binding StatusText}" FontSize="12"
+                                           TextColor="{StaticResource Success}">
+                                        <Label.Triggers>
+                                            <DataTrigger TargetType="Label" Binding="{Binding IsLate}" Value="True">
+                                                <Setter Property="TextColor" Value="{StaticResource Warning}" />
+                                            </DataTrigger>
+                                        </Label.Triggers>
+                                    </Label>
+                                </VerticalStackLayout>
+                                <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
+                                    <Label Text="Masuk" Style="{StaticResource CaptionLabel}" />
+                                    <Label Text="{Binding ClockInText}" FontAttributes="Bold" />
+                                </VerticalStackLayout>
+                                <VerticalStackLayout Grid.Column="2" VerticalOptions="Center">
+                                    <Label Text="Pulang" Style="{StaticResource CaptionLabel}" />
+                                    <Label Text="{Binding ClockOutText}" FontAttributes="Bold" />
+                                </VerticalStackLayout>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </RefreshView>
+    </Grid>
+</ContentPage>

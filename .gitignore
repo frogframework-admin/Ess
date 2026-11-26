@@ -1,0 +1,25 @@
+# Build & IDE artifacts
+bin/
+obj/
+.vs/
+.vscode/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.DotSettings.user
+
+# .NET MAUI / Mobile packages
+*.apk
+*.aab
+*.ipa
+*.msix
+*.msixbundle
+*.appx
+AppPackages/
+BundleArtifacts/
+
+# Logs & OS files
+*.log
+.DS_Store
+Thumbs.db

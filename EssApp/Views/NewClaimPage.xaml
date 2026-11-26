@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:EssApp.ViewModels"
+             x:Class="EssApp.Views.NewClaimPage"
+             x:DataType="vm:NewClaimViewModel"
+             Title="Ajukan Klaim">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="18">
+
+            <!-- Jenis -->
+            <VerticalStackLayout Spacing="6">
+                <Label Text="Jenis Klaim" Style="{StaticResource FieldLabel}" />
+                <Border Style="{StaticResource InputBorder}">
+                    <Picker Title="Pilih jenis klaim" ItemsSource="{Binding ClaimTypes}"
+                            SelectedItem="{Binding SelectedType}" />
+                </Border>
+                <Label Text="{Binding LimitInfo}" Style="{StaticResource CaptionLabel}" />
+            </VerticalStackLayout>
+
+            <!-- Tanggal & nominal -->
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="Tanggal Transaksi" Style="{StaticResource FieldLabel}" />
+                    <Border Style="{StaticResource InputBorder}">
+                        <DatePicker Date="{Binding ExpenseDate}" MinimumDate="{Binding MinDate}"
+                                    MaximumDate="{Binding MaxDate}" Format="dd MMM yyyy" />
+                    </Border>
+                </VerticalStackLayout>
+                <VerticalStackLayout Grid.Column="1" Spacing="6">
+                    <Label Text="Nominal (Rp)" Style="{StaticResource FieldLabel}" />
+                    <Border Style="{StaticResource InputBorder}">
+                        <Entry Text="{Binding AmountText}" Keyboard="Numeric" Placeholder="0" />
+                    </Border>
+                    <Label Text="{Binding AmountPreview}" Style="{StaticResource CaptionLabel}"
+                           TextColor="{StaticResource Primary}" FontAttributes="Bold" />
+                </VerticalStackLayout>
+            </Grid>
+
+            <!-- Keterangan -->
+            <VerticalStackLayout Spacing="6">
+                <Label Text="Keterangan" Style="{StaticResource FieldLabel}" />
+                <Border Style="{StaticResource InputBorder}" Padding="10,4">
+                    <Editor Text="{Binding Description}" HeightRequest="90" MaxLength="300"
+                            Placeholder="Contoh: Taksi ke kantor klien PT ABC (pulang-pergi)" />
+                </Border>
+            </VerticalStackLayout>
+
+            <!-- Bukti -->
+            <VerticalStackLayout Spacing="8">
+                <Label Text="Bukti Transaksi" Style="{StaticResource FieldLabel}" />
+
+                <!-- Belum ada bukti -->
+                <Border Style="{StaticResource Card}" StrokeDashArray="4,3" Stroke="{StaticResource Gray400}"
+                        IsVisible="{Binding HasNoReceipt}">
+                    <VerticalStackLayout Spacing="12">
+                        <Label Text="Foto kuitansi dengan jelas (nominal, tanggal, dan nama toko terbaca). Maks. 5 MB."
+                               Style="{StaticResource CaptionLabel}" HorizontalTextAlignment="Center" />
+                        <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
+                            <Button Text="📷 Kamera" Style="{StaticResource SecondaryButton}" FontSize="13"
+                                    Padding="4,0" Command="{Binding TakePhotoCommand}" />
+                            <Button Grid.Column="1" Text="🖼 Galeri" Style="{StaticResource SecondaryButton}" FontSize="13"
+                                    Padding="4,0" Command="{Binding PickPhotoCommand}" />
+                            <Button Grid.Column="2" Text="📄 PDF" Style="{StaticResource SecondaryButton}" FontSize="13"
+                                    Padding="4,0" Command="{Binding PickPdfCommand}" />
+                        </Grid>
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Pratinjau -->
+                <Border Style="{StaticResource Card}" IsVisible="{Binding HasReceipt}" Padding="10">
+                    <VerticalStackLayout Spacing="10">
+                        <Image Source="{Binding ReceiptPreview}" HeightRequest="260" Aspect="AspectFit"
+                               IsVisible="{Binding IsReceiptImage}" />
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10" IsVisible="{Binding IsReceiptPdf}">
+                            <Label Text="📄" FontSize="32" VerticalOptions="Center" />
+                            <Label Grid.Column="1" Text="Dokumen PDF terlampir" VerticalOptions="Center" FontAttributes="Bold" />
+                        </Grid>
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                            <VerticalStackLayout VerticalOptions="Center">
+                                <Label Text="{Binding Receipt.FileName}" LineBreakMode="MiddleTruncation" FontSize="13" />
+                                <Label Text="{Binding Receipt.SizeText}" Style="{StaticResource CaptionLabel}" />
+                            </VerticalStackLayout>
+                            <Button Grid.Column="1" Text="Hapus" Style="{StaticResource DangerButton}"
+                                    HeightRequest="36" Padding="14,0" Command="{Binding RemoveReceiptCommand}" />
+                        </Grid>
+                    </VerticalStackLayout>
+                </Border>
+            </VerticalStackLayout>
+
+            <Button Text="Kirim Klaim" Command="{Binding SubmitCommand}" />
+            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

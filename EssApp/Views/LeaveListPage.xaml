@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:EssApp.ViewModels"
+             xmlns:models="clr-namespace:EssApp.Models"
+             x:Class="EssApp.Views.LeaveListPage"
+             x:DataType="vm:LeaveViewModel"
+             Title="Cuti">
+
+    <Grid RowDefinitions="Auto,Auto,*" Padding="16" RowSpacing="14">
+
+        <!-- Saldo cuti -->
+        <ScrollView Orientation="Horizontal" HorizontalScrollBarVisibility="Never">
+            <HorizontalStackLayout Spacing="12" BindableLayout.ItemsSource="{Binding Balances}">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="models:LeaveBalance">
+                        <Border Style="{StaticResource Card}" WidthRequest="160">
+                            <VerticalStackLayout Spacing="2">
+                                <Label Text="{Binding TypeName}" Style="{StaticResource CaptionLabel}" />
+                                <Label Text="{Binding Remaining, StringFormat='{0} hari'}"
+                                       Style="{StaticResource StatValueLabel}" />
+                                <Label Text="{Binding UsageText}" Style="{StaticResource CaptionLabel}" />
+                            </VerticalStackLayout>
+                        </Border>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </HorizontalStackLayout>
+        </ScrollView>
+
+        <Button Grid.Row="1" Text="+ Ajukan Cuti" Command="{Binding NewRequestCommand}" />
+
+        <!-- Riwayat pengajuan -->
+        <RefreshView Grid.Row="2" IsRefreshing="{Binding IsRefreshing}" Command="{Binding RefreshCommand}">
+            <CollectionView ItemsSource="{Binding Requests}" SelectionMode="None">
+                <CollectionView.Header>
+                    <Label Text="Riwayat Pengajuan" Style="{StaticResource TitleLabel}" Margin="0,0,0,10" />
+                </CollectionView.Header>
+                <CollectionView.ItemsLayout>
+                    <LinearItemsLayout Orientation="Vertical" ItemSpacing="10" />
+                </CollectionView.ItemsLayout>
+                <CollectionView.EmptyView>
+                    <Label Text="Belum ada pengajuan cuti." Style="{StaticResource CaptionLabel}"
+                           HorizontalOptions="Center" Margin="0,24" />
+                </CollectionView.EmptyView>
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="models:LeaveRequest">
+                        <Border Style="{StaticResource Card}">
+                            <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto,Auto,Auto" RowSpacing="4">
+                                <Label Text="{Binding TypeName}" Style="{StaticResource TitleLabel}" />
+                                <Border Grid.Column="1" Style="{StaticResource Badge}"
+                                        BackgroundColor="{Binding Status, Converter={StaticResource StatusBg}}">
+                                    <Label Text="{Binding StatusName}" FontSize="12" FontAttributes="Bold"
+                                           TextColor="{Binding Status, Converter={StaticResource StatusFg}}" />
+                                </Border>
+                                <Label Grid.Row="1" Grid.ColumnSpan="2" Text="{Binding DateRangeText}" />
+                                <Label Grid.Row="2" Grid.ColumnSpan="2" Text="{Binding Reason}"
+                                       Style="{StaticResource CaptionLabel}" />
+                                <Label Grid.Row="3" Grid.ColumnSpan="2" IsVisible="{Binding HasApproverNote}"
+                                       Text="{Binding ApproverNote, StringFormat='Catatan atasan: {0}'}"
+                                       FontSize="12" FontAttributes="Italic" TextColor="{StaticResource Gray600}" />
+                                <Button Grid.Row="4" Grid.ColumnSpan="2" Text="Batalkan Pengajuan"
+                                        Style="{StaticResource DangerButton}" HeightRequest="40"
+                                        Margin="0,6,0,0" IsVisible="{Binding CanCancel}"
+                                        Command="{Binding Source={RelativeSource AncestorType={x:Type vm:LeaveViewModel}}, Path=CancelRequestCommand}"
+                                        CommandParameter="{Binding .}" />
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </RefreshView>
+    </Grid>
+</ContentPage>

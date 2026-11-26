@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:EssApp.ViewModels"
+             xmlns:models="clr-namespace:EssApp.Models"
+             x:Class="EssApp.Views.PayslipDetailPage"
+             x:DataType="vm:PayslipDetailViewModel"
+             Title="Detail Slip Gaji">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="16">
+
+            <!-- Ringkasan -->
+            <Border Style="{StaticResource Card}" BackgroundColor="{StaticResource Primary}"
+                    StrokeThickness="0" Padding="20">
+                <VerticalStackLayout Spacing="4">
+                    <Label Text="{Binding Payslip.PeriodText}" TextColor="White" Opacity="0.85" />
+                    <Label Text="Gaji Bersih (Take Home Pay)" TextColor="White" FontSize="13" />
+                    <Label Text="{Binding Payslip.NetPay, StringFormat='{0:C0}'}" TextColor="White"
+                           FontSize="30" FontAttributes="Bold" />
+                    <Label Text="{Binding Payslip.PayDateText}" TextColor="White" Opacity="0.85" FontSize="12" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Pendapatan -->
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="Pendapatan" Style="{StaticResource TitleLabel}" />
+                    <VerticalStackLayout Spacing="8" BindableLayout.ItemsSource="{Binding Payslip.Earnings}">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="models:PayslipItem">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <Label Text="{Binding Name}" />
+                                    <Label Grid.Column="1" Text="{Binding Amount, StringFormat='{0:C0}'}" />
+                                </Grid>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                    <BoxView HeightRequest="1" Color="{StaticResource Gray200}" />
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Label Text="Total Pendapatan" FontAttributes="Bold" />
+                        <Label Grid.Column="1" Text="{Binding Payslip.GrossPay, StringFormat='{0:C0}'}"
+                               FontAttributes="Bold" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Potongan -->
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="Potongan" Style="{StaticResource TitleLabel}" />
+                    <VerticalStackLayout Spacing="8" BindableLayout.ItemsSource="{Binding Payslip.Deductions}">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="models:PayslipItem">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <Label Text="{Binding Name}" />
+                                    <Label Grid.Column="1" Text="{Binding Amount, StringFormat='-{0:C0}'}"
+                                           TextColor="{StaticResource Danger}" />
+                                </Grid>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                    <BoxView HeightRequest="1" Color="{StaticResource Gray200}" />
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Label Text="Total Potongan" FontAttributes="Bold" />
+                        <Label Grid.Column="1" Text="{Binding Payslip.TotalDeductions, StringFormat='-{0:C0}'}"
+                               FontAttributes="Bold" TextColor="{StaticResource Danger}" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <Button Text="Bagikan Ringkasan" Style="{StaticResource SecondaryButton}"
+                    Command="{Binding ShareCommand}" />
+
+            <Label Text="Slip gaji ini dihasilkan secara elektronik dan sah tanpa tanda tangan."
+                   Style="{StaticResource CaptionLabel}" HorizontalTextAlignment="Center" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Shell xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+       xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+       xmlns:views="clr-namespace:EssApp.Views"
+       x:Class="EssApp.AppShell"
+       Shell.FlyoutBehavior="Disabled">
+
+    <!-- Halaman login (di luar TabBar) -->
+    <ShellContent Route="login"
+                  ContentTemplate="{DataTemplate views:LoginPage}"
+                  Shell.NavBarIsVisible="False"
+                  Shell.TabBarIsVisible="False" />
+
+    <!-- Menu utama setelah login -->
+    <TabBar Route="main">
+        <ShellContent Title="Beranda" Icon="home.png" Route="dashboard"
+                      ContentTemplate="{DataTemplate views:DashboardPage}" />
+        <ShellContent Title="Absensi" Icon="clock.png" Route="attendance"
+                      ContentTemplate="{DataTemplate views:AttendancePage}" />
+        <ShellContent Title="Cuti" Icon="calendar.png" Route="leave"
+                      ContentTemplate="{DataTemplate views:LeaveListPage}" />
+        <ShellContent Title="Slip Gaji" Icon="wallet.png" Route="payslip"
+                      ContentTemplate="{DataTemplate views:PayslipPage}" />
+        <ShellContent Title="Profil" Icon="user.png" Route="profile"
+                      ContentTemplate="{DataTemplate views:ProfilePage}" />
+    </TabBar>
+</Shell>

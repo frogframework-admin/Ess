@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:EssApp.ViewModels"
+             x:Class="EssApp.Views.ProfilePage"
+             x:DataType="vm:ProfileViewModel"
+             Title="Profil">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="16">
+
+            <!-- Avatar -->
+            <VerticalStackLayout Spacing="4" Margin="0,8,0,0">
+                <Border WidthRequest="88" HeightRequest="88" StrokeShape="RoundRectangle 44"
+                        BackgroundColor="{StaticResource Primary}" StrokeThickness="0"
+                        HorizontalOptions="Center">
+                    <Label Text="{Binding Employee.Initials}" TextColor="White" FontSize="30"
+                           FontAttributes="Bold" HorizontalOptions="Center" VerticalOptions="Center" />
+                </Border>
+                <Label Text="{Binding Employee.FullName}" Style="{StaticResource HeadlineLabel}"
+                       HorizontalOptions="Center" Margin="0,8,0,0" />
+                <Label Text="{Binding Employee.Position}" Style="{StaticResource CaptionLabel}"
+                       HorizontalOptions="Center" FontSize="14" />
+            </VerticalStackLayout>
+
+            <!-- Data kepegawaian -->
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="Informasi Kepegawaian" Style="{StaticResource TitleLabel}" />
+                    <Grid ColumnDefinitions="130,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="10">
+                        <Label Text="NIK" Style="{StaticResource FieldLabel}" />
+                        <Label Grid.Column="1" Text="{Binding Employee.EmployeeNo}" />
+                        <Label Grid.Row="1" Text="Departemen" Style="{StaticResource FieldLabel}" />
+                        <Label Grid.Row="1" Grid.Column="1" Text="{Binding Employee.Department}" />
+                        <Label Grid.Row="2" Text="Jabatan" Style="{StaticResource FieldLabel}" />
+                        <Label Grid.Row="2" Grid.Column="1" Text="{Binding Employee.Position}" />
+                        <Label Grid.Row="3" Text="Atasan" Style="{StaticResource FieldLabel}" />
+                        <Label Grid.Row="3" Grid.Column="1" Text="{Binding Employee.ManagerName}" />
+                        <Label Grid.Row="4" Text="Bergabung" Style="{StaticResource FieldLabel}" />
+                        <Label Grid.Row="4" Grid.Column="1"
+                               Text="{Binding Employee.JoinDate, StringFormat='{0:dd MMMM yyyy}'}" />
+                        <Label Grid.Row="5" Text="Masa Kerja" Style="{StaticResource FieldLabel}" />
+                        <Label Grid.Row="5" Grid.Column="1" Text="{Binding Employee.YearsOfServiceText}" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Kontak -->
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="12">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Label Text="Kontak" Style="{StaticResource TitleLabel}" VerticalOptions="Center" />
+                        <Button Grid.Column="1" Text="Ubah" Style="{StaticResource SecondaryButton}"
+                                HeightRequest="36" Padding="16,0"
+                                IsVisible="{Binding IsViewing}" Command="{Binding StartEditCommand}" />
+                    </Grid>
+
+                    <VerticalStackLayout Spacing="2">
+                        <Label Text="Email" Style="{StaticResource FieldLabel}" />
+                        <Label Text="{Binding Employee.Email}" />
+                    </VerticalStackLayout>
+
+                    <!-- Mode lihat -->
+                    <VerticalStackLayout Spacing="12" IsVisible="{Binding IsViewing}">
+                        <VerticalStackLayout Spacing="2">
+                            <Label Text="Telepon" Style="{StaticResource FieldLabel}" />
+                            <Label Text="{Binding Employee.Phone}" />
+                        </VerticalStackLayout>
+                        <VerticalStackLayout Spacing="2">
+                            <Label Text="Alamat" Style="{StaticResource FieldLabel}" />
+                            <Label Text="{Binding Employee.Address}" />
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+
+                    <!-- Mode edit -->
+                    <VerticalStackLayout Spacing="12" IsVisible="{Binding IsEditing}">
+                        <VerticalStackLayout Spacing="6">
+                            <Label Text="Telepon" Style="{StaticResource FieldLabel}" />
+                            <Border Style="{StaticResource InputBorder}">
+                                <Entry Text="{Binding EditPhone}" Keyboard="Telephone" />
+                            </Border>
+                        </VerticalStackLayout>
+                        <VerticalStackLayout Spacing="6">
+                            <Label Text="Alamat" Style="{StaticResource FieldLabel}" />
+                            <Border Style="{StaticResource InputBorder}" Padding="10,4">
+                                <Editor Text="{Binding EditAddress}" HeightRequest="90" />
+                            </Border>
+                        </VerticalStackLayout>
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                            <Button Text="Batal" Style="{StaticResource SecondaryButton}"
+                                    Command="{Binding CancelEditCommand}" />
+                            <Button Grid.Column="1" Text="Simpan" Command="{Binding SaveCommand}" />
+                        </Grid>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+
+            <Button Text="Klaim Reimbursement" Style="{StaticResource SecondaryButton}"
+                    Command="{Binding OpenClaimsCommand}" />
+            <Button Text="Persetujuan Tim" Style="{StaticResource SecondaryButton}"
+                    IsVisible="{Binding Employee.IsManager}" Command="{Binding OpenApprovalsCommand}" />
+            <Button Text="Pengaturan Notifikasi" Style="{StaticResource SecondaryButton}"
+                    Command="{Binding OpenNotificationSettingsCommand}" />
+            <Button Text="Keluar" Style="{StaticResource DangerButton}" Command="{Binding LogoutCommand}" />
+            <Label Text="{Binding AppVersion}" Style="{StaticResource CaptionLabel}" HorizontalOptions="Center" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

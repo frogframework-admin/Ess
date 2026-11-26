@@ -1,0 +1,363 @@
+using System.Collections.ObjectModel;
+using System.Globalization;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using EssApp.Models;
+using EssApp.Services;
+
+namespace EssApp.ViewModels;
+
+/// <summary>Daftar klaim milik karyawan + sisa plafon.</summary>
+public partial class ClaimListViewModel : BaseViewModel
+{
+    private readonly IEssApiService _api;
+
+    public ObservableCollection<ClaimLimit> Limits { get; } = new();
+    public ObservableCollection<Claim> Claims { get; } = new();
+
+    public ClaimListViewModel(IEssApiService api, IDialogService dialog) : base(dialog)
+    {
+        _api = api;
+    }
+
+    public Task LoadAsync() => RunAsync(LoadCoreAsync);
+
+    [RelayCommand]
+    private Task RefreshAsync() => RunAsync(LoadCoreAsync);
+
+    private async Task LoadCoreAsync()
+    {
+        var limitTask = _api.GetClaimLimitsAsync();
+        var claimTask = _api.GetClaimsAsync();
+        await Task.WhenAll(limitTask, claimTask);
+
+        Limits.Clear();
+        foreach (var l in limitTask.Result) Limits.Add(l);
+
+        Claims.Clear();
+        foreach (var c in claimTask.Result) Claims.Add(c);
+    }
+
+    [RelayCommand]
+    private Task NewClaimAsync() => Shell.Current.GoToAsync(AppShell.Routes.NewClaim);
+
+    [RelayCommand]
+    private Task OpenDetailAsync(Claim? claim) =>
+        claim is null
+            ? Task.CompletedTask
+            : Shell.Current.GoToAsync(AppShell.Routes.ClaimDetail,
+                new Dictionary<string, object> { ["Id"] = claim.Id });
+}
+
+/// <summary>Form pengajuan klaim dengan lampiran foto/PDF.</summary>
+public partial class NewClaimViewModel : BaseViewModel
+{
+    private const int MaxReceiptBytes = 5 * 1024 * 1024;
+    private readonly IEssApiService _api;
+    private IReadOnlyList<ClaimLimit> _limits = Array.Empty<ClaimLimit>();
+
+    public IReadOnlyList<ClaimTypeOption> ClaimTypes { get; } =
+        Enum.GetValues<ClaimType>().Select(t => new ClaimTypeOption(t, t.ToDisplayName())).ToList();
+
+    public DateTime MinDate => DateTime.Today.AddDays(-90);
+    public DateTime MaxDate => DateTime.Today;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(LimitInfo))]
+    private ClaimTypeOption? selectedType;
+
+    [ObservableProperty]
+    private DateTime? expenseDate = DateTime.Today;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Amount), nameof(AmountPreview))]
+    private string amountText = string.Empty;
+
+    [ObservableProperty]
+    private string description = string.Empty;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasReceipt), nameof(HasNoReceipt), nameof(IsReceiptPdf), nameof(IsReceiptImage))]
+    private ReceiptFile? receipt;
+
+    [ObservableProperty]
+    private ImageSource? receiptPreview;
+
+    public decimal Amount =>
+        decimal.TryParse(new string(AmountText.Where(char.IsDigit).ToArray()),
+                         NumberStyles.None, CultureInfo.InvariantCulture, out var v) ? v : 0m;
+
+    public string AmountPreview => Amount > 0 ? Amount.ToString("C0") : string.Empty;
+
+    public bool HasReceipt => Receipt is not null;
+    public bool HasNoReceipt => Receipt is null;
+    public bool IsReceiptPdf => Receipt?.IsPdf == true;
+    public bool IsReceiptImage => Receipt is { IsPdf: false };
+
+    public string LimitInfo
+    {
+        get
+        {
+            if (SelectedType is null) return string.Empty;
+            var limit = _limits.FirstOrDefault(l => l.Type == SelectedType.Type);
+            return limit is null
+                ? "Tanpa plafon tahunan — wajib sesuai kebijakan perusahaan."
+                : $"Sisa plafon {DateTime.Today.Year}: {limit.Remaining:C0} dari {limit.AnnualLimit:C0}";
+        }
+    }
+
+    public NewClaimViewModel(IEssApiService api, IDialogService dialog) : base(dialog)
+    {
+        _api = api;
+    }
+
+    partial void OnReceiptChanged(ReceiptFile? value)
+    {
+        ReceiptPreview = value is { IsPdf: false } r
+            ? ImageSource.FromStream(() => new MemoryStream(r.Data))
+            : null;
+    }
+
+    public Task InitializeAsync() => RunAsync(async () =>
+    {
+        _limits = await _api.GetClaimLimitsAsync();
+        SelectedType ??= ClaimTypes[0];
+        OnPropertyChanged(nameof(LimitInfo));
+    });
+
+    // ---------- Lampiran ----------
+    [RelayCommand]
+    private Task TakePhotoAsync() => PickReceiptAsync(async () =>
+    {
+        if (!MediaPicker.Default.IsCaptureSupported)
+        {
+            await Dialog.AlertAsync("Kamera tidak tersedia", "Perangkat ini tidak mendukung pengambilan foto.");
+            return null;
+        }
+
+        var status = await Permissions.RequestAsync<Permissions.Camera>();
+        if (status != PermissionStatus.Granted)
+        {
+            await Dialog.AlertAsync("Izin kamera ditolak", "Aktifkan izin kamera di pengaturan untuk memotret kuitansi.");
+            return null;
+        }
+
+        return await MediaPicker.Default.CapturePhotoAsync(new MediaPickerOptions { Title = "Foto kuitansi" });
+    });
+
+    [RelayCommand]
+    private Task PickPhotoAsync() => PickReceiptAsync(() =>
+        MediaPicker.Default.PickPhotoAsync(new MediaPickerOptions { Title = "Pilih foto kuitansi" }));
+
+    [RelayCommand]
+    private Task PickPdfAsync() => PickReceiptAsync(() =>
+        FilePicker.Default.PickAsync(new PickOptions
+        {
+            PickerTitle = "Pilih bukti (PDF)",
+            FileTypes = FilePickerFileType.Pdf
+        }));
+
+    [RelayCommand]
+    private void RemoveReceipt() => Receipt = null;
+
+    private async Task PickReceiptAsync(Func<Task<FileResult?>> picker)
+    {
+        try
+        {
+            var file = await picker();
+            if (file is null) return;
+
+            await using var stream = await file.OpenReadAsync();
+            using var ms = new MemoryStream();
+            await stream.CopyToAsync(ms);
+
+            if (ms.Length > MaxReceiptBytes)
+            {
+                await Dialog.AlertAsync("File terlalu besar", "Ukuran bukti maksimal 5 MB.");
+                return;
+            }
+
+            var contentType = string.IsNullOrWhiteSpace(file.ContentType)
+                ? GuessContentType(file.FileName)
+                : file.ContentType;
+
+            Receipt = new ReceiptFile(file.FileName, contentType, ms.ToArray());
+        }
+        catch (FeatureNotSupportedException)
+        {
+            await Dialog.AlertAsync("Tidak didukung", "Fitur ini tidak tersedia di perangkat Anda.");
+        }
+        catch (PermissionException)
+        {
+            await Dialog.AlertAsync("Izin ditolak", "Aplikasi tidak memiliki izin untuk mengakses file/kamera.");
+        }
+        catch (Exception ex)
+        {
+            await Dialog.AlertAsync("Gagal memuat file", ex.Message);
+        }
+    }
+
+    private static string GuessContentType(string fileName) =>
+        Path.GetExtension(fileName).ToLowerInvariant() switch
+        {
+            ".pdf" => "application/pdf",
+            ".png" => "image/png",
+            ".heic" => "image/heic",
+            _ => "image/jpeg"
+        };
+
+    // ---------- Kirim ----------
+    [RelayCommand]
+    private async Task SubmitAsync()
+    {
+        string? error = null;
+        if (SelectedType is null) error = "Pilih jenis klaim.";
+        else if (ExpenseDate is null) error = "Isi tanggal transaksi.";
+        else if (Amount <= 0) error = "Isi nominal klaim.";
+        else if (Description.Trim().Length < 5) error = "Keterangan minimal 5 karakter.";
+        else if (Receipt is null) error = "Lampirkan foto kuitansi atau bukti PDF.";
+
+        if (error is not null)
+        {
+            await Dialog.AlertAsync("Validasi", error);
+            return;
+        }
+
+        var limit = _limits.FirstOrDefault(l => l.Type == SelectedType!.Type);
+        if (limit is not null && Amount > limit.Remaining)
+        {
+            await Dialog.AlertAsync("Melebihi plafon",
+                $"Nominal melebihi sisa plafon {limit.TypeName} ({limit.Remaining:C0}).");
+            return;
+        }
+
+        await RunAsync(async () =>
+        {
+            await _api.SubmitClaimAsync(
+                new NewClaimRequest(SelectedType!.Type, ExpenseDate!.Value, Amount, Description.Trim()),
+                Receipt!);
+
+            await Dialog.AlertAsync("Klaim terkirim",
+                $"Klaim {Amount:C0} menunggu persetujuan atasan. Klaim yang disetujui dibayarkan bersama gaji.");
+            await Shell.Current.GoToAsync("..");
+        });
+    }
+}
+
+/// <summary>Detail klaim — dipakai pemohon (lihat/batalkan) dan atasan (setujui/tolak).</summary>
+public partial class ClaimDetailViewModel : BaseViewModel, IQueryAttributable
+{
+    private readonly IEssApiService _api;
+    private readonly IAuthService _auth;
+    private int _claimId;
+    private byte[]? _receiptData;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsOwner), nameof(IsApprover), nameof(CanCancel), nameof(ShowEmployee))]
+    private Claim? claim;
+
+    [ObservableProperty]
+    private ImageSource? receiptImage;
+
+    [ObservableProperty]
+    private string note = string.Empty;
+
+    public bool IsOwner => Claim is not null && Claim.EmployeeId == _auth.CurrentEmployee?.Id;
+    public bool ShowEmployee => Claim is not null && !IsOwner;
+    public bool CanCancel => IsOwner && Claim?.IsPending == true;
+    public bool IsApprover => Claim is not null && !IsOwner && Claim.IsPending
+                              && _auth.CurrentEmployee?.IsManager == true;
+
+    public ClaimDetailViewModel(IEssApiService api, IAuthService auth, IDialogService dialog) : base(dialog)
+    {
+        _api = api;
+        _auth = auth;
+    }
+
+    public void ApplyQueryAttributes(IDictionary<string, object> query)
+    {
+        if (query.TryGetValue("Id", out var value) && value is int id)
+        {
+            _claimId = id;
+            _ = LoadAsync();
+        }
+    }
+
+    public Task LoadAsync() => RunAsync(async () =>
+    {
+        Claim = await _api.GetClaimAsync(_claimId);
+        _receiptData = await _api.GetClaimReceiptAsync(_claimId);
+
+        var data = _receiptData;
+        ReceiptImage = Claim.IsReceiptPdf ? null : ImageSource.FromStream(() => new MemoryStream(data));
+    });
+
+    /// <summary>Buka bukti dengan aplikasi bawaan (viewer PDF / galeri) untuk zoom.</summary>
+    [RelayCommand]
+    private async Task OpenReceiptAsync()
+    {
+        if (Claim is null || _receiptData is null) return;
+
+        var ext = Claim.IsReceiptPdf ? ".pdf" : Path.GetExtension(Claim.ReceiptFileName);
+        if (string.IsNullOrEmpty(ext)) ext = ".jpg";
+
+        var path = Path.Combine(FileSystem.CacheDirectory, $"klaim_{Claim.Id}{ext}");
+        await File.WriteAllBytesAsync(path, _receiptData);
+
+        await Launcher.Default.OpenAsync(new OpenFileRequest
+        {
+            Title = $"Bukti klaim #{Claim.Id}",
+            File = new ReadOnlyFile(path, Claim.ReceiptContentType)
+        });
+    }
+
+    [RelayCommand]
+    private async Task CancelClaimAsync()
+    {
+        if (Claim is null) return;
+        if (!await Dialog.ConfirmAsync("Batalkan klaim", $"Batalkan klaim {Claim.Amount:C0}?", "Batalkan", "Tidak"))
+            return;
+
+        await RunAsync(async () =>
+        {
+            await _api.CancelClaimAsync(Claim.Id);
+            await Shell.Current.GoToAsync("..");
+        });
+    }
+
+    [RelayCommand]
+    private async Task ApproveAsync()
+    {
+        if (Claim is null) return;
+        if (!await Dialog.ConfirmAsync("Setujui klaim",
+                $"Setujui klaim {Claim.TypeName} {Claim.EmployeeName} sebesar {Claim.Amount:C0}?", "Setujui", "Batal"))
+            return;
+
+        await RunAsync(async () =>
+        {
+            await _api.ApproveClaimAsync(Claim.Id, string.IsNullOrWhiteSpace(Note) ? null : Note.Trim());
+            await Dialog.AlertAsync("Disetujui", "Klaim akan dibayarkan bersama gaji berikutnya.");
+            await Shell.Current.GoToAsync("..");
+        });
+    }
+
+    [RelayCommand]
+    private async Task RejectAsync()
+    {
+        if (Claim is null) return;
+        if (Note.Trim().Length < 5)
+        {
+            await Dialog.AlertAsync("Alasan wajib diisi", "Tuliskan alasan penolakan (minimal 5 karakter).");
+            return;
+        }
+        if (!await Dialog.ConfirmAsync("Tolak klaim", $"Tolak klaim {Claim.EmployeeName}?", "Tolak", "Batal"))
+            return;
+
+        await RunAsync(async () =>
+        {
+            await _api.RejectClaimAsync(Claim.Id, Note.Trim());
+            await Dialog.AlertAsync("Ditolak", "Klaim ditolak dan pemohon akan melihat alasannya.");
+            await Shell.Current.GoToAsync("..");
+        });
+    }
+}

@@ -1,0 +1,63 @@
+using System.Text.Json.Serialization;
+
+namespace EssApp.Models;
+
+public class Employee
+{
+    public int Id { get; set; }
+    public string EmployeeNo { get; set; } = string.Empty;
+    public string FullName { get; set; } = string.Empty;
+    public string Email { get; set; } = string.Empty;
+    public string Phone { get; set; } = string.Empty;
+    public string Address { get; set; } = string.Empty;
+    public string Position { get; set; } = string.Empty;
+    public string Department { get; set; } = string.Empty;
+    public string ManagerName { get; set; } = string.Empty;
+    public int? ManagerId { get; set; }
+    public bool IsManager { get; set; }
+    public DateTime JoinDate { get; set; }
+    public string? PhotoUrl { get; set; }
+
+    [JsonIgnore]
+    public string FirstName =>
+        FullName.Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? FullName;
+
+    [JsonIgnore]
+    public string Initials =>
+        string.Concat(FullName.Split(' ', StringSplitOptions.RemoveEmptyEntries)
+                              .Take(2)
+                              .Select(p => char.ToUpperInvariant(p[0])));
+
+    [JsonIgnore]
+    public string YearsOfServiceText
+    {
+        get
+        {
+            var today = DateTime.Today;
+            var months = (today.Year - JoinDate.Year) * 12 + today.Month - JoinDate.Month;
+            if (today.Day < JoinDate.Day) months--;
+            months = Math.Max(0, months);
+            return $"{months / 12} tahun {months % 12} bulan";
+        }
+    }
+}
+
+public record UpdateProfileRequest(string Phone, string Address);
+
+public class AuthResult
+{
+    public string Token { get; set; } = string.Empty;
+    public DateTime ExpiresAt { get; set; }
+    public Employee Employee { get; set; } = new();
+}
+
+public class Announcement
+{
+    public int Id { get; set; }
+    public string Title { get; set; } = string.Empty;
+    public string Content { get; set; } = string.Empty;
+    public DateTime PublishedAt { get; set; }
+
+    [JsonIgnore]
+    public string DateText => PublishedAt.ToString("dd MMMM yyyy");
+}

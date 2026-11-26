@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:EssApp.ViewModels"
+             x:Class="EssApp.Views.ClaimDetailPage"
+             x:DataType="vm:ClaimDetailViewModel"
+             Title="Detail Klaim">
+
+    <Grid>
+        <ScrollView>
+            <VerticalStackLayout Padding="16" Spacing="16">
+
+                <!-- Ringkasan -->
+                <Border Style="{StaticResource Card}" BackgroundColor="{StaticResource Primary}"
+                        StrokeThickness="0" Padding="20">
+                    <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto" RowSpacing="2">
+                        <Label Text="{Binding Claim.TypeName}" TextColor="White" Opacity="0.85" />
+                        <Label Grid.Row="1" Text="{Binding Claim.Amount, StringFormat='{0:C0}'}" TextColor="White"
+                               FontSize="30" FontAttributes="Bold" />
+                        <Label Grid.Row="2" Text="{Binding Claim.ExpenseDateText}" TextColor="White"
+                               Opacity="0.85" FontSize="12" />
+                        <Border Grid.Column="1" Style="{StaticResource Badge}"
+                                BackgroundColor="{Binding Claim.Status, Converter={StaticResource StatusBg}}">
+                            <Label Text="{Binding Claim.StatusName}" FontSize="12" FontAttributes="Bold"
+                                   TextColor="{Binding Claim.Status, Converter={StaticResource StatusFg}}" />
+                        </Border>
+                    </Grid>
+                </Border>
+
+                <!-- Pemohon (dilihat oleh atasan) -->
+                <Border Style="{StaticResource Card}" IsVisible="{Binding ShowEmployee}">
+                    <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" ColumnSpacing="12">
+                        <Border Grid.RowSpan="2" WidthRequest="44" HeightRequest="44"
+                                StrokeShape="RoundRectangle 22" StrokeThickness="0"
+                                BackgroundColor="{StaticResource PrimaryLight}">
+                            <Label Text="{Binding Claim.EmployeeInitials}" FontAttributes="Bold"
+                                   TextColor="{StaticResource Primary}"
+                                   HorizontalOptions="Center" VerticalOptions="Center" />
+                        </Border>
+                        <Label Grid.Column="1" Text="{Binding Claim.EmployeeName}" Style="{StaticResource TitleLabel}" />
+                        <Label Grid.Column="1" Grid.Row="1" Text="{Binding Claim.EmployeePosition}"
+                               Style="{StaticResource CaptionLabel}" />
+                    </Grid>
+                </Border>
+
+                <!-- Rincian -->
+                <Border Style="{StaticResource Card}">
+                    <Grid ColumnDefinitions="110,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="10">
+                        <Label Text="Keterangan" Style="{StaticResource FieldLabel}" />
+                        <Label Grid.Column="1" Text="{Binding Claim.Description}" />
+                        <Label Grid.Row="1" Text="Diajukan" Style="{StaticResource FieldLabel}" />
+                        <Label Grid.Row="1" Grid.Column="1"
+                               Text="{Binding Claim.CreatedAt, StringFormat='{0:dd MMM yyyy, HH:mm}'}" />
+                        <Label Grid.Row="2" Text="Status" Style="{StaticResource FieldLabel}" />
+                        <Label Grid.Row="2" Grid.Column="1" Text="{Binding Claim.StatusDetailText}" />
+                    </Grid>
+                </Border>
+
+                <!-- Bukti -->
+                <Border Style="{StaticResource Card}" Padding="10">
+                    <VerticalStackLayout Spacing="10">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <Label Text="Bukti Transaksi" Style="{StaticResource TitleLabel}" VerticalOptions="Center" />
+                            <Button Grid.Column="1" Text="Buka" Style="{StaticResource SecondaryButton}"
+                                    HeightRequest="36" Padding="14,0" Command="{Binding OpenReceiptCommand}" />
+                        </Grid>
+                        <Image Source="{Binding ReceiptImage}" HeightRequest="320" Aspect="AspectFit"
+                               IsVisible="{Binding Claim.IsReceiptPdf, Converter={StaticResource InvertedBool}}">
+                            <Image.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding OpenReceiptCommand}" />
+                            </Image.GestureRecognizers>
+                        </Image>
+                        <Label Text="📄 Bukti berupa PDF — ketuk Buka untuk melihat." IsVisible="{Binding Claim.IsReceiptPdf}"
+                               Style="{StaticResource CaptionLabel}" />
+                        <Label Text="{Binding Claim.ReceiptFileName}" Style="{StaticResource CaptionLabel}"
+                               LineBreakMode="MiddleTruncation" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Catatan atasan -->
+                <Border Style="{StaticResource Card}" IsVisible="{Binding Claim.HasApproverNote}">
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="Catatan atasan" Style="{StaticResource FieldLabel}" />
+                        <Label Text="{Binding Claim.ApproverNote}" FontAttributes="Italic" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Aksi pemohon -->
+                <Button Text="Batalkan Klaim" Style="{StaticResource DangerButton}"
+                        IsVisible="{Binding CanCancel}" Command="{Binding CancelClaimCommand}" />
+
+                <!-- Aksi atasan -->
+                <VerticalStackLayout Spacing="12" IsVisible="{Binding IsApprover}">
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="Catatan (wajib jika menolak)" Style="{StaticResource FieldLabel}" />
+                        <Border Style="{StaticResource InputBorder}" Padding="10,4">
+                            <Editor Text="{Binding Note}" Placeholder="Tulis catatan untuk pemohon"
+                                    HeightRequest="90" MaxLength="300" />
+                        </Border>
+                    </VerticalStackLayout>
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                        <Button Text="Tolak" Style="{StaticResource DangerButton}" Command="{Binding RejectCommand}" />
+                        <Button Grid.Column="1" Text="Setujui" BackgroundColor="{StaticResource Success}"
+                                Command="{Binding ApproveCommand}" />
+                    </Grid>
+                </VerticalStackLayout>
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}"
+                           HorizontalOptions="Center" VerticalOptions="Center" />
+    </Grid>
+</ContentPage>

@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:EssApp.ViewModels"
+             xmlns:models="clr-namespace:EssApp.Models"
+             x:Class="EssApp.Views.ApprovalDetailPage"
+             x:DataType="vm:ApprovalDetailViewModel"
+             Title="Tinjau Pengajuan">
+
+    <Grid>
+        <ScrollView>
+            <VerticalStackLayout Padding="16" Spacing="16">
+
+                <!-- Pemohon -->
+                <Border Style="{StaticResource Card}">
+                    <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="12">
+                        <Border Grid.RowSpan="2" WidthRequest="52" HeightRequest="52"
+                                StrokeShape="RoundRectangle 26" StrokeThickness="0"
+                                BackgroundColor="{StaticResource Primary}">
+                            <Label Text="{Binding Request.EmployeeInitials}" TextColor="White" FontSize="18"
+                                   FontAttributes="Bold" HorizontalOptions="Center" VerticalOptions="Center" />
+                        </Border>
+                        <Label Grid.Column="1" Text="{Binding Request.EmployeeName}" Style="{StaticResource TitleLabel}" />
+                        <Label Grid.Column="1" Grid.Row="1" Style="{StaticResource CaptionLabel}">
+                            <Label.FormattedText>
+                                <FormattedString>
+                                    <Span Text="{Binding Request.EmployeeNo}" />
+                                    <Span Text=" • " />
+                                    <Span Text="{Binding Request.EmployeePosition}" />
+                                </FormattedString>
+                            </Label.FormattedText>
+                        </Label>
+                        <Border Grid.Column="2" Style="{StaticResource Badge}" VerticalOptions="Center"
+                                BackgroundColor="{Binding Request.Status, Converter={StaticResource StatusBg}}">
+                            <Label Text="{Binding Request.StatusName}" FontSize="12" FontAttributes="Bold"
+                                   TextColor="{Binding Request.Status, Converter={StaticResource StatusFg}}" />
+                        </Border>
+                    </Grid>
+                </Border>
+
+                <!-- Rincian cuti -->
+                <Border Style="{StaticResource Card}">
+                    <Grid ColumnDefinitions="110,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" RowSpacing="10">
+                        <Label Text="Jenis" Style="{StaticResource FieldLabel}" />
+                        <Label Grid.Column="1" Text="{Binding Request.TypeName}" FontAttributes="Bold" />
+                        <Label Grid.Row="1" Text="Tanggal" Style="{StaticResource FieldLabel}" />
+                        <Label Grid.Row="1" Grid.Column="1" Text="{Binding Request.DateRangeText}" />
+                        <Label Grid.Row="2" Text="Alasan" Style="{StaticResource FieldLabel}" />
+                        <Label Grid.Row="2" Grid.Column="1" Text="{Binding Request.Reason}" />
+                        <Label Grid.Row="3" Text="Diajukan" Style="{StaticResource FieldLabel}" />
+                        <Label Grid.Row="3" Grid.Column="1"
+                               Text="{Binding Request.CreatedAt, StringFormat='{0:dd MMM yyyy, HH:mm}'}" />
+                        <Label Grid.Row="4" Text="Status" Style="{StaticResource FieldLabel}" />
+                        <Label Grid.Row="4" Grid.Column="1" Text="{Binding Request.DecisionText}" />
+                    </Grid>
+                </Border>
+
+                <!-- Saldo -->
+                <Border Style="{StaticResource Card}" BackgroundColor="{StaticResource PrimaryLight}"
+                        StrokeThickness="0" Padding="14,12">
+                    <Border.Triggers>
+                        <DataTrigger TargetType="Border" Binding="{Binding IsBalanceInsufficient}" Value="True">
+                            <Setter Property="BackgroundColor" Value="{StaticResource DangerLight}" />
+                        </DataTrigger>
+                    </Border.Triggers>
+                    <Label Text="{Binding BalanceText}" TextColor="{StaticResource Primary}" />
+                </Border>
+
+                <!-- Rekan tim yang cuti di tanggal sama -->
+                <Border Style="{StaticResource Card}" IsVisible="{Binding HasConflicts}"
+                        Stroke="{StaticResource Warning}">
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="⚠ Rekan tim yang cuti di tanggal yang sama" FontAttributes="Bold"
+                               TextColor="{StaticResource Warning}" />
+                        <VerticalStackLayout Spacing="8" BindableLayout.ItemsSource="{Binding Conflicts}">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="models:LeaveRequest">
+                                    <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+                                        <Label Text="{Binding EmployeeName}" FontAttributes="Bold" />
+                                        <Label Grid.Row="1" Text="{Binding DateRangeText}" Style="{StaticResource CaptionLabel}" />
+                                        <Label Grid.Column="1" Grid.RowSpan="2" Text="{Binding StatusName}" FontSize="12"
+                                               VerticalOptions="Center"
+                                               TextColor="{Binding Status, Converter={StaticResource StatusFg}}" />
+                                    </Grid>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Catatan atasan (yang sudah diputuskan) -->
+                <Border Style="{StaticResource Card}" IsVisible="{Binding Request.HasApproverNote}">
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="Catatan atasan" Style="{StaticResource FieldLabel}" />
+                        <Label Text="{Binding Request.ApproverNote}" FontAttributes="Italic" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Keputusan -->
+                <VerticalStackLayout Spacing="12" IsVisible="{Binding CanDecide}">
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="Catatan (wajib jika menolak)" Style="{StaticResource FieldLabel}" />
+                        <Border Style="{StaticResource InputBorder}" Padding="10,4">
+                            <Editor Text="{Binding Note}" Placeholder="Tulis catatan untuk pemohon"
+                                    HeightRequest="100" MaxLength="300" />
+                        </Border>
+                    </VerticalStackLayout>
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                        <Button Text="Tolak" Style="{StaticResource DangerButton}" Command="{Binding RejectCommand}" />
+                        <Button Grid.Column="1" Text="Setujui" BackgroundColor="{StaticResource Success}"
+                                Command="{Binding ApproveCommand}" />
+                    </Grid>
+                </VerticalStackLayout>
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}"
+                           HorizontalOptions="Center" VerticalOptions="Center" />
+    </Grid>
+</ContentPage>

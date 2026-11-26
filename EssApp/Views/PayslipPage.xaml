@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:EssApp.ViewModels"
+             xmlns:models="clr-namespace:EssApp.Models"
+             x:Class="EssApp.Views.PayslipPage"
+             x:DataType="vm:PayslipViewModel"
+             Title="Slip Gaji">
+
+    <Grid RowDefinitions="Auto,*" Padding="16" RowSpacing="14">
+
+        <Grid ColumnDefinitions="*,Auto">
+            <Label Text="Periode tahun" Style="{StaticResource TitleLabel}" VerticalOptions="Center" />
+            <Border Grid.Column="1" Style="{StaticResource InputBorder}" WidthRequest="120">
+                <Picker ItemsSource="{Binding Years}" SelectedItem="{Binding SelectedYear}" />
+            </Border>
+        </Grid>
+
+        <RefreshView Grid.Row="1" IsRefreshing="{Binding IsRefreshing}" Command="{Binding RefreshCommand}">
+            <CollectionView ItemsSource="{Binding Payslips}" SelectionMode="None">
+                <CollectionView.ItemsLayout>
+                    <LinearItemsLayout Orientation="Vertical" ItemSpacing="10" />
+                </CollectionView.ItemsLayout>
+                <CollectionView.EmptyView>
+                    <Label Text="Belum ada slip gaji untuk tahun ini." Style="{StaticResource CaptionLabel}"
+                           HorizontalOptions="Center" Margin="0,24" />
+                </CollectionView.EmptyView>
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="models:Payslip">
+                        <Border Style="{StaticResource Card}">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer
+                                    Command="{Binding Source={RelativeSource AncestorType={x:Type vm:PayslipViewModel}}, Path=OpenDetailCommand}"
+                                    CommandParameter="{Binding .}" />
+                            </Border.GestureRecognizers>
+                            <Grid ColumnDefinitions="*,Auto,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="8">
+                                <Label Text="{Binding PeriodText}" Style="{StaticResource TitleLabel}" />
+                                <Label Grid.Row="1" Text="{Binding PayDateText}" Style="{StaticResource CaptionLabel}" />
+                                <Label Grid.Column="1" Grid.RowSpan="2" VerticalOptions="Center"
+                                       Text="{Binding NetPay, StringFormat='{0:C0}'}"
+                                       FontAttributes="Bold" FontSize="16" TextColor="{StaticResource Primary}" />
+                                <Label Grid.Column="2" Grid.RowSpan="2" Text="›" FontSize="26"
+                                       TextColor="{StaticResource Gray400}" VerticalOptions="Center" />
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </RefreshView>
+    </Grid>
+</ContentPage>

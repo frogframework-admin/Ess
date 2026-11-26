@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Push notification APNs: "development" untuk debug, ganti "production" untuk rilis App Store/TestFlight.
+	     Provisioning profile harus memiliki capability Push Notifications. -->
+	<key>aps-environment</key>
+	<string>development</string>
+	<!-- Dibutuhkan SecureStorage (Keychain) -->
+	<key>keychain-access-groups</key>
+	<array>
+		<string>$(AppIdentifierPrefix)com.perusahaan.essapp</string>
+	</array>
+</dict>
+</plist>
