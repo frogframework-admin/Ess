@@ -43,9 +43,9 @@ public partial class LeaveViewModel : BaseViewModel
     {
         if (request is null) return;
 
-        var ok = await Dialog.ConfirmAsync("Batalkan pengajuan",
-            $"Batalkan {request.TypeName} tanggal {request.StartDate:dd MMM yyyy}?",
-            "Batalkan", "Tidak");
+        var ok = await Dialog.ConfirmAsync("Cancel request",
+            $"Cancel {request.TypeName} on {request.StartDate:dd MMM yyyy}?",
+            "Cancel Request", "No");
         if (!ok) return;
 
         await RunAsync(async () =>

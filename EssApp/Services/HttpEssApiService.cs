@@ -123,7 +123,7 @@ public class HttpEssApiService : IEssApiService
     public async Task CancelLeaveRequestAsync(int id)
     {
         if (!_leaveNameById.TryGetValue(id, out var name))
-            throw new InvalidOperationException("Pengajuan cuti tidak ditemukan.");
+            throw new InvalidOperationException("Leave request not found.");
 
         await SendAsync(HttpMethod.Post, $"api/ess/v1/leave/applications/{Uri.EscapeDataString(name)}/withdraw");
     }
@@ -144,7 +144,7 @@ public class HttpEssApiService : IEssApiService
     public async Task<ApprovalDetail> GetApprovalDetailAsync(int leaveId)
     {
         if (!_leaveNameById.TryGetValue(leaveId, out var name))
-            throw new InvalidOperationException("Data persetujuan tidak ditemukan.");
+            throw new InvalidOperationException("Approval item not found.");
 
         var res = await SendAsync<FrogApprovalDetailResponse>(
             HttpMethod.Get,
@@ -169,7 +169,7 @@ public class HttpEssApiService : IEssApiService
     public async Task<LeaveRequest> ApproveLeaveAsync(int leaveId, string? note)
     {
         if (!_leaveNameById.TryGetValue(leaveId, out var name))
-            throw new InvalidOperationException("Data persetujuan tidak ditemukan.");
+            throw new InvalidOperationException("Approval item not found.");
 
         await SendAsync(
             HttpMethod.Post,
@@ -182,7 +182,7 @@ public class HttpEssApiService : IEssApiService
     public async Task<LeaveRequest> RejectLeaveAsync(int leaveId, string note)
     {
         if (!_leaveNameById.TryGetValue(leaveId, out var name))
-            throw new InvalidOperationException("Data persetujuan tidak ditemukan.");
+            throw new InvalidOperationException("Approval item not found.");
 
         await SendAsync(
             HttpMethod.Post,
@@ -200,25 +200,25 @@ public class HttpEssApiService : IEssApiService
         Task.FromResult<IReadOnlyList<Claim>>([]);
 
     public Task<Claim> GetClaimAsync(int claimId) =>
-        throw new InvalidOperationException("Fitur detail klaim belum tersedia di backend ESS v1.");
+        throw new InvalidOperationException("Claim details are not available in ESS v1 backend.");
 
     public Task<byte[]> GetClaimReceiptAsync(int claimId) =>
-        throw new InvalidOperationException("Fitur bukti klaim belum tersedia di backend ESS v1.");
+        throw new InvalidOperationException("Claim receipts are not available in ESS v1 backend.");
 
     public Task<Claim> SubmitClaimAsync(NewClaimRequest request, ReceiptFile receipt) =>
-        throw new InvalidOperationException("Pengajuan klaim belum tersedia di backend ESS v1.");
+        throw new InvalidOperationException("Claim submission is not available in ESS v1 backend.");
 
     public Task CancelClaimAsync(int claimId) =>
-        throw new InvalidOperationException("Pembatalan klaim belum tersedia di backend ESS v1.");
+        throw new InvalidOperationException("Claim cancellation is not available in ESS v1 backend.");
 
     public Task<IReadOnlyList<Claim>> GetClaimApprovalsAsync(bool pendingOnly) =>
         Task.FromResult<IReadOnlyList<Claim>>([]);
 
     public Task<Claim> ApproveClaimAsync(int claimId, string? note) =>
-        throw new InvalidOperationException("Persetujuan klaim belum tersedia di backend ESS v1.");
+        throw new InvalidOperationException("Claim approval is not available in ESS v1 backend.");
 
     public Task<Claim> RejectClaimAsync(int claimId, string note) =>
-        throw new InvalidOperationException("Penolakan klaim belum tersedia di backend ESS v1.");
+        throw new InvalidOperationException("Claim rejection is not available in ESS v1 backend.");
 
     // ---------- Absensi ----------
     public async Task<AttendanceRecord?> GetTodayAttendanceAsync()
@@ -277,11 +277,11 @@ public class HttpEssApiService : IEssApiService
 
         using var response = await SendRawAsync(HttpMethod.Post, "api/ess/v1/attendance/punches", payload, allow422Punch: true);
         var punch = await response.Content.ReadFromJsonAsync<FrogPunchResponse>(JsonOptions)
-                    ?? throw new InvalidOperationException("Respons punch kosong.");
+                    ?? throw new InvalidOperationException("Empty punch response.");
 
         if (string.Equals(punch.Status, "rejected", StringComparison.OrdinalIgnoreCase))
         {
-            var reason = punch.Reasons.FirstOrDefault()?.Message ?? "Absensi ditolak server.";
+            var reason = punch.Reasons.FirstOrDefault()?.Message ?? "Attendance punch was rejected by the server.";
             throw new InvalidOperationException(reason);
         }
 
@@ -313,8 +313,8 @@ public class HttpEssApiService : IEssApiService
                 PayDate = period.AddMonths(1).AddDays(-1),
                 Items =
                 [
-                    new PayslipItem("Pendapatan Kotor", item.GrossEarnings),
-                    new PayslipItem("PPh 21", item.Pph21, isDeduction: true)
+                    new PayslipItem("Gross Earnings", item.GrossEarnings),
+                    new PayslipItem("Income Tax (PPh 21)", item.Pph21, isDeduction: true)
                 ]
             };
 
@@ -349,11 +349,11 @@ public class HttpEssApiService : IEssApiService
         if (!meRes.IsSuccessStatusCode)
         {
             var msg = await TryReadErrorAsync(meRes);
-            throw new InvalidOperationException(msg ?? $"Gagal memuat profil ({(int)meRes.StatusCode}).");
+            throw new InvalidOperationException(msg ?? $"Failed to load profile ({(int)meRes.StatusCode}).");
         }
 
         var me = await meRes.Content.ReadFromJsonAsync<FrogMeResponse>(JsonOptions)
-                 ?? throw new InvalidOperationException("Respons profil kosong.");
+                 ?? throw new InvalidOperationException("Empty profile response.");
 
         FrogHomeResponse? home = null;
         try
@@ -388,7 +388,7 @@ public class HttpEssApiService : IEssApiService
     {
         using var response = await SendRawAsync(method, url, body);
         return await response.Content.ReadFromJsonAsync<T>(JsonOptions)
-               ?? throw new InvalidOperationException("Respons server kosong.");
+               ?? throw new InvalidOperationException("Empty server response.");
     }
 
     private async Task SendAsync(HttpMethod method, string url, object? body = null)
@@ -418,7 +418,7 @@ public class HttpEssApiService : IEssApiService
         if (response.StatusCode == HttpStatusCode.Unauthorized)
         {
             response.Dispose();
-            throw new UnauthorizedAccessException("Sesi tidak valid.");
+            throw new UnauthorizedAccessException("Session expired.");
         }
 
         if (allow422Punch && (int)response.StatusCode == 422)
@@ -429,7 +429,7 @@ public class HttpEssApiService : IEssApiService
             var message = await TryReadErrorAsync(response);
             var code = (int)response.StatusCode;
             response.Dispose();
-            throw new InvalidOperationException(message ?? $"Server mengembalikan status {code}.");
+            throw new InvalidOperationException(message ?? $"Server returned status {code}.");
         }
 
         return response;

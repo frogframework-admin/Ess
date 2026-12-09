@@ -5,7 +5,7 @@
              xmlns:models="clr-namespace:EssApp.Models"
              x:Class="EssApp.Views.LeaveListPage"
              x:DataType="vm:LeaveViewModel"
-             Title="Cuti">
+             Title="Leave">
 
     <Grid RowDefinitions="Auto,Auto,*" Padding="16" RowSpacing="14">
 
@@ -17,7 +17,7 @@
                         <Border Style="{StaticResource Card}" WidthRequest="160">
                             <VerticalStackLayout Spacing="2">
                                 <Label Text="{Binding TypeName}" Style="{StaticResource CaptionLabel}" />
-                                <Label Text="{Binding Remaining, StringFormat='{0} hari'}"
+                                <Label Text="{Binding Remaining, StringFormat='{0} day(s)'}"
                                        Style="{StaticResource StatValueLabel}" />
                                 <Label Text="{Binding UsageText}" Style="{StaticResource CaptionLabel}" />
                             </VerticalStackLayout>
@@ -27,19 +27,19 @@
             </HorizontalStackLayout>
         </ScrollView>
 
-        <Button Grid.Row="1" Text="+ Ajukan Cuti" Command="{Binding NewRequestCommand}" />
+        <Button Grid.Row="1" Text="+ Request Leave" Command="{Binding NewRequestCommand}" />
 
-        <!-- Riwayat pengajuan -->
+        <!-- Request history -->
         <RefreshView Grid.Row="2" IsRefreshing="{Binding IsRefreshing}" Command="{Binding RefreshCommand}">
             <CollectionView ItemsSource="{Binding Requests}" SelectionMode="None">
                 <CollectionView.Header>
-                    <Label Text="Riwayat Pengajuan" Style="{StaticResource TitleLabel}" Margin="0,0,0,10" />
+                    <Label Text="Request History" Style="{StaticResource TitleLabel}" Margin="0,0,0,10" />
                 </CollectionView.Header>
                 <CollectionView.ItemsLayout>
                     <LinearItemsLayout Orientation="Vertical" ItemSpacing="10" />
                 </CollectionView.ItemsLayout>
                 <CollectionView.EmptyView>
-                    <Label Text="Belum ada pengajuan cuti." Style="{StaticResource CaptionLabel}"
+                    <Label Text="No leave requests yet." Style="{StaticResource CaptionLabel}"
                            HorizontalOptions="Center" Margin="0,24" />
                 </CollectionView.EmptyView>
                 <CollectionView.ItemTemplate>
@@ -56,9 +56,9 @@
                                 <Label Grid.Row="2" Grid.ColumnSpan="2" Text="{Binding Reason}"
                                        Style="{StaticResource CaptionLabel}" />
                                 <Label Grid.Row="3" Grid.ColumnSpan="2" IsVisible="{Binding HasApproverNote}"
-                                       Text="{Binding ApproverNote, StringFormat='Catatan atasan: {0}'}"
+                                       Text="{Binding ApproverNote, StringFormat='Manager note: {0}'}"
                                        FontSize="12" FontAttributes="Italic" TextColor="{StaticResource Gray600}" />
-                                <Button Grid.Row="4" Grid.ColumnSpan="2" Text="Batalkan Pengajuan"
+                                <Button Grid.Row="4" Grid.ColumnSpan="2" Text="Cancel Request"
                                         Style="{StaticResource DangerButton}" HeightRequest="40"
                                         Margin="0,6,0,0" IsVisible="{Binding CanCancel}"
                                         Command="{Binding Source={RelativeSource AncestorType={x:Type vm:LeaveViewModel}}, Path=CancelRequestCommand}"

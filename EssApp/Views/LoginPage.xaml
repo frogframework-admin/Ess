@@ -19,7 +19,7 @@
                 </Border>
                 <Label Text="Employee Self Service" FontSize="26" FontAttributes="Bold"
                        TextColor="White" Margin="0,16,0,0" />
-                <Label Text="Kelola absensi, cuti, dan slip gaji Anda dalam satu aplikasi."
+                <Label Text="Manage your attendance, leave, and payslips in one app."
                        TextColor="White" Opacity="0.85" />
             </VerticalStackLayout>
 
@@ -28,12 +28,12 @@
                     StrokeShape="RoundRectangle 28,28,0,0" Padding="24,32"
                     MinimumHeightRequest="560">
                 <VerticalStackLayout Spacing="18">
-                    <Label Text="Masuk ke akun Anda" Style="{StaticResource HeadlineLabel}" />
+                    <Label Text="Sign in to your account" Style="{StaticResource HeadlineLabel}" />
 
                     <VerticalStackLayout Spacing="6">
-                        <Label Text="NIK / Email" Style="{StaticResource FieldLabel}" />
+                        <Label Text="Employee ID / Email" Style="{StaticResource FieldLabel}" />
                         <Border Style="{StaticResource InputBorder}">
-                            <Entry Text="{Binding Username}" Placeholder="contoh: EMP001"
+                            <Entry Text="{Binding Username}" Placeholder="e.g. EMP001"
                                    Keyboard="Email" ReturnType="Next" IsSpellCheckEnabled="False" />
                         </Border>
                     </VerticalStackLayout>
@@ -41,7 +41,7 @@
                     <VerticalStackLayout Spacing="6">
                         <Label Text="Password" Style="{StaticResource FieldLabel}" />
                         <Border Style="{StaticResource InputBorder}">
-                            <Entry Text="{Binding Password}" Placeholder="Masukkan password"
+                            <Entry Text="{Binding Password}" Placeholder="Enter password"
                                    IsPassword="True" ReturnType="Go"
                                    ReturnCommand="{Binding LoginCommand}" />
                         </Border>
@@ -50,14 +50,14 @@
                     <Label Text="{Binding ErrorMessage}" TextColor="{StaticResource Danger}"
                            IsVisible="{Binding HasError}" />
 
-                    <Button Text="Masuk" Command="{Binding LoginCommand}" />
+                    <Button Text="Sign In" Command="{Binding LoginCommand}" />
 
                     <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
 
                     <VerticalStackLayout IsVisible="{Binding IsDemoMode}" Spacing="2">
-                        <Label Text="Mode demo (password: password)" Style="{StaticResource CaptionLabel}"
+                        <Label Text="Demo mode (password: password)" Style="{StaticResource CaptionLabel}"
                                HorizontalOptions="Center" FontAttributes="Bold" />
-                        <Label Text="Karyawan: EMP001 • Atasan: MGR001" Style="{StaticResource CaptionLabel}"
+                        <Label Text="Employee: EMP001 • Manager: MGR001" Style="{StaticResource CaptionLabel}"
                                HorizontalOptions="Center" />
                     </VerticalStackLayout>
                 </VerticalStackLayout>

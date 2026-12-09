@@ -34,7 +34,7 @@ public partial class AttendanceViewModel : BaseViewModel
     public bool IsDoneToday => TodayRecord?.ClockOut is not null;
     public string ClockInText => TodayRecord?.ClockInText ?? "--:--";
     public string ClockOutText => TodayRecord?.ClockOutText ?? "--:--";
-    public string TodayStatusText => TodayRecord?.StatusText ?? "Belum absen";
+    public string TodayStatusText => TodayRecord?.StatusText ?? "Not clocked in";
     public string MonthText => SelectedMonth.ToString("MMMM yyyy");
 
     public AttendanceViewModel(IEssApiService api, IDialogService dialog) : base(dialog)
@@ -86,7 +86,7 @@ public partial class AttendanceViewModel : BaseViewModel
 
         var present = items.Count(i => i.ClockIn is not null);
         var late = items.Count(i => i.IsLate);
-        SummaryText = $"Hadir {present} hari • Terlambat {late} kali";
+        SummaryText = $"Present {present} day(s) • Late {late} time(s)";
     }
 
     [RelayCommand]
@@ -112,25 +112,25 @@ public partial class AttendanceViewModel : BaseViewModel
     {
         var location = await GetLocationAsync();
         if (location is null &&
-            !await Dialog.ConfirmAsync("Lokasi tidak tersedia", "Lanjutkan clock-in tanpa data lokasi?"))
+            !await Dialog.ConfirmAsync("Location unavailable", "Continue clock-in without location data?"))
             return;
 
         TodayRecord = await _api.ClockInAsync(new ClockRequest(location?.Latitude, location?.Longitude, DateTime.Now));
-        await Dialog.AlertAsync("Clock-in berhasil",
-            $"Tercatat pukul {TodayRecord.ClockInText}{(TodayRecord.IsLate ? " (terlambat)" : string.Empty)}.");
+        await Dialog.AlertAsync("Clock-in successful",
+            $"Recorded at {TodayRecord.ClockInText}{(TodayRecord.IsLate ? " (late)" : string.Empty)}.");
         await LoadHistoryCoreAsync();
     });
 
     [RelayCommand]
     private Task ClockOutAsync() => RunAsync(async () =>
     {
-        if (!await Dialog.ConfirmAsync("Clock-out", "Akhiri jam kerja hari ini?"))
+        if (!await Dialog.ConfirmAsync("Clock-out", "End your workday today?"))
             return;
 
         var location = await GetLocationAsync();
         TodayRecord = await _api.ClockOutAsync(new ClockRequest(location?.Latitude, location?.Longitude, DateTime.Now));
-        await Dialog.AlertAsync("Clock-out berhasil",
-            $"Tercatat pukul {TodayRecord.ClockOutText}. Durasi kerja {TodayRecord.WorkingHoursText}.");
+        await Dialog.AlertAsync("Clock-out successful",
+            $"Recorded at {TodayRecord.ClockOutText}. Working duration {TodayRecord.WorkingHoursText}.");
         await LoadHistoryCoreAsync();
     });
 

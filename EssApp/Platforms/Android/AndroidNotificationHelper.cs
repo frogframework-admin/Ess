@@ -14,9 +14,9 @@ public static class AndroidNotificationHelper
     {
         if (!OperatingSystem.IsAndroidVersionAtLeast(26)) return;
 
-        var channel = new NotificationChannel(ChannelId, "Notifikasi ESS", NotificationImportance.High)
+        var channel = new NotificationChannel(ChannelId, "ESS Notifications", NotificationImportance.High)
         {
-            Description = "Status cuti, klaim, persetujuan, dan pengumuman"
+            Description = "Leave, claim, approval, and announcement updates"
         };
         var manager = (NotificationManager?)context.GetSystemService(Context.NotificationService);
         manager?.CreateNotificationChannel(channel);

@@ -22,7 +22,7 @@ public partial class ProfileViewModel : BaseViewModel
     [ObservableProperty] private string editAddress = string.Empty;
 
     public bool IsViewing => !IsEditing;
-    public string AppVersion => $"ESS Mobile versi {AppInfo.Current.VersionString}";
+    public string AppVersion => $"ESS Mobile v{AppInfo.Current.VersionString}";
 
     public ProfileViewModel(IEssApiService api, IAuthService auth, IDialogService dialog) : base(dialog)
     {
@@ -62,7 +62,7 @@ public partial class ProfileViewModel : BaseViewModel
         var phone = EditPhone.Trim();
         if (!Regex.IsMatch(phone, @"^[0-9+\-\s]{8,20}$"))
         {
-            await Dialog.AlertAsync("Validasi", "Nomor telepon tidak valid.");
+            await Dialog.AlertAsync("Validation", "Invalid phone number.");
             return;
         }
 
@@ -71,14 +71,14 @@ public partial class ProfileViewModel : BaseViewModel
             Employee = await _api.UpdateProfileAsync(new UpdateProfileRequest(phone, EditAddress.Trim()));
             _auth.UpdateCachedEmployee(Employee);
             IsEditing = false;
-            await Dialog.AlertAsync("Tersimpan", "Data kontak berhasil diperbarui.");
+            await Dialog.AlertAsync("Saved", "Contact details updated successfully.");
         });
     }
 
     [RelayCommand]
     private async Task LogoutAsync()
     {
-        if (!await Dialog.ConfirmAsync("Keluar", "Yakin ingin keluar dari aplikasi?", "Keluar", "Batal"))
+        if (!await Dialog.ConfirmAsync("Sign Out", "Are you sure you want to sign out?", "Sign Out", "Cancel"))
             return;
 
         await _auth.LogoutAsync();

@@ -11,8 +11,8 @@ public static class MauiProgram
 {
     public static MauiApp CreateMauiApp()
     {
-        // Format tanggal & mata uang Indonesia (Rp, "Senin, 26 November 2026")
-        var culture = new CultureInfo("id-ID");
+        // English date & currency formatting
+        var culture = new CultureInfo("en-US");
         CultureInfo.DefaultThreadCurrentCulture = culture;
         CultureInfo.DefaultThreadCurrentUICulture = culture;
         CultureInfo.CurrentCulture = culture;

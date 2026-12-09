@@ -5,7 +5,7 @@
              xmlns:models="clr-namespace:EssApp.Models"
              x:Class="EssApp.Views.ClaimListPage"
              x:DataType="vm:ClaimListViewModel"
-             Title="Klaim Reimbursement">
+             Title="Expense Claims">
 
     <Grid RowDefinitions="Auto,Auto,*" Padding="16" RowSpacing="14">
 
@@ -28,18 +28,18 @@
             </HorizontalStackLayout>
         </ScrollView>
 
-        <Button Grid.Row="1" Text="+ Ajukan Klaim" Command="{Binding NewClaimCommand}" />
+        <Button Grid.Row="1" Text="+ Submit Claim" Command="{Binding NewClaimCommand}" />
 
         <RefreshView Grid.Row="2" IsRefreshing="{Binding IsRefreshing}" Command="{Binding RefreshCommand}">
             <CollectionView ItemsSource="{Binding Claims}" SelectionMode="None">
                 <CollectionView.Header>
-                    <Label Text="Riwayat Klaim" Style="{StaticResource TitleLabel}" Margin="0,0,0,10" />
+                    <Label Text="Claim History" Style="{StaticResource TitleLabel}" Margin="0,0,0,10" />
                 </CollectionView.Header>
                 <CollectionView.ItemsLayout>
                     <LinearItemsLayout Orientation="Vertical" ItemSpacing="10" />
                 </CollectionView.ItemsLayout>
                 <CollectionView.EmptyView>
-                    <Label Text="Belum ada klaim." Style="{StaticResource CaptionLabel}"
+                    <Label Text="No claims yet." Style="{StaticResource CaptionLabel}"
                            HorizontalOptions="Center" Margin="0,24" />
                 </CollectionView.EmptyView>
                 <CollectionView.ItemTemplate>

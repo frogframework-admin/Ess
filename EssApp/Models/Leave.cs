@@ -10,19 +10,19 @@ public static class LeaveDisplay
 {
     public static string ToDisplayName(this LeaveType type) => type switch
     {
-        LeaveType.Annual => "Cuti Tahunan",
-        LeaveType.Sick => "Cuti Sakit",
-        LeaveType.Special => "Cuti Khusus",
-        LeaveType.Unpaid => "Cuti Tanpa Upah",
+        LeaveType.Annual => "Annual Leave",
+        LeaveType.Sick => "Sick Leave",
+        LeaveType.Special => "Special Leave",
+        LeaveType.Unpaid => "Unpaid Leave",
         _ => type.ToString()
     };
 
     public static string ToDisplayName(this LeaveStatus status) => status switch
     {
-        LeaveStatus.Pending => "Menunggu",
-        LeaveStatus.Approved => "Disetujui",
-        LeaveStatus.Rejected => "Ditolak",
-        LeaveStatus.Cancelled => "Dibatalkan",
+        LeaveStatus.Pending => "Pending",
+        LeaveStatus.Approved => "Approved",
+        LeaveStatus.Rejected => "Rejected",
+        LeaveStatus.Cancelled => "Cancelled",
         _ => status.ToString()
     };
 }
@@ -48,7 +48,7 @@ public class LeaveBalance
 
     [JsonIgnore] public int Remaining => Math.Max(0, Entitlement - Used);
     [JsonIgnore] public string TypeName => Type.ToDisplayName();
-    [JsonIgnore] public string UsageText => $"Terpakai {Used} dari {Entitlement}";
+    [JsonIgnore] public string UsageText => $"Used {Used} of {Entitlement}";
 }
 
 public class LeaveRequest
@@ -78,15 +78,15 @@ public class LeaveRequest
                                   .Take(2)
                                   .Select(p => char.ToUpperInvariant(p[0])));
 
-    [JsonIgnore] public string CreatedText => $"Diajukan {CreatedAt:dd MMM yyyy, HH:mm}";
+    [JsonIgnore] public string CreatedText => $"Submitted {CreatedAt:dd MMM yyyy, HH:mm}";
 
     [JsonIgnore]
     public string DecisionText => Status switch
     {
         LeaveStatus.Approved or LeaveStatus.Rejected when DecidedAt is not null =>
-            $"{StatusName} oleh {ApproverName} • {DecidedAt:dd MMM yyyy}",
-        LeaveStatus.Cancelled => "Dibatalkan oleh pemohon",
-        _ => $"Menunggu persetujuan {ApproverName}"
+            $"{StatusName} by {ApproverName} • {DecidedAt:dd MMM yyyy}",
+        LeaveStatus.Cancelled => "Cancelled by requester",
+        _ => $"Awaiting approval from {ApproverName}"
     };
 
     [JsonIgnore] public string TypeName => Type.ToDisplayName();
@@ -96,8 +96,8 @@ public class LeaveRequest
 
     [JsonIgnore]
     public string DateRangeText => StartDate.Date == EndDate.Date
-        ? $"{StartDate:dd MMM yyyy} • {TotalDays} hari"
-        : $"{StartDate:dd MMM} – {EndDate:dd MMM yyyy} • {TotalDays} hari";
+        ? $"{StartDate:dd MMM yyyy} • {TotalDays} day(s)"
+        : $"{StartDate:dd MMM} – {EndDate:dd MMM yyyy} • {TotalDays} day(s)";
 }
 
 /// <summary>Detail pengajuan untuk layar persetujuan atasan.</summary>

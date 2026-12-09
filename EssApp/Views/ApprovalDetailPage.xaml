@@ -5,7 +5,7 @@
              xmlns:models="clr-namespace:EssApp.Models"
              x:Class="EssApp.Views.ApprovalDetailPage"
              x:DataType="vm:ApprovalDetailViewModel"
-             Title="Tinjau Pengajuan">
+             Title="Review Request">
 
     <Grid>
         <ScrollView>
@@ -41,13 +41,13 @@
                 <!-- Rincian cuti -->
                 <Border Style="{StaticResource Card}">
                     <Grid ColumnDefinitions="110,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" RowSpacing="10">
-                        <Label Text="Jenis" Style="{StaticResource FieldLabel}" />
+                        <Label Text="Type" Style="{StaticResource FieldLabel}" />
                         <Label Grid.Column="1" Text="{Binding Request.TypeName}" FontAttributes="Bold" />
-                        <Label Grid.Row="1" Text="Tanggal" Style="{StaticResource FieldLabel}" />
+                        <Label Grid.Row="1" Text="Dates" Style="{StaticResource FieldLabel}" />
                         <Label Grid.Row="1" Grid.Column="1" Text="{Binding Request.DateRangeText}" />
-                        <Label Grid.Row="2" Text="Alasan" Style="{StaticResource FieldLabel}" />
+                        <Label Grid.Row="2" Text="Reason" Style="{StaticResource FieldLabel}" />
                         <Label Grid.Row="2" Grid.Column="1" Text="{Binding Request.Reason}" />
-                        <Label Grid.Row="3" Text="Diajukan" Style="{StaticResource FieldLabel}" />
+                        <Label Grid.Row="3" Text="Submitted" Style="{StaticResource FieldLabel}" />
                         <Label Grid.Row="3" Grid.Column="1"
                                Text="{Binding Request.CreatedAt, StringFormat='{0:dd MMM yyyy, HH:mm}'}" />
                         <Label Grid.Row="4" Text="Status" Style="{StaticResource FieldLabel}" />
@@ -70,7 +70,7 @@
                 <Border Style="{StaticResource Card}" IsVisible="{Binding HasConflicts}"
                         Stroke="{StaticResource Warning}">
                     <VerticalStackLayout Spacing="10">
-                        <Label Text="⚠ Rekan tim yang cuti di tanggal yang sama" FontAttributes="Bold"
+                        <Label Text="⚠ Teammates on leave on the same dates" FontAttributes="Bold"
                                TextColor="{StaticResource Warning}" />
                         <VerticalStackLayout Spacing="8" BindableLayout.ItemsSource="{Binding Conflicts}">
                             <BindableLayout.ItemTemplate>
@@ -91,7 +91,7 @@
                 <!-- Catatan atasan (yang sudah diputuskan) -->
                 <Border Style="{StaticResource Card}" IsVisible="{Binding Request.HasApproverNote}">
                     <VerticalStackLayout Spacing="4">
-                        <Label Text="Catatan atasan" Style="{StaticResource FieldLabel}" />
+                        <Label Text="Manager note" Style="{StaticResource FieldLabel}" />
                         <Label Text="{Binding Request.ApproverNote}" FontAttributes="Italic" />
                     </VerticalStackLayout>
                 </Border>
@@ -99,15 +99,15 @@
                 <!-- Keputusan -->
                 <VerticalStackLayout Spacing="12" IsVisible="{Binding CanDecide}">
                     <VerticalStackLayout Spacing="6">
-                        <Label Text="Catatan (wajib jika menolak)" Style="{StaticResource FieldLabel}" />
+                        <Label Text="Note (required when rejecting)" Style="{StaticResource FieldLabel}" />
                         <Border Style="{StaticResource InputBorder}" Padding="10,4">
-                            <Editor Text="{Binding Note}" Placeholder="Tulis catatan untuk pemohon"
+                            <Editor Text="{Binding Note}" Placeholder="Write a note for the requester"
                                     HeightRequest="100" MaxLength="300" />
                         </Border>
                     </VerticalStackLayout>
                     <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
-                        <Button Text="Tolak" Style="{StaticResource DangerButton}" Command="{Binding RejectCommand}" />
-                        <Button Grid.Column="1" Text="Setujui" BackgroundColor="{StaticResource Success}"
+                        <Button Text="Reject" Style="{StaticResource DangerButton}" Command="{Binding RejectCommand}" />
+                        <Button Grid.Column="1" Text="Approve" BackgroundColor="{StaticResource Success}"
                                 Command="{Binding ApproveCommand}" />
                     </Grid>
                 </VerticalStackLayout>

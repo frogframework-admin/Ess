@@ -26,7 +26,7 @@ public class Payslip
     public List<PayslipItem> Items { get; set; } = new();
 
     [JsonIgnore] public string PeriodText => Period.ToString("MMMM yyyy");
-    [JsonIgnore] public string PayDateText => $"Dibayar {PayDate:dd MMM yyyy}";
+    [JsonIgnore] public string PayDateText => $"Paid {PayDate:dd MMM yyyy}";
     [JsonIgnore] public IEnumerable<PayslipItem> Earnings => Items.Where(i => !i.IsDeduction);
     [JsonIgnore] public IEnumerable<PayslipItem> Deductions => Items.Where(i => i.IsDeduction);
     [JsonIgnore] public decimal GrossPay => Earnings.Sum(i => i.Amount);

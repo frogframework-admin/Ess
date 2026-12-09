@@ -22,7 +22,7 @@ public abstract partial class BaseViewModel : ObservableObject
     /// <summary>
     /// Menjalankan aksi async dengan indikator loading dan penanganan error terpusat.
     /// </summary>
-    protected async Task RunAsync(Func<Task> action, string errorTitle = "Gagal")
+    protected async Task RunAsync(Func<Task> action, string errorTitle = "Error")
     {
         if (IsBusy)
         {
@@ -39,16 +39,16 @@ public abstract partial class BaseViewModel : ObservableObject
         {
             var auth = IPlatformApplication.Current?.Services.GetService<IAuthService>();
             if (auth is not null) await auth.LogoutAsync();
-            await Dialog.AlertAsync("Sesi berakhir", "Silakan masuk kembali.");
+            await Dialog.AlertAsync("Session expired", "Please sign in again.");
             await Shell.Current.GoToAsync(AppShell.Routes.Login);
         }
         catch (HttpRequestException)
         {
-            await Dialog.AlertAsync("Koneksi bermasalah", "Tidak dapat terhubung ke server. Periksa koneksi internet Anda.");
+            await Dialog.AlertAsync("Connection error", "Unable to reach the server. Please check your internet connection.");
         }
         catch (TaskCanceledException)
         {
-            await Dialog.AlertAsync("Waktu habis", "Server tidak merespons. Silakan coba lagi.");
+            await Dialog.AlertAsync("Request timed out", "The server did not respond. Please try again.");
         }
         catch (Exception ex)
         {

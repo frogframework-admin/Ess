@@ -5,16 +5,16 @@
              xmlns:models="clr-namespace:EssApp.Models"
              x:Class="EssApp.Views.NotificationsPage"
              x:DataType="vm:NotificationsViewModel"
-             Title="Notifikasi">
+             Title="Notifications">
 
     <ContentPage.ToolbarItems>
-        <ToolbarItem Text="Tandai dibaca" Command="{Binding MarkAllReadCommand}" />
+        <ToolbarItem Text="Mark all read" Command="{Binding MarkAllReadCommand}" />
     </ContentPage.ToolbarItems>
 
     <RefreshView IsRefreshing="{Binding IsRefreshing}" Command="{Binding RefreshCommand}">
         <CollectionView ItemsSource="{Binding Items}" SelectionMode="None" Margin="16,8">
             <CollectionView.Header>
-                <Label Text="{Binding UnreadCount, StringFormat='{0} belum dibaca'}" Style="{StaticResource CaptionLabel}"
+                <Label Text="{Binding UnreadCount, StringFormat='{0} unread'}" Style="{StaticResource CaptionLabel}"
                        IsVisible="{Binding HasUnread}" Margin="0,4,0,8" />
             </CollectionView.Header>
             <CollectionView.ItemsLayout>
@@ -23,7 +23,7 @@
             <CollectionView.EmptyView>
                 <VerticalStackLayout HorizontalOptions="Center" Margin="0,48" Spacing="8">
                     <Label Text="🔔" FontSize="40" HorizontalOptions="Center" />
-                    <Label Text="Belum ada notifikasi." Style="{StaticResource CaptionLabel}" HorizontalOptions="Center" />
+                    <Label Text="No notifications yet." Style="{StaticResource CaptionLabel}" HorizontalOptions="Center" />
                 </VerticalStackLayout>
             </CollectionView.EmptyView>
             <CollectionView.ItemTemplate>

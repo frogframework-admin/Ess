@@ -4,15 +4,15 @@
              xmlns:vm="clr-namespace:EssApp.ViewModels"
              x:Class="EssApp.Views.LeaveRequestPage"
              x:DataType="vm:LeaveRequestViewModel"
-             Title="Ajukan Cuti">
+             Title="Request Leave">
 
     <ScrollView>
         <VerticalStackLayout Padding="16" Spacing="18">
 
             <VerticalStackLayout Spacing="6">
-                <Label Text="Jenis Cuti" Style="{StaticResource FieldLabel}" />
+                <Label Text="Leave Type" Style="{StaticResource FieldLabel}" />
                 <Border Style="{StaticResource InputBorder}">
-                    <Picker Title="Pilih jenis cuti"
+                    <Picker Title="Select leave type"
                             ItemsSource="{Binding LeaveTypes}"
                             SelectedItem="{Binding SelectedType}" />
                 </Border>
@@ -21,14 +21,14 @@
 
             <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
                 <VerticalStackLayout Spacing="6">
-                    <Label Text="Tanggal Mulai" Style="{StaticResource FieldLabel}" />
+                    <Label Text="Start Date" Style="{StaticResource FieldLabel}" />
                     <Border Style="{StaticResource InputBorder}">
                         <DatePicker Date="{Binding StartDate}" MinimumDate="{Binding MinDate}"
                                     Format="dd MMM yyyy" />
                     </Border>
                 </VerticalStackLayout>
                 <VerticalStackLayout Grid.Column="1" Spacing="6">
-                    <Label Text="Tanggal Selesai" Style="{StaticResource FieldLabel}" />
+                    <Label Text="End Date" Style="{StaticResource FieldLabel}" />
                     <Border Style="{StaticResource InputBorder}">
                         <DatePicker Date="{Binding EndDate}" MinimumDate="{Binding StartDate}"
                                     Format="dd MMM yyyy" />
@@ -43,14 +43,14 @@
             </Border>
 
             <VerticalStackLayout Spacing="6">
-                <Label Text="Alasan" Style="{StaticResource FieldLabel}" />
+                <Label Text="Reason" Style="{StaticResource FieldLabel}" />
                 <Border Style="{StaticResource InputBorder}" Padding="10,4">
-                    <Editor Text="{Binding Reason}" Placeholder="Tuliskan alasan cuti"
+                    <Editor Text="{Binding Reason}" Placeholder="Enter leave reason"
                             HeightRequest="120" MaxLength="500" />
                 </Border>
             </VerticalStackLayout>
 
-            <Button Text="Kirim Pengajuan" Command="{Binding SubmitCommand}" />
+            <Button Text="Submit Request" Command="{Binding SubmitCommand}" />
             <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
         </VerticalStackLayout>
     </ScrollView>

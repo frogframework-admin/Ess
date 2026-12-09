@@ -50,7 +50,7 @@ public partial class LoginViewModel : BaseViewModel
 
         if (string.IsNullOrWhiteSpace(Username) || string.IsNullOrWhiteSpace(Password))
         {
-            ErrorMessage = "NIK dan password wajib diisi.";
+            ErrorMessage = "Username and password are required.";
             return;
         }
 
@@ -64,7 +64,7 @@ public partial class LoginViewModel : BaseViewModel
             }
             else
             {
-                ErrorMessage = "NIK atau password salah.";
+                ErrorMessage = "Invalid username or password.";
             }
         });
     }

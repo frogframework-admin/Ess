@@ -3,7 +3,7 @@ namespace EssApp.Services;
 public interface IDialogService
 {
     Task AlertAsync(string title, string message, string cancel = "OK");
-    Task<bool> ConfirmAsync(string title, string message, string accept = "Ya", string cancel = "Batal");
+    Task<bool> ConfirmAsync(string title, string message, string accept = "Yes", string cancel = "Cancel");
 }
 
 public class DialogService : IDialogService
@@ -15,7 +15,7 @@ public class DialogService : IDialogService
         MainThread.InvokeOnMainThreadAsync(() =>
             CurrentPage?.DisplayAlert(title, message, cancel) ?? Task.CompletedTask);
 
-    public Task<bool> ConfirmAsync(string title, string message, string accept = "Ya", string cancel = "Batal") =>
+    public Task<bool> ConfirmAsync(string title, string message, string accept = "Yes", string cancel = "Cancel") =>
         MainThread.InvokeOnMainThreadAsync(() =>
             CurrentPage?.DisplayAlert(title, message, accept, cancel) ?? Task.FromResult(false));
 }

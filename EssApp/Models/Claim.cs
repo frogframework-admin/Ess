@@ -10,21 +10,21 @@ public static class ClaimDisplay
 {
     public static string ToDisplayName(this ClaimType type) => type switch
     {
-        ClaimType.Medical => "Rawat Jalan",
-        ClaimType.Optical => "Kacamata",
-        ClaimType.Training => "Pelatihan & Sertifikasi",
-        ClaimType.BusinessTravel => "Perjalanan Dinas",
-        ClaimType.Other => "Lainnya",
+        ClaimType.Medical => "Medical",
+        ClaimType.Optical => "Optical",
+        ClaimType.Training => "Training & Certification",
+        ClaimType.BusinessTravel => "Business Travel",
+        ClaimType.Other => "Other",
         _ => type.ToString()
     };
 
     public static string ToDisplayName(this ClaimStatus status) => status switch
     {
-        ClaimStatus.Pending => "Menunggu",
-        ClaimStatus.Approved => "Disetujui",
-        ClaimStatus.Rejected => "Ditolak",
-        ClaimStatus.Paid => "Dibayar",
-        ClaimStatus.Cancelled => "Dibatalkan",
+        ClaimStatus.Pending => "Pending",
+        ClaimStatus.Approved => "Approved",
+        ClaimStatus.Rejected => "Rejected",
+        ClaimStatus.Paid => "Paid",
+        ClaimStatus.Cancelled => "Cancelled",
         _ => status.ToString()
     };
 }
@@ -39,7 +39,7 @@ public class ClaimLimit
     [JsonIgnore] public decimal Remaining => Math.Max(0, AnnualLimit - Used);
     [JsonIgnore] public string TypeName => Type.ToDisplayName();
     [JsonIgnore] public double UsageRatio => AnnualLimit == 0 ? 0 : (double)Math.Min(1, Used / AnnualLimit);
-    [JsonIgnore] public string UsageText => $"Terpakai {Used:C0} dari {AnnualLimit:C0}";
+    [JsonIgnore] public string UsageText => $"Used {Used:C0} of {AnnualLimit:C0}";
 }
 
 public class Claim
@@ -70,7 +70,7 @@ public class Claim
     [JsonIgnore] public bool IsPending => Status == ClaimStatus.Pending;
     [JsonIgnore] public bool IsReceiptPdf => ReceiptContentType.Contains("pdf", StringComparison.OrdinalIgnoreCase);
     [JsonIgnore] public bool HasApproverNote => !string.IsNullOrWhiteSpace(ApproverNote);
-    [JsonIgnore] public string ExpenseDateText => $"Tgl. transaksi {ExpenseDate:dd MMM yyyy}";
+    [JsonIgnore] public string ExpenseDateText => $"Expense date {ExpenseDate:dd MMM yyyy}";
 
     [JsonIgnore]
     public string EmployeeInitials =>
@@ -81,11 +81,11 @@ public class Claim
     [JsonIgnore]
     public string StatusDetailText => Status switch
     {
-        ClaimStatus.Pending => $"Menunggu persetujuan {ApproverName}",
-        ClaimStatus.Approved => $"Disetujui {DecidedAt:dd MMM yyyy} • dibayarkan bersama gaji berikutnya",
-        ClaimStatus.Paid => $"Dibayarkan {PaidAt:dd MMM yyyy} bersama gaji",
-        ClaimStatus.Rejected => $"Ditolak oleh {ApproverName} • {DecidedAt:dd MMM yyyy}",
-        ClaimStatus.Cancelled => "Dibatalkan oleh pemohon",
+        ClaimStatus.Pending => $"Awaiting approval from {ApproverName}",
+        ClaimStatus.Approved => $"Approved {DecidedAt:dd MMM yyyy} • paid with next payroll",
+        ClaimStatus.Paid => $"Paid {PaidAt:dd MMM yyyy} with payroll",
+        ClaimStatus.Rejected => $"Rejected by {ApproverName} • {DecidedAt:dd MMM yyyy}",
+        ClaimStatus.Cancelled => "Cancelled by requester",
         _ => StatusName
     };
 }

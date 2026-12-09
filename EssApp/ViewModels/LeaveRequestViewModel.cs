@@ -36,8 +36,8 @@ public partial class LeaveRequestViewModel : BaseViewModel
         StartDate is { } s && EndDate is { } e && e >= s ? WorkingDays.Count(s, e) : 0;
 
     public string TotalDaysText => TotalDays > 0
-        ? $"Total {TotalDays} hari kerja"
-        : "Rentang tanggal tidak valid";
+        ? $"Total {TotalDays} working day(s)"
+        : "Invalid date range";
 
     public string BalanceInfo
     {
@@ -46,8 +46,8 @@ public partial class LeaveRequestViewModel : BaseViewModel
             if (SelectedType is null) return string.Empty;
             var balance = _balances.FirstOrDefault(b => b.Type == SelectedType.Type);
             return balance is null
-                ? "Jenis cuti ini tidak memotong saldo."
-                : $"Sisa saldo: {balance.Remaining} dari {balance.Entitlement} hari";
+                ? "This leave type does not deduct from your balance."
+                : $"Remaining balance: {balance.Remaining} of {balance.Entitlement} day(s)";
         }
     }
 
@@ -74,24 +74,24 @@ public partial class LeaveRequestViewModel : BaseViewModel
     {
         if (SelectedType is null)
         {
-            await Dialog.AlertAsync("Validasi", "Pilih jenis cuti.");
+            await Dialog.AlertAsync("Validation", "Please select a leave type.");
             return;
         }
         if (StartDate is not { } start || EndDate is not { } end || TotalDays == 0)
         {
-            await Dialog.AlertAsync("Validasi", "Rentang tanggal tidak valid atau tidak mengandung hari kerja.");
+            await Dialog.AlertAsync("Validation", "Invalid date range or no working days selected.");
             return;
         }
         if (Reason.Trim().Length < 5)
         {
-            await Dialog.AlertAsync("Validasi", "Alasan cuti minimal 5 karakter.");
+            await Dialog.AlertAsync("Validation", "Reason must be at least 5 characters.");
             return;
         }
 
         await RunAsync(async () =>
         {
             await _api.SubmitLeaveRequestAsync(new NewLeaveRequest(SelectedType.Type, start, end, Reason.Trim()));
-            await Dialog.AlertAsync("Pengajuan terkirim", "Pengajuan cuti Anda menunggu persetujuan atasan.");
+            await Dialog.AlertAsync("Request submitted", "Your leave request is awaiting manager approval.");
             Reason = string.Empty;
             await Shell.Current.GoToAsync("..");
         });

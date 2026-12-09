@@ -5,7 +5,7 @@
              xmlns:models="clr-namespace:EssApp.Models"
              x:Class="EssApp.Views.AttendancePage"
              x:DataType="vm:AttendanceViewModel"
-             Title="Absensi">
+             Title="Attendance">
 
     <Grid RowDefinitions="Auto,Auto,*" Padding="16" RowSpacing="14">
 
@@ -45,7 +45,7 @@
                 <Button Text="Clock Out" IsVisible="{Binding CanClockOut}"
                         Command="{Binding ClockOutCommand}"
                         BackgroundColor="White" TextColor="{StaticResource Danger}" />
-                <Label Text="✓ Absensi hari ini sudah lengkap" IsVisible="{Binding IsDoneToday}"
+                <Label Text="✓ Today's attendance is complete" IsVisible="{Binding IsDoneToday}"
                        TextColor="White" FontAttributes="Bold" HorizontalOptions="Center" />
                 <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" Color="White" />
             </VerticalStackLayout>
@@ -73,7 +73,7 @@
                     <LinearItemsLayout Orientation="Vertical" ItemSpacing="8" />
                 </CollectionView.ItemsLayout>
                 <CollectionView.EmptyView>
-                    <Label Text="Tidak ada data absensi di bulan ini." Style="{StaticResource CaptionLabel}"
+                    <Label Text="No attendance records for this month." Style="{StaticResource CaptionLabel}"
                            HorizontalOptions="Center" Margin="0,24" />
                 </CollectionView.EmptyView>
                 <CollectionView.ItemTemplate>
@@ -92,11 +92,11 @@
                                     </Label>
                                 </VerticalStackLayout>
                                 <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
-                                    <Label Text="Masuk" Style="{StaticResource CaptionLabel}" />
+                                    <Label Text="In" Style="{StaticResource CaptionLabel}" />
                                     <Label Text="{Binding ClockInText}" FontAttributes="Bold" />
                                 </VerticalStackLayout>
                                 <VerticalStackLayout Grid.Column="2" VerticalOptions="Center">
-                                    <Label Text="Pulang" Style="{StaticResource CaptionLabel}" />
+                                    <Label Text="Out" Style="{StaticResource CaptionLabel}" />
                                     <Label Text="{Binding ClockOutText}" FontAttributes="Bold" />
                                 </VerticalStackLayout>
                             </Grid>

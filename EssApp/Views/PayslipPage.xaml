@@ -5,12 +5,12 @@
              xmlns:models="clr-namespace:EssApp.Models"
              x:Class="EssApp.Views.PayslipPage"
              x:DataType="vm:PayslipViewModel"
-             Title="Slip Gaji">
+             Title="Payslips">
 
     <Grid RowDefinitions="Auto,*" Padding="16" RowSpacing="14">
 
         <Grid ColumnDefinitions="*,Auto">
-            <Label Text="Periode tahun" Style="{StaticResource TitleLabel}" VerticalOptions="Center" />
+            <Label Text="Year" Style="{StaticResource TitleLabel}" VerticalOptions="Center" />
             <Border Grid.Column="1" Style="{StaticResource InputBorder}" WidthRequest="120">
                 <Picker ItemsSource="{Binding Years}" SelectedItem="{Binding SelectedYear}" />
             </Border>
@@ -22,7 +22,7 @@
                     <LinearItemsLayout Orientation="Vertical" ItemSpacing="10" />
                 </CollectionView.ItemsLayout>
                 <CollectionView.EmptyView>
-                    <Label Text="Belum ada slip gaji untuk tahun ini." Style="{StaticResource CaptionLabel}"
+                    <Label Text="No payslips for this year yet." Style="{StaticResource CaptionLabel}"
                            HorizontalOptions="Center" Margin="0,24" />
                 </CollectionView.EmptyView>
                 <CollectionView.ItemTemplate>

@@ -83,9 +83,9 @@ public partial class DashboardViewModel : BaseViewModel
         var today = todayTask.Result;
         TodayAttendanceText = today switch
         {
-            null => "Belum clock-in",
-            { ClockOut: not null } => $"Selesai • {today.ClockInText} – {today.ClockOutText}",
-            _ => $"Masuk {today.ClockInText}{(today.IsLate ? " (terlambat)" : string.Empty)}"
+            null => "Not clocked in",
+            { ClockOut: not null } => $"Done • {today.ClockInText} – {today.ClockOutText}",
+            _ => $"Clocked in {today.ClockInText}{(today.IsLate ? " (late)" : string.Empty)}"
         };
 
         AnnualLeaveRemaining = balanceTask.Result.FirstOrDefault(b => b.Type == LeaveType.Annual)?.Remaining ?? 0;
@@ -127,10 +127,9 @@ public partial class DashboardViewModel : BaseViewModel
 
     private static string BuildGreeting() => DateTime.Now.Hour switch
     {
-        < 11 => "Selamat pagi,",
-        < 15 => "Selamat siang,",
-        < 18 => "Selamat sore,",
-        _ => "Selamat malam,"
+        < 12 => "Good morning,",
+        < 17 => "Good afternoon,",
+        _ => "Good evening,"
     };
 
     [RelayCommand]

@@ -65,21 +65,21 @@ public partial class PayslipDetailViewModel : BaseViewModel, IQueryAttributable
         if (Payslip is null) return;
 
         var sb = new StringBuilder();
-        sb.AppendLine($"Slip Gaji {Payslip.PeriodText}");
+        sb.AppendLine($"Payslip {Payslip.PeriodText}");
         sb.AppendLine();
-        sb.AppendLine("PENDAPATAN");
+        sb.AppendLine("EARNINGS");
         foreach (var i in Payslip.Earnings) sb.AppendLine($"  {i.Name}: {i.Amount:C0}");
-        sb.AppendLine($"Total Pendapatan: {Payslip.GrossPay:C0}");
+        sb.AppendLine($"Total Earnings: {Payslip.GrossPay:C0}");
         sb.AppendLine();
-        sb.AppendLine("POTONGAN");
+        sb.AppendLine("DEDUCTIONS");
         foreach (var i in Payslip.Deductions) sb.AppendLine($"  {i.Name}: {i.Amount:C0}");
-        sb.AppendLine($"Total Potongan: {Payslip.TotalDeductions:C0}");
+        sb.AppendLine($"Total Deductions: {Payslip.TotalDeductions:C0}");
         sb.AppendLine();
-        sb.AppendLine($"GAJI BERSIH: {Payslip.NetPay:C0}");
+        sb.AppendLine($"NET PAY: {Payslip.NetPay:C0}");
 
         await Share.Default.RequestAsync(new ShareTextRequest
         {
-            Title = $"Slip Gaji {Payslip.PeriodText}",
+            Title = $"Payslip {Payslip.PeriodText}",
             Text = sb.ToString()
         });
     }
