@@ -58,6 +58,10 @@ public static class MauiProgram
         builder.Services.AddTransient<NewClaimViewModel>();
         builder.Services.AddTransient<ClaimDetailViewModel>();
         builder.Services.AddTransient<NotificationsViewModel>();
+        builder.Services.AddTransient<OvertimeListViewModel>();
+        builder.Services.AddTransient<NewOvertimeViewModel>();
+        builder.Services.AddTransient<CorrectionListViewModel>();
+        builder.Services.AddTransient<NewCorrectionViewModel>();
 
         // ---------- Pages ----------
         builder.Services.AddTransient<LoginPage>();
@@ -74,6 +78,10 @@ public static class MauiProgram
         builder.Services.AddTransient<NewClaimPage>();
         builder.Services.AddTransient<ClaimDetailPage>();
         builder.Services.AddTransient<NotificationsPage>();
+        builder.Services.AddTransient<OvertimeListPage>();
+        builder.Services.AddTransient<NewOvertimePage>();
+        builder.Services.AddTransient<CorrectionListPage>();
+        builder.Services.AddTransient<NewCorrectionPage>();
 
         return builder.Build();
     }

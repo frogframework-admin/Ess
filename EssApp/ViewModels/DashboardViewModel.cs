@@ -152,5 +152,11 @@ public partial class DashboardViewModel : BaseViewModel
     private Task GoToClaimsAsync() => Shell.Current.GoToAsync(AppShell.Routes.Claims);
 
     [RelayCommand]
+    private Task GoToOvertimeAsync() => Shell.Current.GoToAsync(AppShell.Routes.Overtime);
+
+    [RelayCommand]
+    private Task GoToCorrectionsAsync() => Shell.Current.GoToAsync(AppShell.Routes.Corrections);
+
+    [RelayCommand]
     private Task GoToPayslipAsync() => Shell.Current.GoToAsync(AppShell.Routes.Payslip);
 }

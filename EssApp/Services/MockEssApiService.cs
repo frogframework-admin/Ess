@@ -41,6 +41,9 @@ public class MockEssApiService : IEssApiService
     private int _nextNotificationId = 900;
     private readonly Dictionary<(int EmployeeId, DateTime Date), AttendanceRecord> _attendance = new();
     private int _nextLeaveId = 100;
+    private readonly List<(int EmployeeId, OvertimeRequest Item)> _overtimes = new();
+    private readonly List<(int EmployeeId, AttendanceCorrection Item)> _corrections = new();
+    private int _nextRequestId = 500;
 
     public MockEssApiService(SessionStore session)
     {
@@ -69,6 +72,7 @@ public class MockEssApiService : IEssApiService
         _basicSalary = new() { [1] = 18_000_000m, [2] = 8_500_000m, [3] = 7_800_000m, [4] = 8_000_000m };
 
         SeedLeaves();
+        SeedOvertimeAndCorrections();
         SeedClaims();
         SeedNotifications();
     }
@@ -123,6 +127,114 @@ public class MockEssApiService : IEssApiService
         me.Phone = request.Phone;
         me.Address = request.Address;
         return Clone(me);
+    }
+
+    // ================= Lembur & koreksi absensi (pribadi) =================
+    private void SeedOvertimeAndCorrections()
+    {
+        var d = DateTime.Today;
+        var lastWeek = NextWeekday(d.AddDays(-10));
+        _overtimes.Add((2, new OvertimeRequest
+        {
+            Id = _nextRequestId++, Date = lastWeek, Hours = 2.5m, Reason = "Rilis fitur payroll",
+            Status = LeaveStatus.Approved, CreatedAt = lastWeek.AddDays(1), ApproverName = "Siti Rahmawati",
+            DecidedAt = lastWeek.AddDays(2)
+        }));
+        _corrections.Add((2, new AttendanceCorrection
+        {
+            Id = _nextRequestId++, Date = NextWeekday(d.AddDays(-14)), Type = CorrectionType.MissingOut,
+            RecordedCheckIn = NextWeekday(d.AddDays(-14)).AddHours(8), RequestedCheckOut = NextWeekday(d.AddDays(-14)).AddHours(17),
+            Reason = "Lupa absen pulang karena rapat di luar kantor", Status = LeaveStatus.Rejected,
+            ApproverName = "Siti Rahmawati"
+        }));
+    }
+
+    public async Task<IReadOnlyList<OvertimeRequest>> GetOvertimeRequestsAsync()
+    {
+        await SimulateLatency();
+        var myId = Me.Id;
+        return _overtimes.Where(x => x.EmployeeId == myId).Select(x => x.Item).OrderByDescending(x => x.Date).ToList();
+    }
+
+    public async Task<OvertimeRequest> SubmitOvertimeRequestAsync(NewOvertimeRequest request)
+    {
+        await SimulateLatency();
+        var me = Me;
+        var date = request.Date.Date;
+        if (date > DateTime.Today)
+            throw new InvalidOperationException("Lembur tidak bisa diajukan untuk tanggal mendatang.");
+        if (request.Hours is < 0.5m or > 12m)
+            throw new InvalidOperationException("Durasi lembur harus antara 0,5 dan 12 jam.");
+        if (_overtimes.Any(x => x.EmployeeId == me.Id && x.Item.Date == date
+                                && x.Item.Status is LeaveStatus.Pending or LeaveStatus.Approved))
+            throw new InvalidOperationException("Sudah ada pengajuan lembur pada tanggal tersebut.");
+
+        var item = new OvertimeRequest
+        {
+            Id = _nextRequestId++, Date = date, Hours = request.Hours, Reason = request.Reason,
+            Status = LeaveStatus.Pending, CreatedAt = DateTime.Now, ApproverName = me.ManagerName
+        };
+        _overtimes.Add((me.Id, item));
+        return item;
+    }
+
+    public async Task CancelOvertimeRequestAsync(int id)
+    {
+        await SimulateLatency();
+        var item = _overtimes.FirstOrDefault(x => x.EmployeeId == Me.Id && x.Item.Id == id).Item
+                   ?? throw new InvalidOperationException("Pengajuan lembur tidak ditemukan.");
+        if (item.Status != LeaveStatus.Pending)
+            throw new InvalidOperationException("Hanya pengajuan berstatus Menunggu yang bisa dibatalkan.");
+        item.Status = LeaveStatus.Cancelled;
+        item.DecidedAt = DateTime.Now;
+    }
+
+    public async Task<IReadOnlyList<AttendanceCorrection>> GetCorrectionsAsync()
+    {
+        await SimulateLatency();
+        var myId = Me.Id;
+        return _corrections.Where(x => x.EmployeeId == myId).Select(x => x.Item).OrderByDescending(x => x.Date).ToList();
+    }
+
+    public async Task<AttendanceCorrection> SubmitCorrectionAsync(NewCorrectionRequest request)
+    {
+        await SimulateLatency();
+        var me = Me;
+        var date = request.Date.Date;
+        if (date > DateTime.Today)
+            throw new InvalidOperationException("Koreksi tidak bisa diajukan untuk tanggal mendatang.");
+        if (request.Type.NeedsCheckIn() && request.CheckIn is null)
+            throw new InvalidOperationException("Isi jam masuk yang benar.");
+        if (request.Type.NeedsCheckOut() && request.CheckOut is null)
+            throw new InvalidOperationException("Isi jam pulang yang benar.");
+        if (request.CheckIn is { } i && request.CheckOut is { } o && request.Type.NeedsCheckIn()
+            && request.Type.NeedsCheckOut() && o <= i)
+            throw new InvalidOperationException("Jam pulang harus setelah jam masuk.");
+        if (_corrections.Any(x => x.EmployeeId == me.Id && x.Item.Date == date && x.Item.Status == LeaveStatus.Pending))
+            throw new InvalidOperationException("Masih ada pengajuan koreksi yang berjalan pada tanggal tersebut.");
+
+        var existing = GetOrGenerate(me, date);
+        var item = new AttendanceCorrection
+        {
+            Id = _nextRequestId++, Date = date, Type = request.Type,
+            RecordedCheckIn = existing?.ClockIn, RecordedCheckOut = existing?.ClockOut,
+            RequestedCheckIn = request.Type.NeedsCheckIn() ? date.Add(request.CheckIn!.Value) : null,
+            RequestedCheckOut = request.Type.NeedsCheckOut() ? date.Add(request.CheckOut!.Value) : null,
+            Reason = request.Reason, Status = LeaveStatus.Pending, ApproverName = me.ManagerName
+        };
+        _corrections.Add((me.Id, item));
+        return item;
+    }
+
+    public async Task CancelCorrectionAsync(int id)
+    {
+        await SimulateLatency();
+        var item = _corrections.FirstOrDefault(x => x.EmployeeId == Me.Id && x.Item.Id == id).Item
+                   ?? throw new InvalidOperationException("Pengajuan koreksi tidak ditemukan.");
+        if (item.Status != LeaveStatus.Pending)
+            throw new InvalidOperationException("Hanya pengajuan berstatus Menunggu yang bisa dibatalkan.");
+        item.Status = LeaveStatus.Cancelled;
+        item.DecidedAt = DateTime.Now;
     }
 
     // ================= Cuti (pribadi) =================

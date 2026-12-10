@@ -19,6 +19,10 @@ public partial class AppShell : Shell
         public const string NewClaim = "newclaim";
         public const string ClaimDetail = "claimdetail";
         public const string Notifications = "notifications";
+        public const string Overtime = "overtime";
+        public const string NewOvertime = "newovertime";
+        public const string Corrections = "corrections";
+        public const string NewCorrection = "newcorrection";
     }
 
     public AppShell()
@@ -34,5 +38,9 @@ public partial class AppShell : Shell
         Routing.RegisterRoute(Routes.NewClaim, typeof(NewClaimPage));
         Routing.RegisterRoute(Routes.ClaimDetail, typeof(ClaimDetailPage));
         Routing.RegisterRoute(Routes.Notifications, typeof(NotificationsPage));
+        Routing.RegisterRoute(Routes.Overtime, typeof(OvertimeListPage));
+        Routing.RegisterRoute(Routes.NewOvertime, typeof(NewOvertimePage));
+        Routing.RegisterRoute(Routes.Corrections, typeof(CorrectionListPage));
+        Routing.RegisterRoute(Routes.NewCorrection, typeof(NewCorrectionPage));
     }
 }

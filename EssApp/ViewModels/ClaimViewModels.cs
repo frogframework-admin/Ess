@@ -336,7 +336,7 @@ public partial class ClaimDetailViewModel : BaseViewModel, IQueryAttributable
         await RunAsync(async () =>
         {
             await _api.ApproveClaimAsync(Claim.Id, string.IsNullOrWhiteSpace(Note) ? null : Note.Trim());
-            await Dialog.AlertAsync("Approved", "The claim will be paid with the next payroll.");
+            await Dialog.AlertAsync("Approved", "The claim has been approved and forwarded to the next step.");
             await Shell.Current.GoToAsync("..");
         });
     }

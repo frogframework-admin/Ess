@@ -47,6 +47,8 @@ public record UpdateProfileRequest(string Phone, string Address);
 public class AuthResult
 {
     public string Token { get; set; } = string.Empty;
+    /// <summary>Refresh token (null bila backend tidak menyediakannya, mis. mode mock).</summary>
+    public string? RefreshToken { get; set; }
     public DateTime ExpiresAt { get; set; }
     public Employee Employee { get; set; } = new();
 }

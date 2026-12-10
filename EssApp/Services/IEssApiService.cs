@@ -43,6 +43,15 @@ public interface IEssApiService
     Task<AttendanceRecord> ClockInAsync(ClockRequest request);
     Task<AttendanceRecord> ClockOutAsync(ClockRequest request);
 
+    // Lembur & koreksi absensi (pribadi)
+    Task<IReadOnlyList<OvertimeRequest>> GetOvertimeRequestsAsync();
+    Task<OvertimeRequest> SubmitOvertimeRequestAsync(NewOvertimeRequest request);
+    Task CancelOvertimeRequestAsync(int id);
+
+    Task<IReadOnlyList<AttendanceCorrection>> GetCorrectionsAsync();
+    Task<AttendanceCorrection> SubmitCorrectionAsync(NewCorrectionRequest request);
+    Task CancelCorrectionAsync(int id);
+
     Task<IReadOnlyList<Payslip>> GetPayslipsAsync(int year);
 
     Task<IReadOnlyList<Announcement>> GetAnnouncementsAsync();

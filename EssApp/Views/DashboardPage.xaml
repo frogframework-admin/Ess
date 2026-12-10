@@ -127,6 +127,14 @@
                             Style="{StaticResource SecondaryButton}"
                             Command="{Binding GoToPayslipCommand}" />
                 </Grid>
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="10" Margin="16,0">
+                    <Button Text="Overtime" FontSize="13" Padding="4,0"
+                            Style="{StaticResource SecondaryButton}"
+                            Command="{Binding GoToOvertimeCommand}" />
+                    <Button Grid.Column="1" Text="Attendance Correction" FontSize="13" Padding="4,0"
+                            Style="{StaticResource SecondaryButton}"
+                            Command="{Binding GoToCorrectionsCommand}" />
+                </Grid>
 
                 <!-- Announcements -->
                 <Label Text="Announcements" Style="{StaticResource TitleLabel}" Margin="16,8,16,0" />

@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:EssApp.ViewModels"
+             xmlns:models="clr-namespace:EssApp.Models"
+             x:Class="EssApp.Views.CorrectionListPage"
+             x:DataType="vm:CorrectionListViewModel"
+             Title="Attendance Corrections">
+
+    <Grid RowDefinitions="Auto,*" Padding="16" RowSpacing="14">
+        <Button Text="+ Request Correction" Command="{Binding NewRequestCommand}" />
+
+        <RefreshView Grid.Row="1" IsRefreshing="{Binding IsRefreshing}" Command="{Binding RefreshCommand}">
+            <CollectionView ItemsSource="{Binding Requests}" SelectionMode="None">
+                <CollectionView.ItemsLayout>
+                    <LinearItemsLayout Orientation="Vertical" ItemSpacing="10" />
+                </CollectionView.ItemsLayout>
+                <CollectionView.EmptyView>
+                    <Label Text="No correction requests yet." Style="{StaticResource CaptionLabel}"
+                           HorizontalOptions="Center" Margin="0,24" />
+                </CollectionView.EmptyView>
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="models:AttendanceCorrection">
+                        <Border Style="{StaticResource Card}">
+                            <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="4">
+                                <Label Text="{Binding TypeName}" Style="{StaticResource TitleLabel}" />
+                                <Border Grid.Column="1" Style="{StaticResource Badge}"
+                                        BackgroundColor="{Binding Status, Converter={StaticResource StatusBg}}">
+                                    <Label Text="{Binding StatusName}" FontSize="12" FontAttributes="Bold"
+                                           TextColor="{Binding Status, Converter={StaticResource StatusFg}}" />
+                                </Border>
+                                <Label Grid.Row="1" Grid.ColumnSpan="2" Text="{Binding DateText}" />
+                                <Label Grid.Row="2" Grid.ColumnSpan="2" Text="{Binding RecordedText}"
+                                       Style="{StaticResource CaptionLabel}" />
+                                <Label Grid.Row="3" Grid.ColumnSpan="2" Text="{Binding RequestedText}"
+                                       Style="{StaticResource CaptionLabel}" />
+                                <Label Grid.Row="4" Grid.ColumnSpan="2" Text="{Binding Reason}"
+                                       Style="{StaticResource CaptionLabel}" />
+                                <Button Grid.Row="5" Grid.ColumnSpan="2" Text="Cancel Request"
+                                        Style="{StaticResource DangerButton}" HeightRequest="40"
+                                        Margin="0,6,0,0" IsVisible="{Binding CanCancel}"
+                                        Command="{Binding Source={RelativeSource AncestorType={x:Type vm:CorrectionListViewModel}}, Path=CancelRequestCommand}"
+                                        CommandParameter="{Binding .}" />
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </RefreshView>
+    </Grid>
+</ContentPage>

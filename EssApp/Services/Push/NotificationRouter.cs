@@ -49,7 +49,7 @@ public class NotificationRouter
     public static async Task NavigateAsync(string type, string? refId)
     {
         const string home = AppShell.Routes.Dashboard;
-        int.TryParse(refId, out var id);
+        var id = EssIds.FromRef(refId);
 
         try
         {
