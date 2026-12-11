@@ -44,6 +44,18 @@ public class MockEssApiService : IEssApiService
     private readonly List<(int EmployeeId, OvertimeRequest Item)> _overtimes = new();
     private readonly List<(int EmployeeId, AttendanceCorrection Item)> _corrections = new();
     private int _nextRequestId = 500;
+    private readonly HashSet<(int EmployeeId, int AnnouncementId)> _acknowledged = new();
+
+    private sealed class MockSwap
+    {
+        public int Id;
+        public int RequesterId, TargetId;
+        public DateTime SwapDate;
+        public DateTime? TargetDate;
+        public string Reason = string.Empty;
+        public string State = "Pending Peer Approval";
+    }
+    private readonly List<MockSwap> _swaps = new();
 
     public MockEssApiService(SessionStore session)
     {
@@ -140,6 +152,11 @@ public class MockEssApiService : IEssApiService
             Status = LeaveStatus.Approved, CreatedAt = lastWeek.AddDays(1), ApproverName = "Siti Rahmawati",
             DecidedAt = lastWeek.AddDays(2)
         }));
+        _overtimes.Add((3, new OvertimeRequest
+        {
+            Id = _nextRequestId++, Date = NextWeekday(d.AddDays(-2)), Hours = 3m, Reason = "Pengujian regresi sebelum rilis",
+            Status = LeaveStatus.Pending, CreatedAt = d.AddDays(-1), ApproverName = "Siti Rahmawati"
+        }));
         _corrections.Add((2, new AttendanceCorrection
         {
             Id = _nextRequestId++, Date = NextWeekday(d.AddDays(-14)), Type = CorrectionType.MissingOut,
@@ -235,6 +252,188 @@ public class MockEssApiService : IEssApiService
             throw new InvalidOperationException("Hanya pengajuan berstatus Menunggu yang bisa dibatalkan.");
         item.Status = LeaveStatus.Cancelled;
         item.DecidedAt = DateTime.Now;
+    }
+
+    // ================= Persetujuan lain & tukar shift =================
+    private IEnumerable<int> TeamIds(int managerId) =>
+        _employees.Where(e => e.ManagerId == managerId).Select(e => e.Id);
+
+    private IEnumerable<OtherApproval> TeamOtherApprovals(int managerId)
+    {
+        var team = TeamIds(managerId).ToHashSet();
+        foreach (var (empId, o) in _overtimes.Where(x => team.Contains(x.EmployeeId)))
+        {
+            var emp = EmployeeOf(empId);
+            yield return new OtherApproval
+            {
+                Id = o.Id, Doctype = "OvertimeRequest", TypeName = "Lembur", EmployeeName = emp.FullName,
+                Title = $"Lembur {o.Date:dd MMM yyyy} {o.HoursText}", Reason = o.Reason, Status = o.Status,
+                StateText = o.StatusName, CreatedAt = o.CreatedAt,
+                Details = new() { new("Tanggal", o.DateText), new("Durasi", o.HoursText), new("Alasan", o.Reason) }
+            };
+        }
+        foreach (var (empId, c) in _corrections.Where(x => team.Contains(x.EmployeeId)))
+        {
+            var emp = EmployeeOf(empId);
+            yield return new OtherApproval
+            {
+                Id = c.Id, Doctype = "AttendanceCorrection", TypeName = "Koreksi Absensi", EmployeeName = emp.FullName,
+                Title = $"{c.TypeName} {c.Date:dd MMM yyyy}", Reason = c.Reason, Status = c.Status,
+                StateText = c.StatusName, CreatedAt = c.Date,
+                Details = new() { new("Tanggal", c.DateText), new("Jenis", c.TypeName),
+                                  new("Tercatat", c.RecordedText.Replace("Tercatat: ", "")),
+                                  new("Diajukan", c.RequestedText.Replace("Diajukan: ", "")), new("Alasan", c.Reason) }
+            };
+        }
+    }
+
+    public async Task<IReadOnlyList<OtherApproval>> GetOtherApprovalsAsync(bool pendingOnly)
+    {
+        await SimulateLatency();
+        var me = Me;
+        EnsureManager(me);
+        var all = TeamOtherApprovals(me.Id);
+        return pendingOnly
+            ? all.Where(a => a.IsPending).OrderBy(a => a.CreatedAt).ToList()
+            : all.Where(a => !a.IsPending).OrderByDescending(a => a.CreatedAt).ToList();
+    }
+
+    public async Task<OtherApproval> GetOtherApprovalAsync(int id)
+    {
+        await SimulateLatency();
+        var me = Me;
+        EnsureManager(me);
+        return TeamOtherApprovals(me.Id).FirstOrDefault(a => a.Id == id)
+               ?? throw new InvalidOperationException("Pengajuan tidak ditemukan.");
+    }
+
+    public async Task DecideOtherApprovalAsync(int id, bool approve, string? note)
+    {
+        await SimulateLatency();
+        var me = Me;
+        EnsureManager(me);
+        var team = TeamIds(me.Id).ToHashSet();
+        var status = approve ? LeaveStatus.Approved : LeaveStatus.Rejected;
+
+        var overtime = _overtimes.FirstOrDefault(x => team.Contains(x.EmployeeId) && x.Item.Id == id).Item;
+        if (overtime is not null)
+        {
+            if (overtime.Status != LeaveStatus.Pending) throw new InvalidOperationException("Pengajuan sudah diputuskan.");
+            overtime.Status = status; overtime.ApproverNote = note; overtime.DecidedAt = DateTime.Now;
+            return;
+        }
+        var correction = _corrections.FirstOrDefault(x => team.Contains(x.EmployeeId) && x.Item.Id == id).Item
+                         ?? throw new InvalidOperationException("Pengajuan tidak ditemukan.");
+        if (correction.Status != LeaveStatus.Pending) throw new InvalidOperationException("Pengajuan sudah diputuskan.");
+        correction.Status = status; correction.DecidedAt = DateTime.Now;
+    }
+
+    private ShiftSwap ToSwap(MockSwap w, int myId)
+    {
+        var incoming = w.TargetId == myId;
+        var other = EmployeeOf(incoming ? w.RequesterId : w.TargetId);
+        var peer = w.State.Contains("Peer", StringComparison.Ordinal);
+        return new ShiftSwap
+        {
+            Id = w.Id, IsIncoming = incoming, OtherName = other.FullName, SwapDate = w.SwapDate, TargetSwapDate = w.TargetDate,
+            RequesterShift = "Pagi", TargetShift = "Siang", Reason = w.Reason, State = w.State,
+            Status = w.State.Contains("Reject") ? LeaveStatus.Rejected : w.State.Contains("Cancel") ? LeaveStatus.Cancelled
+                   : w.State == "Approved" ? LeaveStatus.Approved : LeaveStatus.Pending,
+            AwaitingMyAnswer = incoming && peer, CanWithdraw = !incoming && peer
+        };
+    }
+
+    public async Task<ShiftSwapList> GetShiftSwapsAsync()
+    {
+        await SimulateLatency();
+        var myId = Me.Id;
+        if (_swaps.Count == 0 && myId == 2)
+            _swaps.Add(new MockSwap { Id = _nextRequestId++, RequesterId = 3, TargetId = 2, SwapDate = NextWeekday(DateTime.Today.AddDays(3)),
+                                      Reason = "Ada keperluan keluarga" });
+        return new ShiftSwapList
+        {
+            Incoming = _swaps.Where(w => w.TargetId == myId).Select(w => ToSwap(w, myId)).ToList(),
+            Outgoing = _swaps.Where(w => w.RequesterId == myId).Select(w => ToSwap(w, myId)).ToList()
+        };
+    }
+
+    public async Task<ShiftSwap> SubmitShiftSwapAsync(NewShiftSwapRequest request)
+    {
+        await SimulateLatency();
+        var me = Me;
+        var target = _employees.FirstOrDefault(e => string.Equals(e.EmployeeNo, request.TargetEmployeeNo.Trim(), StringComparison.OrdinalIgnoreCase))
+                     ?? throw new InvalidOperationException("Kode karyawan rekan tidak ditemukan.");
+        if (target.Id == me.Id) throw new InvalidOperationException("Tidak bisa menukar shift dengan diri sendiri.");
+        if (request.SwapDate.Date < DateTime.Today) throw new InvalidOperationException("Tanggal tukar shift tidak boleh di masa lalu.");
+        var w = new MockSwap { Id = _nextRequestId++, RequesterId = me.Id, TargetId = target.Id, SwapDate = request.SwapDate.Date,
+                               TargetDate = request.TargetSwapDate?.Date, Reason = request.Reason };
+        _swaps.Add(w);
+        return ToSwap(w, me.Id);
+    }
+
+    public async Task AnswerShiftSwapAsync(int id, string answer, string? comment)
+    {
+        await SimulateLatency();
+        var myId = Me.Id;
+        var w = _swaps.FirstOrDefault(x => x.Id == id) ?? throw new InvalidOperationException("Permintaan tidak ditemukan.");
+        if (!w.State.Contains("Peer")) throw new InvalidOperationException("Permintaan ini sudah diproses.");
+        switch (answer)
+        {
+            case "accept" when w.TargetId == myId: w.State = "Pending Manager Approval"; break;
+            case "decline" when w.TargetId == myId:
+                if (string.IsNullOrWhiteSpace(comment)) throw new InvalidOperationException("Alasan penolakan wajib diisi.");
+                w.State = "Rejected"; break;
+            case "withdraw" when w.RequesterId == myId: w.State = "Cancelled"; break;
+            default: throw new InvalidOperationException("Aksi tidak diizinkan.");
+        }
+    }
+
+    // ================= Jadwal kerja & preferensi shift =================
+    private readonly List<(int EmployeeId, ShiftPreference Item)> _preferences = new();
+
+    public async Task<IReadOnlyList<ScheduleDay>> GetScheduleAsync(DateTime month)
+    {
+        await SimulateLatency();
+        var first = new DateTime(month.Year, month.Month, 1);
+        var days = new List<ScheduleDay>();
+        for (var d = first; d.Month == first.Month; d = d.AddDays(1))
+        {
+            var weekend = d.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday;
+            var holiday = d.Month == 12 && d.Day == 25;
+            var night = !weekend && !holiday && ((d.DayOfYear / 7) % 4 == 3) && d.DayOfWeek is DayOfWeek.Wednesday or DayOfWeek.Thursday;
+            days.Add(new ScheduleDay
+            {
+                Date = d,
+                Kind = holiday ? ScheduleKind.Holiday : weekend ? ScheduleKind.Rest : ScheduleKind.Work,
+                ShiftType = night ? "Malam" : "Pagi",
+                Start = holiday || weekend ? null : night ? d.AddHours(22) : d.AddHours(8),
+                End = holiday || weekend ? null : night ? d.AddDays(1).AddHours(6) : d.AddHours(17),
+                IsPublicHoliday = holiday
+            });
+        }
+        return days;
+    }
+
+    public async Task<IReadOnlyList<ShiftPreference>> GetShiftPreferencesAsync()
+    {
+        await SimulateLatency();
+        var myId = Me.Id;
+        return _preferences.Where(x => x.EmployeeId == myId).Select(x => x.Item).OrderByDescending(x => x.FromDate).ToList();
+    }
+
+    public async Task<ShiftPreference> SubmitShiftPreferenceAsync(NewShiftPreferenceRequest request)
+    {
+        await SimulateLatency();
+        if (request.ToDate.Date < request.FromDate.Date)
+            throw new InvalidOperationException("Tanggal akhir harus sama dengan atau setelah tanggal mulai.");
+        var item = new ShiftPreference
+        {
+            Id = _nextRequestId++, Kind = request.Kind, FromDate = request.FromDate.Date, ToDate = request.ToDate.Date,
+            DaysOfWeek = request.Days.Count is 0 or 7 ? null : string.Join(",", request.Days.Select(d => d.ToString()[..3])),
+            Weight = request.Weight, Reason = request.Reason
+        };
+        _preferences.Add((Me.Id, item));
+        return item;
     }
 
     // ================= Cuti (pribadi) =================
@@ -382,6 +581,10 @@ public class MockEssApiService : IEssApiService
 
     // ================= Klaim reimbursement =================
     private const long MaxReceiptBytes = 5 * 1024 * 1024;
+
+    public Task<IReadOnlyList<ClaimTypeOption>> GetClaimTypesAsync() =>
+        Task.FromResult<IReadOnlyList<ClaimTypeOption>>(
+            Enum.GetValues<ClaimType>().Select(t => new ClaimTypeOption(t, t.ToDisplayName())).ToList());
 
     public async Task<IReadOnlyList<ClaimLimit>> GetClaimLimitsAsync()
     {
@@ -635,8 +838,12 @@ public class MockEssApiService : IEssApiService
         return list.OrderByDescending(r => r.Date).ToList();
     }
 
+    public Task<bool> IsPunchPhotoRequiredAsync() => Task.FromResult(false);
+
     public async Task<AttendanceRecord> ClockInAsync(ClockRequest request)
     {
+        if (request.IsMockLocation)
+            throw new InvalidOperationException("Lokasi palsu (GPS palsu) terdeteksi. Matikan aplikasi pengubah lokasi lalu coba lagi.");
         await SimulateLatency();
         var key = (Me.Id, DateTime.Today);
 
@@ -656,6 +863,8 @@ public class MockEssApiService : IEssApiService
 
     public async Task<AttendanceRecord> ClockOutAsync(ClockRequest request)
     {
+        if (request.IsMockLocation)
+            throw new InvalidOperationException("Lokasi palsu (GPS palsu) terdeteksi. Matikan aplikasi pengubah lokasi lalu coba lagi.");
         await SimulateLatency();
 
         if (!_attendance.TryGetValue((Me.Id, DateTime.Today), out var record) || record.ClockIn is null)
@@ -668,6 +877,15 @@ public class MockEssApiService : IEssApiService
     }
 
     // ================= Payroll =================
+    public async Task<Payslip> GetPayslipDetailAsync(Payslip payslip)
+    {
+        await SimulateLatency();
+        return payslip;
+    }
+
+    public Task<string> DownloadPayslipPdfAsync(Payslip payslip) =>
+        throw new InvalidOperationException("PDF slip gaji tidak tersedia pada mode demo.");
+
     public async Task<IReadOnlyList<Payslip>> GetPayslipsAsync(int year)
     {
         await SimulateLatency();
@@ -705,7 +923,18 @@ public class MockEssApiService : IEssApiService
             new() { Id = 1, Title = "Town Hall Kuartal IV",
                     Content = "Town hall kuartal IV akan diadakan secara hybrid di Auditorium Lt. 10 dan melalui Teams.",
                     PublishedAt = today.AddDays(-12) }
-        };
+        }.Select(a =>
+        {
+            a.RequireAcknowledgment = a.Id == 3;
+            a.Acknowledged = _acknowledged.Contains((Me.Id, a.Id));
+            return a;
+        }).ToList();
+    }
+
+    public async Task AcknowledgeAnnouncementAsync(int id)
+    {
+        await SimulateLatency();
+        _acknowledged.Add((Me.Id, id));
     }
 
     // ================= Notifikasi & perangkat =================
@@ -958,6 +1187,212 @@ public class MockEssApiService : IEssApiService
             PayDate = new DateTime(period.Year, period.Month, 25),
             Items = items
         };
+    }
+
+    // ---------- Sasaran / OKR (demo) ----------
+    private readonly List<Goal> _mockGoals =
+    [
+        new Goal
+        {
+            Name = "OKR-DEMO-1", Title = "Mempercepat onboarding karyawan baru", Description = "Data demo.",
+            Period = "2026-Q4", Level = "Individual", Status = "Active", Progress = 30, IsMine = true,
+            StartDate = new DateTime(2026, 10, 1), EndDate = new DateTime(2026, 12, 31), ParentTitle = "Pengalaman karyawan yang lebih baik",
+            KeyResults =
+            [
+                new GoalKeyResult { Index = 0, Description = "Formulir onboarding ditandatangani", Direction = "Increase", StartValue = 0, TargetValue = 100, CurrentValue = 50, Unit = "formulir", Weight = 60, Progress = 50, Confidence = "At risk", LatestUpdate = "Setengah formulir sudah masuk" },
+                new GoalKeyResult { Index = 1, Description = "Buku panduan diterbitkan", Direction = "Milestone", Weight = 40, Progress = 0 }
+            ]
+        }
+    ];
+
+    public async Task<IReadOnlyList<Goal>> GetGoalsAsync(GoalScope scope, string? period = null)
+    {
+        await Task.Delay(150);
+        return scope == GoalScope.Mine ? _mockGoals.ToList() : [];
+    }
+
+    public async Task<Goal> GetGoalAsync(string name)
+    {
+        await Task.Delay(100);
+        return _mockGoals.First(g => g.Name == name);
+    }
+
+    public async Task<Goal> CheckInGoalAsync(string name, int keyResultIndex, GoalCheckIn checkIn)
+    {
+        await Task.Delay(250);
+        var i = _mockGoals.FindIndex(g => g.Name == name);
+        var goal = _mockGoals[i];
+        var krs = goal.KeyResults.Select(k =>
+        {
+            if (k.Index != keyResultIndex) return k;
+            var current = checkIn.CurrentValue ?? k.CurrentValue;
+            var done = checkIn.IsDone ?? k.IsDone;
+            var progress = k.IsMilestone
+                ? (done ? 100m : 0m)
+                : Math.Clamp(k.TargetValue == k.StartValue ? 0 : (current - k.StartValue) / (k.TargetValue - k.StartValue) * 100m, 0m, 100m);
+            return new GoalKeyResult
+            {
+                Index = k.Index, Description = k.Description, Direction = k.Direction, StartValue = k.StartValue, TargetValue = k.TargetValue,
+                CurrentValue = current, Unit = k.Unit, IsDone = done, Weight = k.Weight, Progress = progress,
+                Confidence = checkIn.Confidence ?? k.Confidence, LatestUpdate = checkIn.LatestUpdate ?? k.LatestUpdate
+            };
+        }).ToList();
+        var total = krs.Sum(k => k.Weight);
+        var updated = new Goal
+        {
+            Name = goal.Name, Title = goal.Title, Description = goal.Description, Period = goal.Period, Level = goal.Level,
+            Status = goal.Status, Progress = total <= 0 ? 0 : Math.Round(krs.Sum(k => k.Weight * k.Progress) / total, 1),
+            StartDate = goal.StartDate, EndDate = goal.EndDate, ParentTitle = goal.ParentTitle, IsMine = true, KeyResults = krs
+        };
+        _mockGoals[i] = updated;
+        return updated;
+    }
+
+    // ---------- Perubahan biodata (demo) ----------
+    private readonly List<BiodataChangeRequest> _mockBiodata = [];
+
+    public async Task<IReadOnlyList<BiodataCategory>> GetBiodataAsync()
+    {
+        await Task.Delay(150);
+        return
+        [
+            new BiodataCategory
+            {
+                Name = "Contact & address",
+                Fields =
+                [
+                    new BiodataField { Field = "mobile", Label = "Mobile", Type = "Phone", CurrentValue = "081234567890" },
+                    new BiodataField { Field = "personal_email", Label = "Personal email", Type = "Email", CurrentValue = "demo@example.com" },
+                    new BiodataField { Field = "current_address", Label = "Current address", Type = "Text", CurrentValue = "Jl. Contoh No. 1" },
+                    new BiodataField { Field = "emergency_contacts", Label = "Emergency contacts", Type = "Table" }
+                ]
+            },
+            new BiodataCategory
+            {
+                Name = "Marital status & dependents",
+                AttachmentRequired = true,
+                Fields =
+                [
+                    new BiodataField { Field = "marital_status", Label = "Marital status", Type = "Select", Options = ["Single", "Married", "Divorced", "Widowed"], CurrentValue = "Single" },
+                    new BiodataField { Field = "ptkp_status", Label = "PTKP status", Type = "Select", Options = ["TK/0", "TK/1", "K/0", "K/1"], CurrentValue = "TK/0" }
+                ]
+            }
+        ];
+    }
+
+    public async Task<IReadOnlyList<BiodataChangeRequest>> GetBiodataChangeRequestsAsync()
+    {
+        await Task.Delay(150);
+        return _mockBiodata.OrderByDescending(r => r.CreatedAt).ToList();
+    }
+
+    public async Task<BiodataChangeRequest> SubmitBiodataChangeAsync(NewBiodataChangeRequest request)
+    {
+        await Task.Delay(250);
+        var created = new BiodataChangeRequest
+        {
+            Name = $"BCR-DEMO-{_mockBiodata.Count + 1}",
+            Category = request.Category,
+            Reason = request.Reason ?? string.Empty,
+            Status = LeaveStatus.Pending,
+            CreatedAt = DateTime.Now,
+            Changes = request.Changes.Select(kv => new BiodataChange { Label = kv.Key, NewValue = kv.Value }).ToList()
+        };
+        _mockBiodata.Add(created);
+        return created;
+    }
+
+    public async Task WithdrawBiodataChangeAsync(string name)
+    {
+        await Task.Delay(150);
+        var i = _mockBiodata.FindIndex(r => r.Name == name);
+        if (i < 0) return;
+        var r = _mockBiodata[i];
+        _mockBiodata[i] = new BiodataChangeRequest
+        {
+            Name = r.Name, Category = r.Category, Reason = r.Reason, Status = LeaveStatus.Cancelled,
+            CreatedAt = r.CreatedAt, Changes = r.Changes
+        };
+    }
+
+    // ---------- Feedback 360 (demo) ----------
+    private readonly List<FeedbackForm> _mockFeedback =
+    [
+        MockFeedback("FBR-DEMO-1", "Rina Ayu", "Rekan", 5),
+        MockFeedback("FBR-DEMO-2", "Budi Santoso", "Atasan", 2)
+    ];
+
+    private static FeedbackForm MockFeedback(string name, string subject, string relationship, int dueInDays) => new()
+    {
+        Request = new FeedbackRequest { Name = name, SubjectName = subject, Relationship = relationship, DueDate = DateTime.Today.AddDays(dueInDays) },
+        Instructions = "Nilai dengan jujur. Jawaban digabung dengan penilai lain dan tidak ditampilkan dengan nama Anda.",
+        Questions =
+        [
+            new FeedbackQuestion { QuestionNo = 1, Question = "Menjelaskan keputusan dengan jelas", Competency = "Komunikasi", IsRating = true, Required = true },
+            new FeedbackQuestion { QuestionNo = 2, Question = "Bekerja sama lintas tim", Competency = "Kolaborasi", IsRating = true, Required = true },
+            new FeedbackQuestion { QuestionNo = 3, Question = "Apa yang sebaiknya terus dilakukan?", IsRating = false, Required = false }
+        ]
+    };
+
+    public async Task<IReadOnlyList<FeedbackRequest>> GetFeedbackRequestsAsync()
+    {
+        await Task.Delay(150);
+        return _mockFeedback.Select(f => f.Request).ToList();
+    }
+
+    public async Task<FeedbackForm> GetFeedbackFormAsync(string name)
+    {
+        await Task.Delay(150);
+        return _mockFeedback.First(f => f.Request.Name == name);
+    }
+
+    public async Task<FeedbackForm> SaveFeedbackAsync(
+        string name, IReadOnlyList<FeedbackAnswerInput> answers, string? overallComment, bool submit)
+    {
+        await Task.Delay(250);
+        var form = _mockFeedback.First(f => f.Request.Name == name);
+        foreach (var a in answers)
+        {
+            var q = form.Questions.FirstOrDefault(x => x.QuestionNo == a.QuestionNo);
+            if (q is null) continue;
+            q.Score = a.Score;
+            q.Comment = a.Comment ?? string.Empty;
+        }
+        if (submit)
+        {
+            var missing = form.Questions.Where(q => q.Required && q.IsRating && q.Score is null).ToList();
+            if (missing.Count > 0) throw new InvalidOperationException("Pertanyaan wajib belum dijawab.");
+            var idx = _mockFeedback.IndexOf(form);
+            form = new FeedbackForm
+            {
+                Request = new FeedbackRequest
+                {
+                    Name = form.Request.Name, SubjectName = form.Request.SubjectName, Relationship = form.Request.Relationship,
+                    DueDate = form.Request.DueDate, Submitted = true, SubmittedAt = DateTime.Now
+                },
+                Instructions = form.Instructions, OverallComment = overallComment ?? string.Empty, Questions = form.Questions
+            };
+            _mockFeedback[idx] = form;
+        }
+        return form;
+    }
+
+    public async Task<IReadOnlyList<FeedbackResult>> GetFeedbackResultsAsync()
+    {
+        await Task.Delay(150);
+        return
+        [
+            new FeedbackResult
+            {
+                Name = "FB-DEMO", Cycle = "Penilaian 2025", ClosedAt = DateTime.Today.AddDays(-30), Responses = 6,
+                OverallSelf = 4.2m, OverallManager = 3.8m, OverallOthers = 3.9m,
+                Notes = "Data demo.",
+                Questions =
+                [
+                    new FeedbackQuestionResult { QuestionNo = 1, Question = "Menjelaskan keputusan dengan jelas", Competency = "Komunikasi", Self = 4.5m, Manager = 4m, Peers = 3.8m, Gap = 0.6m }
+                ]
+            }
+        ];
     }
 
     private static string FormatLocation(ClockRequest request) =>

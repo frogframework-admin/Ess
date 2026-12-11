@@ -5,10 +5,10 @@
              xmlns:models="clr-namespace:EssApp.Models"
              x:Class="EssApp.Views.CorrectionListPage"
              x:DataType="vm:CorrectionListViewModel"
-             Title="Attendance Corrections">
+             Title="Koreksi Absensi">
 
     <Grid RowDefinitions="Auto,*" Padding="16" RowSpacing="14">
-        <Button Text="+ Request Correction" Command="{Binding NewRequestCommand}" />
+        <Button Text="+ Ajukan Koreksi" Command="{Binding NewRequestCommand}" />
 
         <RefreshView Grid.Row="1" IsRefreshing="{Binding IsRefreshing}" Command="{Binding RefreshCommand}">
             <CollectionView ItemsSource="{Binding Requests}" SelectionMode="None">
@@ -16,7 +16,7 @@
                     <LinearItemsLayout Orientation="Vertical" ItemSpacing="10" />
                 </CollectionView.ItemsLayout>
                 <CollectionView.EmptyView>
-                    <Label Text="No correction requests yet." Style="{StaticResource CaptionLabel}"
+                    <Label Text="Belum ada pengajuan koreksi." Style="{StaticResource CaptionLabel}"
                            HorizontalOptions="Center" Margin="0,24" />
                 </CollectionView.EmptyView>
                 <CollectionView.ItemTemplate>
@@ -36,7 +36,7 @@
                                        Style="{StaticResource CaptionLabel}" />
                                 <Label Grid.Row="4" Grid.ColumnSpan="2" Text="{Binding Reason}"
                                        Style="{StaticResource CaptionLabel}" />
-                                <Button Grid.Row="5" Grid.ColumnSpan="2" Text="Cancel Request"
+                                <Button Grid.Row="5" Grid.ColumnSpan="2" Text="Batalkan Pengajuan"
                                         Style="{StaticResource DangerButton}" HeightRequest="40"
                                         Margin="0,6,0,0" IsVisible="{Binding CanCancel}"
                                         Command="{Binding Source={RelativeSource AncestorType={x:Type vm:CorrectionListViewModel}}, Path=CancelRequestCommand}"

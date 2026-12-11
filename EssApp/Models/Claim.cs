@@ -33,11 +33,12 @@ public static class ClaimDisplay
 public class ClaimLimit
 {
     public ClaimType Type { get; set; }
+    public string? ExpenseTypeName { get; set; }
     public decimal AnnualLimit { get; set; }
     public decimal Used { get; set; }
 
     [JsonIgnore] public decimal Remaining => Math.Max(0, AnnualLimit - Used);
-    [JsonIgnore] public string TypeName => Type.ToDisplayName();
+    [JsonIgnore] public string TypeName => string.IsNullOrWhiteSpace(ExpenseTypeName) ? Type.ToDisplayName() : ExpenseTypeName;
     [JsonIgnore] public double UsageRatio => AnnualLimit == 0 ? 0 : (double)Math.Min(1, Used / AnnualLimit);
     [JsonIgnore] public string UsageText => $"Used {Used:C0} of {AnnualLimit:C0}";
 }
@@ -52,6 +53,7 @@ public class Claim
     public string EmployeePosition { get; set; } = string.Empty;
 
     public ClaimType Type { get; set; }
+    public string? ExpenseTypeName { get; set; }
     public DateTime ExpenseDate { get; set; }
     public decimal Amount { get; set; }
     public string Description { get; set; } = string.Empty;
@@ -65,7 +67,7 @@ public class Claim
     public DateTime? DecidedAt { get; set; }
     public DateTime? PaidAt { get; set; }
 
-    [JsonIgnore] public string TypeName => Type.ToDisplayName();
+    [JsonIgnore] public string TypeName => string.IsNullOrWhiteSpace(ExpenseTypeName) ? Type.ToDisplayName() : ExpenseTypeName;
     [JsonIgnore] public string StatusName => Status.ToDisplayName();
     [JsonIgnore] public bool IsPending => Status == ClaimStatus.Pending;
     [JsonIgnore] public bool IsReceiptPdf => ReceiptContentType.Contains("pdf", StringComparison.OrdinalIgnoreCase);
@@ -90,7 +92,7 @@ public class Claim
     };
 }
 
-public record NewClaimRequest(ClaimType Type, DateTime ExpenseDate, decimal Amount, string Description);
+public record NewClaimRequest(ClaimType Type, DateTime ExpenseDate, decimal Amount, string Description, string? ExpenseType = null);
 
 /// <summary>Berkas bukti (foto atau PDF) yang diunggah bersama klaim.</summary>
 public record ReceiptFile(string FileName, string ContentType, byte[] Data)
@@ -101,7 +103,7 @@ public record ReceiptFile(string FileName, string ContentType, byte[] Data)
         : $"{Math.Max(1, Data.Length / 1024)} KB";
 }
 
-public record ClaimTypeOption(ClaimType Type, string Name)
+public record ClaimTypeOption(ClaimType Type, string Name, string? BackendName = null)
 {
     public override string ToString() => Name;
 }

@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:EssApp.ViewModels"
+             xmlns:models="clr-namespace:EssApp.Models"
+             x:Class="EssApp.Views.NewBiodataPage"
+             x:DataType="vm:NewBiodataViewModel"
+             Title="Ajukan Perubahan">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="16">
+            <VerticalStackLayout Spacing="6">
+                <Label Text="Kategori" Style="{StaticResource FieldLabel}" />
+                <Border Style="{StaticResource InputBorder}">
+                    <Picker ItemsSource="{Binding Categories}" SelectedItem="{Binding SelectedCategory}" />
+                </Border>
+            </VerticalStackLayout>
+
+            <VerticalStackLayout Spacing="12" BindableLayout.ItemsSource="{Binding Fields}">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="models:BiodataField">
+                        <VerticalStackLayout Spacing="6">
+                            <Label Text="{Binding Label}" Style="{StaticResource FieldLabel}" />
+                            <Label Text="{Binding CurrentText, StringFormat='Sekarang: {0}'}" Style="{StaticResource CaptionLabel}"
+                                   IsVisible="{Binding IsEditable}" />
+
+                            <Border Style="{StaticResource InputBorder}" IsVisible="{Binding IsPlainText}">
+                                <Entry Text="{Binding NewValue}" Placeholder="Nilai baru" Keyboard="{Binding InputKeyboard}" />
+                            </Border>
+                            <Border Style="{StaticResource InputBorder}" Padding="10,4" IsVisible="{Binding IsMultiline}">
+                                <Editor Text="{Binding NewValue}" Placeholder="Nilai baru" HeightRequest="90" />
+                            </Border>
+                            <Border Style="{StaticResource InputBorder}" IsVisible="{Binding IsSelect}">
+                                <Picker Title="Pilih nilai baru" ItemsSource="{Binding Options}" SelectedItem="{Binding NewValue}" />
+                            </Border>
+
+                            <Label Text="{Binding TableNote}" Style="{StaticResource CaptionLabel}" IsVisible="{Binding IsTable}" />
+                        </VerticalStackLayout>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+
+            <VerticalStackLayout Spacing="6">
+                <Label Text="Alasan" Style="{StaticResource FieldLabel}" />
+                <Border Style="{StaticResource InputBorder}" Padding="10,4">
+                    <Editor Text="{Binding Reason}" Placeholder="Mengapa data ini berubah?" HeightRequest="90" MaxLength="500" />
+                </Border>
+            </VerticalStackLayout>
+
+            <VerticalStackLayout Spacing="8" IsVisible="{Binding ShowAttachment}">
+                <Label Text="Dokumen pendukung (wajib)" Style="{StaticResource FieldLabel}" />
+                <Label Text="{Binding AttachmentText}" IsVisible="{Binding HasAttachment}" />
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="10" IsVisible="{Binding HasNoAttachment}">
+                    <Button Text="Pilih Foto" Style="{StaticResource SecondaryButton}" Command="{Binding PickPhotoCommand}" />
+                    <Button Grid.Column="1" Text="Pilih PDF" Style="{StaticResource SecondaryButton}" Command="{Binding PickPdfCommand}" />
+                </Grid>
+                <Button Text="Hapus Lampiran" Style="{StaticResource SecondaryButton}"
+                        IsVisible="{Binding HasAttachment}" Command="{Binding RemoveAttachmentCommand}" />
+            </VerticalStackLayout>
+
+            <Button Text="Kirim Pengajuan" Command="{Binding SubmitCommand}" />
+            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

@@ -11,8 +11,8 @@ public static class MauiProgram
 {
     public static MauiApp CreateMauiApp()
     {
-        // English date & currency formatting
-        var culture = new CultureInfo("en-US");
+        // Format tanggal & mata uang Indonesia (Rp, "Senin, 26 November 2026")
+        var culture = new CultureInfo("id-ID");
         CultureInfo.DefaultThreadCurrentCulture = culture;
         CultureInfo.DefaultThreadCurrentUICulture = culture;
         CultureInfo.CurrentCulture = culture;
@@ -62,6 +62,20 @@ public static class MauiProgram
         builder.Services.AddTransient<NewOvertimeViewModel>();
         builder.Services.AddTransient<CorrectionListViewModel>();
         builder.Services.AddTransient<NewCorrectionViewModel>();
+        builder.Services.AddTransient<GoalListViewModel>();
+        builder.Services.AddTransient<GoalDetailViewModel>();
+        builder.Services.AddTransient<GoalCheckInViewModel>();
+        builder.Services.AddTransient<BiodataListViewModel>();
+        builder.Services.AddTransient<NewBiodataViewModel>();
+        builder.Services.AddTransient<FeedbackListViewModel>();
+        builder.Services.AddTransient<FeedbackFormViewModel>();
+        builder.Services.AddTransient<FeedbackResultViewModel>();
+        builder.Services.AddTransient<ScheduleViewModel>();
+        builder.Services.AddTransient<ShiftPreferenceListViewModel>();
+        builder.Services.AddTransient<NewShiftPreferenceViewModel>();
+        builder.Services.AddTransient<ShiftSwapListViewModel>();
+        builder.Services.AddTransient<NewShiftSwapViewModel>();
+        builder.Services.AddTransient<OtherApprovalDetailViewModel>();
 
         // ---------- Pages ----------
         builder.Services.AddTransient<LoginPage>();
@@ -82,6 +96,20 @@ public static class MauiProgram
         builder.Services.AddTransient<NewOvertimePage>();
         builder.Services.AddTransient<CorrectionListPage>();
         builder.Services.AddTransient<NewCorrectionPage>();
+        builder.Services.AddTransient<GoalListPage>();
+        builder.Services.AddTransient<GoalDetailPage>();
+        builder.Services.AddTransient<GoalCheckInPage>();
+        builder.Services.AddTransient<BiodataListPage>();
+        builder.Services.AddTransient<NewBiodataPage>();
+        builder.Services.AddTransient<FeedbackListPage>();
+        builder.Services.AddTransient<FeedbackFormPage>();
+        builder.Services.AddTransient<FeedbackResultPage>();
+        builder.Services.AddTransient<SchedulePage>();
+        builder.Services.AddTransient<ShiftPreferenceListPage>();
+        builder.Services.AddTransient<NewShiftPreferencePage>();
+        builder.Services.AddTransient<ShiftSwapListPage>();
+        builder.Services.AddTransient<NewShiftSwapPage>();
+        builder.Services.AddTransient<OtherApprovalDetailPage>();
 
         return builder.Build();
     }

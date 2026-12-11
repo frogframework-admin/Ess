@@ -33,8 +33,8 @@ public partial class CorrectionListViewModel : BaseViewModel
     private async Task CancelRequestAsync(AttendanceCorrection? request)
     {
         if (request is null) return;
-        var ok = await Dialog.ConfirmAsync("Cancel request",
-            $"Cancel attendance correction on {request.Date:dd MMM yyyy}?", "Cancel Request", "No");
+        var ok = await Dialog.ConfirmAsync("Batalkan pengajuan",
+            $"Batalkan koreksi tanggal {request.Date:dd MMM yyyy}?", "Batalkan", "Tidak");
         if (!ok) return;
 
         await RunAsync(async () =>
@@ -66,6 +66,67 @@ public partial class NewCorrectionViewModel : BaseViewModel
     [ObservableProperty] private TimeSpan? checkOut = new(17, 0, 0);
     [ObservableProperty] private string reason = string.Empty;
 
+    private const int MaxAttachmentBytes = 5 * 1024 * 1024;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasAttachment), nameof(HasNoAttachment), nameof(AttachmentText))]
+    private ReceiptFile? attachment;
+
+    public bool HasAttachment => Attachment is not null;
+    public bool HasNoAttachment => Attachment is null;
+    public string AttachmentText => Attachment is { } a ? $"{a.FileName} ({a.SizeText})" : string.Empty;
+
+    [RelayCommand]
+    private Task PickPhotoAsync() => PickAttachmentAsync(() =>
+        MediaPicker.Default.PickPhotoAsync(new MediaPickerOptions { Title = "Pilih foto lampiran" }));
+
+    [RelayCommand]
+    private Task PickPdfAsync() => PickAttachmentAsync(() =>
+        FilePicker.Default.PickAsync(new PickOptions { PickerTitle = "Pilih lampiran (PDF)", FileTypes = FilePickerFileType.Pdf }));
+
+    [RelayCommand]
+    private void RemoveAttachment() => Attachment = null;
+
+    private async Task PickAttachmentAsync(Func<Task<FileResult?>> picker)
+    {
+        try
+        {
+            var file = await picker();
+            if (file is null) return;
+
+            await using var stream = await file.OpenReadAsync();
+            using var ms = new MemoryStream();
+            await stream.CopyToAsync(ms);
+            if (ms.Length > MaxAttachmentBytes)
+            {
+                await Dialog.AlertAsync("File terlalu besar", "Ukuran lampiran maksimal 5 MB.");
+                return;
+            }
+
+            var contentType = !string.IsNullOrWhiteSpace(file.ContentType)
+                ? file.ContentType
+                : Path.GetExtension(file.FileName).ToLowerInvariant() switch
+                {
+                    ".pdf" => "application/pdf",
+                    ".png" => "image/png",
+                    _ => "image/jpeg"
+                };
+            Attachment = new ReceiptFile(file.FileName, contentType, ms.ToArray());
+        }
+        catch (FeatureNotSupportedException)
+        {
+            await Dialog.AlertAsync("Tidak didukung", "Fitur ini tidak tersedia di perangkat Anda.");
+        }
+        catch (PermissionException)
+        {
+            await Dialog.AlertAsync("Izin ditolak", "Aplikasi tidak memiliki izin untuk mengakses file.");
+        }
+        catch (Exception ex)
+        {
+            await Dialog.AlertAsync("Gagal memuat file", ex.Message);
+        }
+    }
+
     public bool ShowCheckIn => SelectedType?.Type.NeedsCheckIn() ?? false;
     public bool ShowCheckOut => SelectedType?.Type.NeedsCheckOut() ?? false;
 
@@ -80,33 +141,33 @@ public partial class NewCorrectionViewModel : BaseViewModel
     {
         if (Date is not { } d || d.Date > DateTime.Today)
         {
-            await Dialog.AlertAsync("Validation", "Please select an attendance date (cannot be in the future).");
+            await Dialog.AlertAsync("Validasi", "Pilih tanggal absensi (tidak boleh mendatang).");
             return;
         }
         if (SelectedType is null)
         {
-            await Dialog.AlertAsync("Validation", "Please select a correction type.");
+            await Dialog.AlertAsync("Validasi", "Pilih jenis koreksi.");
             return;
         }
         var type = SelectedType.Type;
         if (type.NeedsCheckIn() && CheckIn is null)
         {
-            await Dialog.AlertAsync("Validation", "Please enter the correct clock-in time.");
+            await Dialog.AlertAsync("Validasi", "Isi jam masuk yang benar.");
             return;
         }
         if (type.NeedsCheckOut() && CheckOut is null)
         {
-            await Dialog.AlertAsync("Validation", "Please enter the correct clock-out time.");
+            await Dialog.AlertAsync("Validasi", "Isi jam pulang yang benar.");
             return;
         }
         if (type.NeedsCheckIn() && type.NeedsCheckOut() && CheckOut <= CheckIn)
         {
-            await Dialog.AlertAsync("Validation", "Clock-out time must be after clock-in time.");
+            await Dialog.AlertAsync("Validasi", "Jam pulang harus setelah jam masuk.");
             return;
         }
         if (Reason.Trim().Length < 5)
         {
-            await Dialog.AlertAsync("Validation", "Reason must be at least 5 characters.");
+            await Dialog.AlertAsync("Validasi", "Alasan minimal 5 karakter.");
             return;
         }
 
@@ -116,8 +177,9 @@ public partial class NewCorrectionViewModel : BaseViewModel
                 d.Date, type,
                 type.NeedsCheckIn() ? CheckIn : null,
                 type.NeedsCheckOut() ? CheckOut : null,
-                Reason.Trim()));
-            await Dialog.AlertAsync("Request submitted", "Your attendance correction is awaiting approval.");
+                Reason.Trim(),
+                Attachment));
+            await Dialog.AlertAsync("Pengajuan terkirim", "Koreksi absensi Anda menunggu persetujuan.");
             Reason = string.Empty;
             await Shell.Current.GoToAsync("..");
         });

@@ -18,11 +18,20 @@ Dua mode berjalan lewat `AppSettings.UseMockApi`:
 | **Beranda** | Status absensi hari ini, sisa cuti, pengajuan menunggu, gaji bersih terakhir | ✅ `GET /api/ess/v1/home` |
 | **Absensi** | Clock-in/out dengan GPS, riwayat per bulan | ✅ `POST /attendance/punches`, `GET /attendance` |
 | **Cuti** | Saldo, riwayat, ajukan, batalkan | ✅ `/leave/types`, `/leave/applications`, `/withdraw` |
-| **Slip Gaji** | Daftar per tahun, detail pendapatan/potongan | ✅ `GET /payslips` (detail `/payslips/{name}` dan PDF belum dipakai) |
 | **Persetujuan Tim** *(atasan)* | Setujui/tolak cuti dan klaim bawahan | ✅ `LeaveApplication` dan `ExpenseClaim`; jenis dokumen lain di inbox belum ditampilkan. Riwayat persetujuan tidak tersedia |
 | **Klaim Reimbursement** | Ajukan klaim + bukti, daftar, detail, batalkan, persetujuan atasan | ✅ `/expense-claims/*` (perlu backend dengan endpoint klaim). Kartu plafon tahunan tidak tampil: server hanya punya batas per item |
-| **Lembur** | Ajukan lembur (tanggal, durasi 0,5–12 jam, alasan), daftar, batalkan | ✅ `/overtime`. Tipe hari dan proyek tidak dikirim (server memakai default "Working day"); persetujuan atasan dari aplikasi belum ada |
-| **Koreksi Absensi** | Ajukan koreksi (lupa absen atau jam salah), daftar dengan jam tercatat vs diajukan, batalkan | ✅ `/attendance/corrections`. Lampiran belum didukung; persetujuan atasan/HR dari aplikasi belum ada |
+| **Lembur** | Ajukan lembur (tanggal, durasi 0,5–12 jam, alasan), daftar, batalkan | ✅ `/overtime`. Jenis hari dikirim; proyek belum (tidak ada pencarian proyek di API); persetujuan atasan lewat tab **Lainnya** di Persetujuan Tim |
+| **Koreksi Absensi** | Ajukan koreksi (lupa absen atau jam salah), daftar dengan jam tercatat vs diajukan, batalkan | ✅ `/attendance/corrections` dengan lampiran foto/PDF (maks 5 MB, `POST /files/AttendanceCorrection/attachment`); persetujuan lewat tab **Lainnya** |
+| **Tukar Shift** | Ajukan ke rekan (kode karyawan), terima/tolak permintaan rekan, tarik permintaan | ✅ `/shift-swaps`. Rekan dipilih dengan mengetik kode karyawan (belum ada pencarian karyawan di API). Keputusan atasan lewat tab **Lainnya** |
+| **Pengumuman** | Daftar di Beranda, tombol "Saya sudah baca" untuk pengumuman wajib | ✅ `/announcements` (perlu backend dengan endpoint ini) |
+| **Foto bukti absen** | Bila HR menyalakan `ess_require_photo`, kamera dibuka sebelum absen; foto dikompres ≤ 900 KB dan diunggah setelah absen tercatat | ✅ `POST /attendance/punches/{id}/photo`. Server belum memaksa foto (hanya mengumumkan kebijakan); pemaksaan ada di aplikasi |
+| **Slip Gaji** | Daftar, rincian komponen, unduh/bagikan PDF | ✅ `GET /payslips`, `/payslips/{name}`, PDF dari `pdfUrl` (`/api/print/Payslip/{name}/pdf`; pastikan endpoint cetak menerima token Bearer ESS) |
+| **Sasaran (OKR)** | Sasaran saya, tim langsung, dan perusahaan; detail dengan key result dan progres; check-in nilai, tonggak, keyakinan, dan catatan pada sasaran sendiri | ✅ `GET /goals?scope=`, `GET /goals/{name}`, `PUT /goals/{name}/key-results/{index}` (progres dihitung server). Membuat sasaran dan mengubah bobot tetap di web |
+| **Feedback 360** | Isi penilaian sebagai penilai (skor 1–5, komentar, simpan draf, kirim) dan lihat hasil sendiri setelah siklus ditutup | ✅ `GET /feedback/requests`, `GET/PUT /feedback/requests/{name}`, `GET /feedback/results` |
+| **Perubahan Biodata** | Ajukan perubahan kolom tunggal (kontak, alamat, status kawin/PTKP, NIK/NPWP/BPJS) dengan alasan dan lampiran; tarik pengajuan | ✅ `GET /profile/biodata`, `GET/POST /profile/change-requests`, `…/withdraw`, `POST /files/BiodataChangeRequest/attachment`. Kolom tabel (rekening, tanggungan, kontak darurat, dokumen identitas) belum bisa diedit |
+| **Jadwal Kerja** | Jadwal bulanan, preferensi shift (lebih suka / dihindari / tidak bisa) | ✅ `GET /schedules?month=`, `GET/POST /shift-preferences`. Pilihan jenis shift belum ada (preferensi berlaku untuk semua shift); preferensi tidak bisa dihapus dari aplikasi |
+| **Anti-curang absen** | Mengirim akurasi GPS, penanda GPS palsu, dan tebakan ponsel root/jailbreak | ✅ Server menolak GPS palsu (bawaan), menandai lompatan lokasi mustahil dan ponsel root (bisa diubah jadi menolak di HR Settings). Deteksi root hanya tebakan |
+| **Persetujuan Tim** | Tab Cuti, Klaim, **Lainnya** (lembur, koreksi, tukar shift, dll.) dengan Menunggu dan Riwayat | ✅ `/approvals`, `/approvals/history`. Riwayat = permintaan yang baru diputuskan oleh peran Anda, bukan audit tindakan pribadi |
 | **Notifikasi** | Pusat notifikasi in-app + push FCM/APNs | ✅ in-app lewat `/notifications/*`; token perangkat terdaftar lewat `/devices`. Push ke HP baru sampai setelah server memasang pengirim FCM/APNs |
 | **Pengumuman** | Pengumuman di Beranda | ❌ Belum ada endpoint ESS (doctype `Announcement` sudah ada di backend) |
 | **Profil** | Data kepegawaian; ubah telepon & alamat | ✅ `/me`; perubahan lewat `POST /profile/change-requests` (menunggu persetujuan HR, tidak langsung berubah) |
@@ -123,6 +132,13 @@ Semua endpoint memakai header `Authorization: Bearer <accessToken>`.
 | Batalkan klaim | `POST /api/ess/v1/expense-claims/{name}/withdraw` |
 | Lembur | `GET/POST /api/ess/v1/overtime`, `POST /api/ess/v1/overtime/{name}/withdraw` |
 | Koreksi absensi | `GET/POST /api/ess/v1/attendance/corrections`, `POST …/{name}/withdraw` |
+| Lampiran koreksi | `POST /api/ess/v1/files/AttendanceCorrection/attachment` (multipart, field `file`) |
+| Tukar shift | `GET/POST /api/ess/v1/shift-swaps`, `POST /api/ess/v1/shift-swaps/{name}/accept\|decline\|withdraw` |
+| Foto bukti absen | `POST /api/ess/v1/attendance/punches/{id}/photo` (multipart, field `photo`, JPEG/PNG/WebP ≤ 1 MB) |
+| Slip gaji (rincian, PDF) | `GET /api/ess/v1/payslips/{name}`, `GET /api/print/Payslip/{name}/pdf` |
+| Jadwal & preferensi | `GET /api/ess/v1/schedules?month=yyyy-MM`, `GET/POST /api/ess/v1/shift-preferences` |
+| Pengumuman | `GET /api/ess/v1/announcements`, `POST …/{name}/acknowledge` |
+| Persetujuan lain & riwayat | `GET /api/ess/v1/approvals`, `GET …/approvals/history`, `GET\|POST …/approvals/{doctype}/{name}[/approve\|reject]` |
 | Persetujuan klaim | `GET /api/ess/v1/approvals` (disaring `ExpenseClaim`), `GET …/approvals/ExpenseClaim/{name}`, `POST …/approve` \| `reject` |
 | Notifikasi | `GET /api/ess/v1/notifications`, `GET …/notifications/unread-count`, `POST …/notifications/{id}/read`, `POST …/notifications/read-all` |
 | Perangkat push | `POST /api/ess/v1/devices`, `DELETE /api/ess/v1/devices/{token}` |
@@ -185,5 +201,5 @@ Contoh FCM (data-only):
 ## Catatan & pekerjaan lanjutan
 
 - **Data punch masih tetap.** `accuracy` dikirim 15 m dan `isMockLocation` selalu `false`; seharusnya diambil dari hasil GPS sungguhan agar kebijakan HR (deteksi lokasi palsu, akurasi rendah) bekerja.
-- **Fitur ESS v1 backend yang belum ada di aplikasi**: tukar shift & jadwal, registrasi wajah, feedback 360, detail/PDF slip gaji, unggah lampiran. Rinciannya ada di `docs/backend-endpoint-gap.md`.
+- **Fitur ESS v1 backend yang belum ada di aplikasi**: registrasi wajah, feedback 360, detail/PDF slip gaji, unggah lampiran. Rinciannya ada di `docs/backend-endpoint-gap.md`.
 - Unduh slip gaji PDF, selfie saat clock-in.

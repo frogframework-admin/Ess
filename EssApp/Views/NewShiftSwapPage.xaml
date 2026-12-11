@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:EssApp.ViewModels"
+             x:Class="EssApp.Views.NewShiftSwapPage"
+             x:DataType="vm:NewShiftSwapViewModel"
+             Title="Ajukan Tukar Shift">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="18">
+            <VerticalStackLayout Spacing="6">
+                <Label Text="Kode Karyawan Rekan" Style="{StaticResource FieldLabel}" />
+                <Border Style="{StaticResource InputBorder}" Padding="10,0">
+                    <Entry Text="{Binding TargetEmployeeNo}" Placeholder="mis. EMP002" Keyboard="Text" />
+                </Border>
+            </VerticalStackLayout>
+
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="Tanggal Saya" Style="{StaticResource FieldLabel}" />
+                    <Border Style="{StaticResource InputBorder}">
+                        <DatePicker Date="{Binding SwapDate}" MinimumDate="{Binding MinDate}" Format="dd MMM yyyy" />
+                    </Border>
+                </VerticalStackLayout>
+                <VerticalStackLayout Grid.Column="1" Spacing="6">
+                    <Label Text="Tanggal Rekan" Style="{StaticResource FieldLabel}" />
+                    <Border Style="{StaticResource InputBorder}">
+                        <DatePicker Date="{Binding TargetSwapDate}" MinimumDate="{Binding SwapDate}" Format="dd MMM yyyy" />
+                    </Border>
+                </VerticalStackLayout>
+            </Grid>
+
+            <VerticalStackLayout Spacing="6">
+                <Label Text="Alasan" Style="{StaticResource FieldLabel}" />
+                <Border Style="{StaticResource InputBorder}" Padding="10,4">
+                    <Editor Text="{Binding Reason}" Placeholder="Alasan tukar shift" HeightRequest="120" MaxLength="500" />
+                </Border>
+            </VerticalStackLayout>
+
+            <Button Text="Kirim Permintaan" Command="{Binding SubmitCommand}" />
+            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

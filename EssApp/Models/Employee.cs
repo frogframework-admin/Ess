@@ -37,7 +37,7 @@ public class Employee
             var months = (today.Year - JoinDate.Year) * 12 + today.Month - JoinDate.Month;
             if (today.Day < JoinDate.Day) months--;
             months = Math.Max(0, months);
-            return $"{months / 12} yr {months % 12} mo";
+            return $"{months / 12} tahun {months % 12} bulan";
         }
     }
 }
@@ -59,6 +59,10 @@ public class Announcement
     public string Title { get; set; } = string.Empty;
     public string Content { get; set; } = string.Empty;
     public DateTime PublishedAt { get; set; }
+    public bool RequireAcknowledgment { get; set; }
+    public bool Acknowledged { get; set; }
+
+    [JsonIgnore] public bool CanAcknowledge => RequireAcknowledgment && !Acknowledged;
 
     [JsonIgnore]
     public string DateText => PublishedAt.ToString("dd MMMM yyyy");

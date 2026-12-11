@@ -5,7 +5,7 @@
              xmlns:models="clr-namespace:EssApp.Models"
              x:Class="EssApp.Views.DashboardPage"
              x:DataType="vm:DashboardViewModel"
-             Title="Home"
+             Title="Beranda"
              Shell.NavBarIsVisible="False">
 
     <RefreshView IsRefreshing="{Binding IsRefreshing}" Command="{Binding RefreshCommand}">
@@ -51,10 +51,10 @@
                 <!-- Absensi hari ini -->
                 <Border Style="{StaticResource Card}" Margin="16,0">
                     <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" RowSpacing="2">
-                        <Label Text="Today's Attendance" Style="{StaticResource CaptionLabel}" />
+                        <Label Text="Absensi Hari Ini" Style="{StaticResource CaptionLabel}" />
                         <Label Grid.Row="1" Text="{Binding TodayAttendanceText}"
                                Style="{StaticResource TitleLabel}" />
-                        <Button Grid.Column="1" Grid.RowSpan="2" Text="Open"
+                        <Button Grid.Column="1" Grid.RowSpan="2" Text="Buka"
                                 Style="{StaticResource SecondaryButton}"
                                 Command="{Binding GoToAttendanceCommand}"
                                 HeightRequest="40" Padding="18,0" VerticalOptions="Center" />
@@ -68,10 +68,10 @@
                         <TapGestureRecognizer Command="{Binding GoToApprovalsCommand}" />
                     </Border.GestureRecognizers>
                     <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" RowSpacing="2">
-                        <Label Text="Team Approvals (Leave &amp; Claims)" Style="{StaticResource CaptionLabel}" />
+                        <Label Text="Persetujuan Tim (Cuti &amp; Klaim)" Style="{StaticResource CaptionLabel}" />
                         <Label Grid.Row="1" Style="{StaticResource TitleLabel}"
-                               Text="{Binding PendingApprovalCount, StringFormat='{0} request(s) awaiting you'}" />
-                        <Button Grid.Column="1" Grid.RowSpan="2" Text="Review" HeightRequest="40"
+                               Text="{Binding PendingApprovalCount, StringFormat='{0} pengajuan menunggu Anda'}" />
+                        <Button Grid.Column="1" Grid.RowSpan="2" Text="Tinjau" HeightRequest="40"
                                 Padding="18,0" VerticalOptions="Center" BackgroundColor="{StaticResource Warning}"
                                 Command="{Binding GoToApprovalsCommand}" />
                     </Grid>
@@ -84,8 +84,8 @@
                             <TapGestureRecognizer Command="{Binding GoToLeaveCommand}" />
                         </Border.GestureRecognizers>
                         <VerticalStackLayout Spacing="4">
-                            <Label Text="Remaining Annual Leave" Style="{StaticResource CaptionLabel}" />
-                            <Label Text="{Binding AnnualLeaveRemaining, StringFormat='{0} day(s)'}"
+                            <Label Text="Sisa Cuti Tahunan" Style="{StaticResource CaptionLabel}" />
+                            <Label Text="{Binding AnnualLeaveRemaining, StringFormat='{0} hari'}"
                                    Style="{StaticResource StatValueLabel}" />
                         </VerticalStackLayout>
                     </Border>
@@ -94,8 +94,8 @@
                             <TapGestureRecognizer Command="{Binding GoToLeaveCommand}" />
                         </Border.GestureRecognizers>
                         <VerticalStackLayout Spacing="4">
-                            <Label Text="Pending Approval" Style="{StaticResource CaptionLabel}" />
-                            <Label Text="{Binding PendingLeaveCount, StringFormat='{0} request(s)'}"
+                            <Label Text="Menunggu Persetujuan" Style="{StaticResource CaptionLabel}" />
+                            <Label Text="{Binding PendingLeaveCount, StringFormat='{0} pengajuan'}"
                                    Style="{StaticResource StatValueLabel}" />
                         </VerticalStackLayout>
                     </Border>
@@ -107,7 +107,7 @@
                         <TapGestureRecognizer Command="{Binding GoToPayslipCommand}" />
                     </Border.GestureRecognizers>
                     <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" RowSpacing="2">
-                        <Label Text="{Binding LatestPayslipPeriod, StringFormat='Net pay {0}'}"
+                        <Label Text="{Binding LatestPayslipPeriod, StringFormat='Gaji bersih {0}'}"
                                Style="{StaticResource CaptionLabel}" />
                         <Label Grid.Row="1" Text="{Binding LatestNetPay, StringFormat='{0:C0}'}"
                                Style="{StaticResource StatValueLabel}" />
@@ -117,27 +117,44 @@
                 </Border>
 
                 <!-- Menu cepat -->
-                <Label Text="Quick Actions" Style="{StaticResource TitleLabel}" Margin="16,8,16,0" />
+                <Label Text="Menu Cepat" Style="{StaticResource TitleLabel}" Margin="16,8,16,0" />
                 <Grid ColumnDefinitions="*,*,*" ColumnSpacing="10" Margin="16,0">
-                    <Button Text="Request Leave" FontSize="13" Padding="4,0" Command="{Binding RequestLeaveCommand}" />
-                    <Button Grid.Column="1" Text="Expense Claims" FontSize="13" Padding="4,0"
+                    <Button Text="Ajukan Cuti" FontSize="13" Padding="4,0" Command="{Binding RequestLeaveCommand}" />
+                    <Button Grid.Column="1" Text="Klaim Biaya" FontSize="13" Padding="4,0"
                             Style="{StaticResource SecondaryButton}"
                             Command="{Binding GoToClaimsCommand}" />
-                    <Button Grid.Column="2" Text="Payslips" FontSize="13" Padding="4,0"
+                    <Button Grid.Column="2" Text="Slip Gaji" FontSize="13" Padding="4,0"
                             Style="{StaticResource SecondaryButton}"
                             Command="{Binding GoToPayslipCommand}" />
                 </Grid>
                 <Grid ColumnDefinitions="*,*" ColumnSpacing="10" Margin="16,0">
-                    <Button Text="Overtime" FontSize="13" Padding="4,0"
+                    <Button Text="Lembur" FontSize="13" Padding="4,0"
                             Style="{StaticResource SecondaryButton}"
                             Command="{Binding GoToOvertimeCommand}" />
-                    <Button Grid.Column="1" Text="Attendance Correction" FontSize="13" Padding="4,0"
+                    <Button Grid.Column="1" Text="Koreksi Absensi" FontSize="13" Padding="4,0"
                             Style="{StaticResource SecondaryButton}"
                             Command="{Binding GoToCorrectionsCommand}" />
                 </Grid>
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="10" Margin="16,0">
+                    <Button Text="Jadwal Kerja" FontSize="13" Padding="4,0"
+                            Style="{StaticResource SecondaryButton}"
+                            Command="{Binding GoToScheduleCommand}" />
+                    <Button Grid.Column="1" Text="Tukar Shift" FontSize="13" Padding="4,0"
+                            Style="{StaticResource SecondaryButton}"
+                            Command="{Binding GoToShiftSwapsCommand}" />
+                </Grid>
 
-                <!-- Announcements -->
-                <Label Text="Announcements" Style="{StaticResource TitleLabel}" Margin="16,8,16,0" />
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="10" Margin="16,0">
+                    <Button Text="Sasaran (OKR)" FontSize="13" Padding="4,0"
+                            Style="{StaticResource SecondaryButton}"
+                            Command="{Binding GoToGoalsCommand}" />
+                    <Button Grid.Column="1" Text="Feedback 360" FontSize="13" Padding="4,0"
+                            Style="{StaticResource SecondaryButton}"
+                            Command="{Binding GoToFeedbackCommand}" />
+                </Grid>
+
+                <!-- Pengumuman -->
+                <Label Text="Pengumuman" Style="{StaticResource TitleLabel}" Margin="16,8,16,0" />
                 <VerticalStackLayout Spacing="12" Margin="16,0"
                                      BindableLayout.ItemsSource="{Binding Announcements}">
                     <BindableLayout.ItemTemplate>
@@ -148,12 +165,16 @@
                                     <Label Text="{Binding DateText}" Style="{StaticResource CaptionLabel}" />
                                     <Label Text="{Binding Content}" MaxLines="3"
                                            LineBreakMode="TailTruncation" />
+                                    <Button Text="Saya sudah baca" HeightRequest="38" FontSize="13"
+                                            IsVisible="{Binding CanAcknowledge}"
+                                            Command="{Binding Source={RelativeSource AncestorType={x:Type vm:DashboardViewModel}}, Path=AcknowledgeCommand}"
+                                            CommandParameter="{Binding .}" />
                                 </VerticalStackLayout>
                             </Border>
                         </DataTemplate>
                     </BindableLayout.ItemTemplate>
                     <BindableLayout.EmptyView>
-                        <Label Text="No announcements yet." Style="{StaticResource CaptionLabel}" />
+                        <Label Text="Belum ada pengumuman." Style="{StaticResource CaptionLabel}" />
                     </BindableLayout.EmptyView>
                 </VerticalStackLayout>
             </VerticalStackLayout>

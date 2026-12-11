@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:EssApp.ViewModels"
+             x:Class="EssApp.Views.GoalCheckInPage"
+             x:DataType="vm:GoalCheckInViewModel"
+             Title="Check-in Key Result">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="16">
+            <Label Text="{Binding KeyResult.Description}" Style="{StaticResource TitleLabel}" />
+            <Label Text="{Binding KeyResult.MeasureText}" Style="{StaticResource CaptionLabel}" />
+
+            <VerticalStackLayout Spacing="6" IsVisible="{Binding IsNumeric}">
+                <Label Text="Nilai saat ini" Style="{StaticResource FieldLabel}" />
+                <Border Style="{StaticResource InputBorder}">
+                    <Entry Text="{Binding ValueText}" Keyboard="Numeric" />
+                </Border>
+            </VerticalStackLayout>
+
+            <HorizontalStackLayout Spacing="10" IsVisible="{Binding IsMilestone}">
+                <Switch IsToggled="{Binding IsDone}" VerticalOptions="Center" />
+                <Label Text="Tonggak tercapai" VerticalOptions="Center" />
+            </HorizontalStackLayout>
+
+            <VerticalStackLayout Spacing="6">
+                <Label Text="Keyakinan" Style="{StaticResource FieldLabel}" />
+                <Border Style="{StaticResource InputBorder}">
+                    <Picker ItemsSource="{Binding Confidences}" SelectedItem="{Binding SelectedConfidence}" />
+                </Border>
+            </VerticalStackLayout>
+
+            <VerticalStackLayout Spacing="6">
+                <Label Text="Catatan update" Style="{StaticResource FieldLabel}" />
+                <Border Style="{StaticResource InputBorder}" Padding="10,4">
+                    <Editor Text="{Binding LatestUpdate}" Placeholder="Apa kemajuan atau hambatannya?" HeightRequest="90" MaxLength="200" />
+                </Border>
+            </VerticalStackLayout>
+
+            <Button Text="Simpan Check-in" Command="{Binding SaveCommand}" />
+            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

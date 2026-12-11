@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:EssApp.ViewModels"
+             xmlns:models="clr-namespace:EssApp.Models"
+             x:Class="EssApp.Views.FeedbackFormPage"
+             x:DataType="vm:FeedbackFormViewModel"
+             Title="Isi Penilaian">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="14">
+            <Label Text="{Binding Request.SubjectName}" Style="{StaticResource TitleLabel}" />
+            <Label Text="{Binding Request.Relationship, StringFormat='Sebagai: {0}'}" Style="{StaticResource CaptionLabel}" />
+            <Label Text="{Binding Instructions}" Style="{StaticResource CaptionLabel}" />
+            <Label Text="Penilaian ini sudah terkirim dan tidak dapat diubah." FontAttributes="Bold"
+                   IsVisible="{Binding IsSubmitted}" />
+
+            <VerticalStackLayout Spacing="12" BindableLayout.ItemsSource="{Binding Questions}">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="models:FeedbackQuestion">
+                        <Border Style="{StaticResource Card}">
+                            <VerticalStackLayout Spacing="8">
+                                <Label Text="{Binding QuestionNo, StringFormat='Pertanyaan {0}'}" Style="{StaticResource CaptionLabel}" />
+                                <Label Text="{Binding Question}" FontAttributes="Bold" />
+                                <Label Text="{Binding Competency}" Style="{StaticResource CaptionLabel}" IsVisible="{Binding HasCompetency}" />
+                                <Label Text="{Binding RequiredText}" Style="{StaticResource CaptionLabel}" />
+
+                                <VerticalStackLayout Spacing="6" IsVisible="{Binding IsRating}">
+                                    <Label Text="Skor (1 = sangat kurang, 5 = sangat baik)" Style="{StaticResource FieldLabel}" />
+                                    <Border Style="{StaticResource InputBorder}">
+                                        <Picker Title="Pilih skor" ItemsSource="{Binding Scale}" SelectedItem="{Binding Score}" />
+                                    </Border>
+                                </VerticalStackLayout>
+
+                                <Border Style="{StaticResource InputBorder}" Padding="10,4">
+                                    <Editor Text="{Binding Comment}" Placeholder="Komentar" HeightRequest="80" MaxLength="1000" />
+                                </Border>
+                            </VerticalStackLayout>
+                        </Border>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+
+            <VerticalStackLayout Spacing="6">
+                <Label Text="Komentar umum (opsional)" Style="{StaticResource FieldLabel}" />
+                <Border Style="{StaticResource InputBorder}" Padding="10,4">
+                    <Editor Text="{Binding OverallComment}" HeightRequest="100" MaxLength="2000" />
+                </Border>
+            </VerticalStackLayout>
+
+            <Button Text="Simpan Draf" Style="{StaticResource SecondaryButton}"
+                    Command="{Binding SaveDraftCommand}" IsVisible="{Binding CanEdit}" />
+            <Button Text="Kirim Penilaian" Command="{Binding SubmitCommand}" IsVisible="{Binding CanEdit}" />
+            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

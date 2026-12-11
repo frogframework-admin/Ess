@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:EssApp.ViewModels"
+             xmlns:models="clr-namespace:EssApp.Models"
+             x:Class="EssApp.Views.GoalDetailPage"
+             x:DataType="vm:GoalDetailViewModel"
+             Title="Detail Sasaran">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="12">
+            <Label Text="{Binding Goal.Title}" Style="{StaticResource TitleLabel}" />
+            <Label Text="{Binding Goal.EmployeeName}" Style="{StaticResource CaptionLabel}" IsVisible="{Binding Goal.ShowOwner}" />
+            <Label Text="{Binding Goal.Subtitle}" Style="{StaticResource CaptionLabel}" />
+            <Label Text="{Binding Goal.DateRangeText}" Style="{StaticResource CaptionLabel}" />
+            <Label Text="{Binding Goal.ParentText}" Style="{StaticResource CaptionLabel}" IsVisible="{Binding Goal.HasParent}" />
+            <Label Text="{Binding Goal.Description}" IsVisible="{Binding Goal.HasDescription}" />
+
+            <ProgressBar Progress="{Binding Goal.ProgressFraction}" />
+            <Label Text="{Binding Goal.ProgressText, StringFormat='Progres sasaran: {0}'}" FontAttributes="Bold" />
+
+            <Label Text="Key Result" Style="{StaticResource TitleLabel}" Margin="0,8,0,0" />
+            <VerticalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding Goal.KeyResults}">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="models:GoalKeyResult">
+                        <Border Style="{StaticResource Card}">
+                            <VerticalStackLayout Spacing="6">
+                                <Label Text="{Binding Description}" FontAttributes="Bold" />
+                                <Label Text="{Binding MeasureText}" Style="{StaticResource CaptionLabel}" />
+                                <ProgressBar Progress="{Binding ProgressFraction}" />
+                                <Label Text="{Binding ProgressText}" Style="{StaticResource CaptionLabel}" />
+                                <Label Text="{Binding WeightText}" Style="{StaticResource CaptionLabel}" />
+                                <Label Text="{Binding ConfidenceName, StringFormat='Keyakinan: {0}'}" Style="{StaticResource CaptionLabel}" />
+                                <Label Text="{Binding LatestUpdate, StringFormat='Update terakhir: {0}'}" IsVisible="{Binding HasLatestUpdate}" />
+                                <Button Text="Check-in" Style="{StaticResource SecondaryButton}"
+                                        IsVisible="{Binding Source={RelativeSource AncestorType={x:Type vm:GoalDetailViewModel}}, Path=Goal.CanCheckIn}"
+                                        Command="{Binding Source={RelativeSource AncestorType={x:Type vm:GoalDetailViewModel}}, Path=CheckInCommand}"
+                                        CommandParameter="{Binding .}" />
+                            </VerticalStackLayout>
+                        </Border>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

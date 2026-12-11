@@ -34,7 +34,7 @@ public partial class AttendanceViewModel : BaseViewModel
     public bool IsDoneToday => TodayRecord?.ClockOut is not null;
     public string ClockInText => TodayRecord?.ClockInText ?? "--:--";
     public string ClockOutText => TodayRecord?.ClockOutText ?? "--:--";
-    public string TodayStatusText => TodayRecord?.StatusText ?? "Not clocked in";
+    public string TodayStatusText => TodayRecord?.StatusText ?? "Belum absen";
     public string MonthText => SelectedMonth.ToString("MMMM yyyy");
 
     public AttendanceViewModel(IEssApiService api, IDialogService dialog) : base(dialog)
@@ -86,7 +86,7 @@ public partial class AttendanceViewModel : BaseViewModel
 
         var present = items.Count(i => i.ClockIn is not null);
         var late = items.Count(i => i.IsLate);
-        SummaryText = $"Present {present} day(s) • Late {late} time(s)";
+        SummaryText = $"Hadir {present} hari • Terlambat {late} kali";
     }
 
     [RelayCommand]
@@ -112,27 +112,76 @@ public partial class AttendanceViewModel : BaseViewModel
     {
         var location = await GetLocationAsync();
         if (location is null &&
-            !await Dialog.ConfirmAsync("Location unavailable", "Continue clock-in without location data?"))
+            !await Dialog.ConfirmAsync("Lokasi tidak tersedia", "Lanjutkan clock-in tanpa data lokasi?"))
             return;
 
-        TodayRecord = await _api.ClockInAsync(new ClockRequest(location?.Latitude, location?.Longitude, DateTime.Now));
-        await Dialog.AlertAsync("Clock-in successful",
-            $"Recorded at {TodayRecord.ClockInText}{(TodayRecord.IsLate ? " (late)" : string.Empty)}.");
+        var photo = await CapturePhotoIfRequiredAsync();
+        if (photo.Cancelled) return;
+
+        TodayRecord = await _api.ClockInAsync(ToRequest(location) with { Photo = photo.File });
+        await Dialog.AlertAsync("Clock-in berhasil",
+            $"Tercatat pukul {TodayRecord.ClockInText}{(TodayRecord.IsLate ? " (terlambat)" : string.Empty)}.{WarningSuffix(TodayRecord)}");
         await LoadHistoryCoreAsync();
     });
 
     [RelayCommand]
     private Task ClockOutAsync() => RunAsync(async () =>
     {
-        if (!await Dialog.ConfirmAsync("Clock-out", "End your workday today?"))
+        if (!await Dialog.ConfirmAsync("Clock-out", "Akhiri jam kerja hari ini?"))
             return;
 
         var location = await GetLocationAsync();
-        TodayRecord = await _api.ClockOutAsync(new ClockRequest(location?.Latitude, location?.Longitude, DateTime.Now));
-        await Dialog.AlertAsync("Clock-out successful",
-            $"Recorded at {TodayRecord.ClockOutText}. Working duration {TodayRecord.WorkingHoursText}.");
+        var photo = await CapturePhotoIfRequiredAsync();
+        if (photo.Cancelled) return;
+
+        TodayRecord = await _api.ClockOutAsync(ToRequest(location) with { Photo = photo.File });
+        await Dialog.AlertAsync("Clock-out berhasil",
+            $"Tercatat pukul {TodayRecord.ClockOutText}. Durasi kerja {TodayRecord.WorkingHoursText}.{WarningSuffix(TodayRecord)}");
         await LoadHistoryCoreAsync();
     });
+
+    /// <summary>
+    /// Membawa akurasi dan penanda lokasi palsu apa adanya dari perangkat. Penolakan diputuskan server (kebijakan
+    /// <c>ess_reject_mock_location</c>) agar percobaan tercatat dan aturannya satu sumber.
+    /// </summary>
+    private static string WarningSuffix(AttendanceRecord record) =>
+        string.IsNullOrWhiteSpace(record.Warning) ? string.Empty : $"\n\n⚠️ {record.Warning}";
+
+    /// <summary>
+    /// Bila HR mewajibkan foto, kamera dibuka sebelum absen dikirim; batal berarti absen dibatalkan.
+    /// Bila tidak wajib, tidak ada foto yang diminta.
+    /// </summary>
+    private async Task<(bool Cancelled, ReceiptFile? File)> CapturePhotoIfRequiredAsync()
+    {
+        if (!await _api.IsPunchPhotoRequiredAsync()) return (false, null);
+
+        if (!PunchPhoto.IsSupported)
+        {
+            await Dialog.AlertAsync("Kamera tidak tersedia", "Absen mewajibkan foto, tetapi kamera tidak tersedia di perangkat ini.");
+            return (true, null);
+        }
+
+        try
+        {
+            await Dialog.AlertAsync("Foto bukti absen", "HR mewajibkan foto saat absen. Ambil foto wajah Anda di lokasi kerja.");
+            var photo = await PunchPhoto.CaptureAsync();
+            if (photo is null)
+            {
+                await Dialog.AlertAsync("Absen dibatalkan", "Foto belum diambil, jadi absen belum dikirim.");
+                return (true, null);
+            }
+            return (false, photo);
+        }
+        catch (Exception ex) when (ex is PermissionException or FeatureNotSupportedException)
+        {
+            await Dialog.AlertAsync("Kamera tidak bisa dipakai", "Izinkan akses kamera untuk aplikasi ini, lalu coba lagi.");
+            return (true, null);
+        }
+    }
+
+    private static ClockRequest ToRequest(Location? location) =>
+        new(location?.Latitude, location?.Longitude, DateTime.Now,
+            location?.Accuracy, location?.IsFromMockProvider ?? false, DeviceIntegrity.LooksCompromised());
 
     private static async Task<Location?> GetLocationAsync()
     {

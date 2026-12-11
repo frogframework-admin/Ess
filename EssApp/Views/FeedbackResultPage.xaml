@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:EssApp.ViewModels"
+             xmlns:models="clr-namespace:EssApp.Models"
+             x:Class="EssApp.Views.FeedbackResultPage"
+             x:DataType="vm:FeedbackResultViewModel"
+             Title="Hasil Feedback">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="14">
+            <Label Text="{Binding Result.Title}" Style="{StaticResource TitleLabel}" />
+            <Label Text="{Binding Result.ClosedText}" Style="{StaticResource CaptionLabel}" />
+            <Label Text="{Binding Result.ResponsesText}" Style="{StaticResource CaptionLabel}" />
+            <Label Text="{Binding Result.OverallText}" FontAttributes="Bold" />
+            <Label Text="Jawaban digabung dengan penilai lain dan tidak ditampilkan dengan nama, kecuali diri sendiri dan atasan."
+                   Style="{StaticResource CaptionLabel}" />
+
+            <VerticalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding Result.Questions}">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="models:FeedbackQuestionResult">
+                        <Border Style="{StaticResource Card}">
+                            <VerticalStackLayout Spacing="4">
+                                <Label Text="{Binding Question}" FontAttributes="Bold" />
+                                <Label Text="{Binding Competency}" Style="{StaticResource CaptionLabel}" />
+                                <Label Text="{Binding ScoresText}" />
+                                <Label Text="{Binding GapText}" Style="{StaticResource CaptionLabel}" IsVisible="{Binding HasGap}" />
+                            </VerticalStackLayout>
+                        </Border>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+
+            <VerticalStackLayout Spacing="4" IsVisible="{Binding Result.HasNotes}">
+                <Label Text="Catatan" Style="{StaticResource FieldLabel}" />
+                <Label Text="{Binding Result.Notes}" />
+            </VerticalStackLayout>
+            <VerticalStackLayout Spacing="4" IsVisible="{Binding Result.HasComments}">
+                <Label Text="Ringkasan komentar" Style="{StaticResource FieldLabel}" />
+                <Label Text="{Binding Result.Comments}" />
+            </VerticalStackLayout>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

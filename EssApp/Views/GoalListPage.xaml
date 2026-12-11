@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:EssApp.ViewModels"
+             xmlns:models="clr-namespace:EssApp.Models"
+             x:Class="EssApp.Views.GoalListPage"
+             x:DataType="vm:GoalListViewModel"
+             Title="Sasaran (OKR)">
+
+    <Grid RowDefinitions="Auto,*" Padding="16" RowSpacing="12">
+        <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
+            <Button Text="Saya" Style="{StaticResource SecondaryButton}" Command="{Binding ShowCommand}" CommandParameter="mine">
+                <Button.Triggers>
+                    <DataTrigger TargetType="Button" Binding="{Binding IsMine}" Value="True">
+                        <Setter Property="FontAttributes" Value="Bold" />
+                        <Setter Property="BorderWidth" Value="2" />
+                    </DataTrigger>
+                </Button.Triggers>
+            </Button>
+            <Button Grid.Column="1" Text="Tim" Style="{StaticResource SecondaryButton}" Command="{Binding ShowCommand}" CommandParameter="team">
+                <Button.Triggers>
+                    <DataTrigger TargetType="Button" Binding="{Binding IsTeam}" Value="True">
+                        <Setter Property="FontAttributes" Value="Bold" />
+                        <Setter Property="BorderWidth" Value="2" />
+                    </DataTrigger>
+                </Button.Triggers>
+            </Button>
+            <Button Grid.Column="2" Text="Perusahaan" Style="{StaticResource SecondaryButton}" Command="{Binding ShowCommand}" CommandParameter="company">
+                <Button.Triggers>
+                    <DataTrigger TargetType="Button" Binding="{Binding IsCompany}" Value="True">
+                        <Setter Property="FontAttributes" Value="Bold" />
+                        <Setter Property="BorderWidth" Value="2" />
+                    </DataTrigger>
+                </Button.Triggers>
+            </Button>
+        </Grid>
+
+        <RefreshView Grid.Row="1" IsRefreshing="{Binding IsRefreshing}" Command="{Binding RefreshCommand}">
+            <CollectionView ItemsSource="{Binding Goals}" SelectionMode="None">
+                <CollectionView.ItemsLayout>
+                    <LinearItemsLayout Orientation="Vertical" ItemSpacing="10" />
+                </CollectionView.ItemsLayout>
+                <CollectionView.EmptyView>
+                    <Label Text="Belum ada sasaran." Style="{StaticResource CaptionLabel}" HorizontalOptions="Center" Margin="0,24" />
+                </CollectionView.EmptyView>
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="models:Goal">
+                        <Border Style="{StaticResource Card}">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer
+                                    Command="{Binding Source={RelativeSource AncestorType={x:Type vm:GoalListViewModel}}, Path=OpenCommand}"
+                                    CommandParameter="{Binding .}" />
+                            </Border.GestureRecognizers>
+                            <VerticalStackLayout Spacing="6">
+                                <Label Text="{Binding Title}" FontAttributes="Bold" />
+                                <Label Text="{Binding EmployeeName}" Style="{StaticResource CaptionLabel}" IsVisible="{Binding ShowOwner}" />
+                                <Label Text="{Binding Subtitle}" Style="{StaticResource CaptionLabel}" />
+                                <ProgressBar Progress="{Binding ProgressFraction}" />
+                                <Label Text="{Binding ProgressText}" Style="{StaticResource CaptionLabel}" />
+                            </VerticalStackLayout>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </RefreshView>
+    </Grid>
+</ContentPage>

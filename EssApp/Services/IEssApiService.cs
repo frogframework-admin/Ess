@@ -26,6 +26,7 @@ public interface IEssApiService
     Task<LeaveRequest> RejectLeaveAsync(int leaveId, string note);
 
     // Klaim reimbursement
+    Task<IReadOnlyList<ClaimTypeOption>> GetClaimTypesAsync();
     Task<IReadOnlyList<ClaimLimit>> GetClaimLimitsAsync();
     Task<IReadOnlyList<Claim>> GetClaimsAsync();
     Task<Claim> GetClaimAsync(int claimId);
@@ -40,8 +41,15 @@ public interface IEssApiService
 
     Task<AttendanceRecord?> GetTodayAttendanceAsync();
     Task<IReadOnlyList<AttendanceRecord>> GetAttendanceHistoryAsync(int year, int month);
+    /// <summary>Kebijakan HR: absen wajib disertai foto (ess_require_photo).</summary>
+    Task<bool> IsPunchPhotoRequiredAsync();
     Task<AttendanceRecord> ClockInAsync(ClockRequest request);
     Task<AttendanceRecord> ClockOutAsync(ClockRequest request);
+
+    // Jadwal kerja & preferensi shift
+    Task<IReadOnlyList<ScheduleDay>> GetScheduleAsync(DateTime month);
+    Task<IReadOnlyList<ShiftPreference>> GetShiftPreferencesAsync();
+    Task<ShiftPreference> SubmitShiftPreferenceAsync(NewShiftPreferenceRequest request);
 
     // Lembur & koreksi absensi (pribadi)
     Task<IReadOnlyList<OvertimeRequest>> GetOvertimeRequestsAsync();
@@ -53,8 +61,38 @@ public interface IEssApiService
     Task CancelCorrectionAsync(int id);
 
     Task<IReadOnlyList<Payslip>> GetPayslipsAsync(int year);
+    /// <summary>Rincian lengkap satu slip (komponen pendapatan dan potongan).</summary>
+    Task<Payslip> GetPayslipDetailAsync(Payslip payslip);
+    /// <summary>Mengunduh PDF slip ke penyimpanan sementara aplikasi dan mengembalikan path file.</summary>
+    Task<string> DownloadPayslipPdfAsync(Payslip payslip);
 
     Task<IReadOnlyList<Announcement>> GetAnnouncementsAsync();
+    Task AcknowledgeAnnouncementAsync(int id);
+
+    // Persetujuan lain (lembur, koreksi absensi, tukar shift, dsb.) untuk atasan
+    Task<IReadOnlyList<OtherApproval>> GetOtherApprovalsAsync(bool pendingOnly);
+    Task<OtherApproval> GetOtherApprovalAsync(int id);
+    Task DecideOtherApprovalAsync(int id, bool approve, string? note);
+
+    // Tukar shift
+    Task<IReadOnlyList<Goal>> GetGoalsAsync(GoalScope scope, string? period = null);
+    Task<Goal> GetGoalAsync(string name);
+    Task<Goal> CheckInGoalAsync(string name, int keyResultIndex, GoalCheckIn checkIn);
+
+    Task<IReadOnlyList<BiodataCategory>> GetBiodataAsync();
+    Task<IReadOnlyList<BiodataChangeRequest>> GetBiodataChangeRequestsAsync();
+    Task<BiodataChangeRequest> SubmitBiodataChangeAsync(NewBiodataChangeRequest request);
+    Task WithdrawBiodataChangeAsync(string name);
+
+    Task<IReadOnlyList<FeedbackRequest>> GetFeedbackRequestsAsync();
+    Task<FeedbackForm> GetFeedbackFormAsync(string name);
+    Task<FeedbackForm> SaveFeedbackAsync(string name, IReadOnlyList<FeedbackAnswerInput> answers, string? overallComment, bool submit);
+    Task<IReadOnlyList<FeedbackResult>> GetFeedbackResultsAsync();
+
+    Task<ShiftSwapList> GetShiftSwapsAsync();
+    Task<ShiftSwap> SubmitShiftSwapAsync(NewShiftSwapRequest request);
+    /// <param name="answer">accept, decline atau withdraw</param>
+    Task AnswerShiftSwapAsync(int id, string answer, string? comment);
 
     // Notifikasi in-app & registrasi perangkat push
     Task<IReadOnlyList<AppNotification>> GetNotificationsAsync();

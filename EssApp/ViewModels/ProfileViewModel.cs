@@ -22,7 +22,7 @@ public partial class ProfileViewModel : BaseViewModel
     [ObservableProperty] private string editAddress = string.Empty;
 
     public bool IsViewing => !IsEditing;
-    public string AppVersion => $"ESS Mobile v{AppInfo.Current.VersionString}";
+    public string AppVersion => $"ESS Mobile versi {AppInfo.Current.VersionString}";
 
     public ProfileViewModel(IEssApiService api, IAuthService auth, IDialogService dialog) : base(dialog)
     {
@@ -38,6 +38,9 @@ public partial class ProfileViewModel : BaseViewModel
 
     [RelayCommand]
     private Task OpenApprovalsAsync() => Shell.Current.GoToAsync(AppShell.Routes.Approvals);
+
+    [RelayCommand]
+    private Task OpenBiodataAsync() => Shell.Current.GoToAsync(AppShell.Routes.Biodata);
 
     [RelayCommand]
     private Task OpenClaimsAsync() => Shell.Current.GoToAsync(AppShell.Routes.Claims);
@@ -62,7 +65,7 @@ public partial class ProfileViewModel : BaseViewModel
         var phone = EditPhone.Trim();
         if (!Regex.IsMatch(phone, @"^[0-9+\-\s]{8,20}$"))
         {
-            await Dialog.AlertAsync("Validation", "Invalid phone number.");
+            await Dialog.AlertAsync("Validasi", "Nomor telepon tidak valid.");
             return;
         }
 
@@ -71,14 +74,14 @@ public partial class ProfileViewModel : BaseViewModel
             Employee = await _api.UpdateProfileAsync(new UpdateProfileRequest(phone, EditAddress.Trim()));
             _auth.UpdateCachedEmployee(Employee);
             IsEditing = false;
-            await Dialog.AlertAsync("Saved", "Contact details updated successfully.");
+            await Dialog.AlertAsync("Tersimpan", "Data kontak berhasil diperbarui.");
         });
     }
 
     [RelayCommand]
     private async Task LogoutAsync()
     {
-        if (!await Dialog.ConfirmAsync("Sign Out", "Are you sure you want to sign out?", "Sign Out", "Cancel"))
+        if (!await Dialog.ConfirmAsync("Keluar", "Yakin ingin keluar dari aplikasi?", "Keluar", "Batal"))
             return;
 
         await _auth.LogoutAsync();

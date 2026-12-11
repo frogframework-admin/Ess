@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:EssApp.ViewModels"
+             xmlns:models="clr-namespace:EssApp.Models"
+             x:Class="EssApp.Views.FeedbackListPage"
+             x:DataType="vm:FeedbackListViewModel"
+             Title="Feedback 360">
+
+    <RefreshView IsRefreshing="{Binding IsRefreshing}" Command="{Binding RefreshCommand}">
+        <ScrollView>
+            <VerticalStackLayout Padding="16" Spacing="12">
+                <Label Text="Perlu Anda nilai" Style="{StaticResource TitleLabel}" />
+                <Label Text="Tidak ada permintaan penilaian saat ini." Style="{StaticResource CaptionLabel}"
+                       IsVisible="{Binding HasRequests, Converter={StaticResource InvertedBool}}" />
+
+                <VerticalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding Requests}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="models:FeedbackRequest">
+                            <Border Style="{StaticResource Card}">
+                                <VerticalStackLayout Spacing="4">
+                                    <Label Text="{Binding SubjectName}" FontAttributes="Bold" />
+                                    <Label Text="{Binding Relationship, StringFormat='Sebagai: {0}'}" Style="{StaticResource CaptionLabel}" />
+                                    <Label Text="{Binding DueText}" Style="{StaticResource CaptionLabel}" />
+                                    <Label Text="{Binding StatusText}" Style="{StaticResource CaptionLabel}" FontAttributes="Bold" />
+                                    <Button Text="Buka"
+                                            Command="{Binding Source={RelativeSource AncestorType={x:Type vm:FeedbackListViewModel}}, Path=OpenRequestCommand}"
+                                            CommandParameter="{Binding .}" />
+                                </VerticalStackLayout>
+                            </Border>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+
+                <Label Text="Hasil Feedback Saya" Style="{StaticResource TitleLabel}" Margin="0,12,0,0" />
+                <Label Text="Belum ada hasil. Hasil muncul setelah siklus penilaian ditutup." Style="{StaticResource CaptionLabel}"
+                       IsVisible="{Binding HasResults, Converter={StaticResource InvertedBool}}" />
+
+                <VerticalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding Results}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="models:FeedbackResult">
+                            <Border Style="{StaticResource Card}">
+                                <VerticalStackLayout Spacing="4">
+                                    <Label Text="{Binding Title}" FontAttributes="Bold" />
+                                    <Label Text="{Binding ClosedText}" Style="{StaticResource CaptionLabel}" />
+                                    <Label Text="{Binding ResponsesText}" Style="{StaticResource CaptionLabel}" />
+                                    <Label Text="{Binding OverallText}" />
+                                    <Button Text="Lihat hasil" Style="{StaticResource SecondaryButton}"
+                                            Command="{Binding Source={RelativeSource AncestorType={x:Type vm:FeedbackListViewModel}}, Path=OpenResultCommand}"
+                                            CommandParameter="{Binding .}" />
+                                </VerticalStackLayout>
+                            </Border>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+            </VerticalStackLayout>
+        </ScrollView>
+    </RefreshView>
+</ContentPage>

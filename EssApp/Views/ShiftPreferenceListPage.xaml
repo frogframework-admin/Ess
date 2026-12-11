@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:EssApp.ViewModels"
+             xmlns:models="clr-namespace:EssApp.Models"
+             x:Class="EssApp.Views.ShiftPreferenceListPage"
+             x:DataType="vm:ShiftPreferenceListViewModel"
+             Title="Preferensi Shift">
+
+    <Grid RowDefinitions="Auto,*" Padding="16" RowSpacing="14">
+        <Button Text="+ Tambah Preferensi" Command="{Binding NewCommand}" />
+
+        <RefreshView Grid.Row="1" IsRefreshing="{Binding IsRefreshing}" Command="{Binding RefreshCommand}">
+            <CollectionView ItemsSource="{Binding Items}" SelectionMode="None">
+                <CollectionView.ItemsLayout>
+                    <LinearItemsLayout Orientation="Vertical" ItemSpacing="10" />
+                </CollectionView.ItemsLayout>
+                <CollectionView.EmptyView>
+                    <Label Text="Belum ada preferensi shift." Style="{StaticResource CaptionLabel}"
+                           HorizontalOptions="Center" Margin="0,24" />
+                </CollectionView.EmptyView>
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="models:ShiftPreference">
+                        <Border Style="{StaticResource Card}">
+                            <VerticalStackLayout Spacing="4">
+                                <Label Text="{Binding KindName}" Style="{StaticResource TitleLabel}" />
+                                <Label Text="{Binding PeriodText}" />
+                                <Label Text="{Binding DaysText}" Style="{StaticResource CaptionLabel}" />
+                                <Label Text="{Binding Weight, StringFormat='Bobot: {0} dari 5'}" Style="{StaticResource CaptionLabel}" />
+                                <Label Text="{Binding Reason}" Style="{StaticResource CaptionLabel}" IsVisible="{Binding HasReason}" />
+                            </VerticalStackLayout>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </RefreshView>
+    </Grid>
+</ContentPage>

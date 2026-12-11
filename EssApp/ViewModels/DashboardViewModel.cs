@@ -83,9 +83,9 @@ public partial class DashboardViewModel : BaseViewModel
         var today = todayTask.Result;
         TodayAttendanceText = today switch
         {
-            null => "Not clocked in",
-            { ClockOut: not null } => $"Done • {today.ClockInText} – {today.ClockOutText}",
-            _ => $"Clocked in {today.ClockInText}{(today.IsLate ? " (late)" : string.Empty)}"
+            null => "Belum clock-in",
+            { ClockOut: not null } => $"Selesai • {today.ClockInText} – {today.ClockOutText}",
+            _ => $"Masuk {today.ClockInText}{(today.IsLate ? " (terlambat)" : string.Empty)}"
         };
 
         AnnualLeaveRemaining = balanceTask.Result.FirstOrDefault(b => b.Type == LeaveType.Annual)?.Remaining ?? 0;
@@ -107,8 +107,9 @@ public partial class DashboardViewModel : BaseViewModel
         {
             var leaveApprovals = _api.GetApprovalsAsync(pendingOnly: true);
             var claimApprovals = _api.GetClaimApprovalsAsync(pendingOnly: true);
-            await Task.WhenAll(leaveApprovals, claimApprovals);
-            PendingApprovalCount = leaveApprovals.Result.Count + claimApprovals.Result.Count;
+            var otherApprovals = _api.GetOtherApprovalsAsync(pendingOnly: true);
+            await Task.WhenAll(leaveApprovals, claimApprovals, otherApprovals);
+            PendingApprovalCount = leaveApprovals.Result.Count + claimApprovals.Result.Count + otherApprovals.Result.Count;
         }
         else
         {
@@ -127,9 +128,10 @@ public partial class DashboardViewModel : BaseViewModel
 
     private static string BuildGreeting() => DateTime.Now.Hour switch
     {
-        < 12 => "Good morning,",
-        < 17 => "Good afternoon,",
-        _ => "Good evening,"
+        < 11 => "Selamat pagi,",
+        < 15 => "Selamat siang,",
+        < 18 => "Selamat sore,",
+        _ => "Selamat malam,"
     };
 
     [RelayCommand]
@@ -150,6 +152,31 @@ public partial class DashboardViewModel : BaseViewModel
 
     [RelayCommand]
     private Task GoToClaimsAsync() => Shell.Current.GoToAsync(AppShell.Routes.Claims);
+
+    [RelayCommand]
+    private Task GoToGoalsAsync() => Shell.Current.GoToAsync(AppShell.Routes.Goals);
+
+    [RelayCommand]
+    private Task GoToFeedbackAsync() => Shell.Current.GoToAsync(AppShell.Routes.Feedback);
+
+    [RelayCommand]
+    private Task GoToScheduleAsync() => Shell.Current.GoToAsync(AppShell.Routes.Schedule);
+
+    [RelayCommand]
+    private Task GoToShiftSwapsAsync() => Shell.Current.GoToAsync(AppShell.Routes.ShiftSwaps);
+
+    [RelayCommand]
+    private async Task AcknowledgeAsync(Announcement? announcement)
+    {
+        if (announcement is null) return;
+        await RunAsync(async () =>
+        {
+            await _api.AcknowledgeAnnouncementAsync(announcement.Id);
+            announcement.Acknowledged = true;
+            var index = Announcements.IndexOf(announcement);
+            if (index >= 0) Announcements[index] = announcement; // paksa tampilan memuat ulang
+        });
+    }
 
     [RelayCommand]
     private Task GoToOvertimeAsync() => Shell.Current.GoToAsync(AppShell.Routes.Overtime);

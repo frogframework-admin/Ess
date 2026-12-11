@@ -23,6 +23,10 @@ public class HttpEssApiService : IEssApiService
     private readonly SessionStore _session;
     private readonly ConcurrentDictionary<int, string> _leaveNameById = new();
     private readonly ConcurrentDictionary<int, string> _claimNameById = new();
+    private readonly ConcurrentDictionary<int, string> _announcementNameById = new();
+    private readonly ConcurrentDictionary<int, string> _payslipNameById = new();
+    private readonly ConcurrentDictionary<int, (string Doctype, string Name)> _otherById = new();
+    private readonly ConcurrentDictionary<int, string> _swapNameById = new();
     private readonly ConcurrentDictionary<int, string> _overtimeNameById = new();
     private readonly ConcurrentDictionary<int, string> _correctionNameById = new();
     private readonly ConcurrentDictionary<int, bool> _claimIsApproval = new();
@@ -64,6 +68,7 @@ public class HttpEssApiService : IEssApiService
     public async Task<Employee> GetProfileAsync()
     {
         var me = await SendAsync<FrogMeResponse>(HttpMethod.Get, "api/ess/v1/me");
+        _photoRequired = me.Attendance?.RequirePhoto ?? false;
         var home = await TryGetHomeAsync();
         return MapEmployee(me, home, null);
     }
@@ -150,6 +155,7 @@ public class HttpEssApiService : IEssApiService
             {
                 date = request.Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
                 hours = request.Hours,
+                dayType = request.DayType.ToServerValue(),
                 reason = request.Reason,
                 submit = true
             });
@@ -160,7 +166,7 @@ public class HttpEssApiService : IEssApiService
     {
         if (!_overtimeNameById.ContainsKey(id)) await GetOvertimeRequestsAsync();
         if (!_overtimeNameById.TryGetValue(id, out var name))
-            throw new InvalidOperationException("Overtime request not found.");
+            throw new InvalidOperationException("Pengajuan lembur tidak ditemukan.");
         await SendAsync(HttpMethod.Post, $"api/ess/v1/overtime/{Uri.EscapeDataString(name)}/withdraw");
     }
 
@@ -181,6 +187,215 @@ public class HttpEssApiService : IEssApiService
         };
     }
 
+    // ---------- Sasaran (OKR) ----------
+    public async Task<IReadOnlyList<Goal>> GetGoalsAsync(GoalScope scope, string? period = null)
+    {
+        var url = $"api/ess/v1/goals?scope={scope.ToServerValue()}";
+        if (!string.IsNullOrWhiteSpace(period)) url += $"&period={Uri.EscapeDataString(period)}";
+        var res = await SendAsync<FrogGoalsResponse>(HttpMethod.Get, url);
+        return res.Items.Select(i => MapGoal(i, scope == GoalScope.Mine)).ToList();
+    }
+
+    public async Task<Goal> GetGoalAsync(string name) =>
+        MapGoal(await SendAsync<FrogGoalItem>(HttpMethod.Get, $"api/ess/v1/goals/{Uri.EscapeDataString(name)}"), false);
+
+    public async Task<Goal> CheckInGoalAsync(string name, int keyResultIndex, GoalCheckIn checkIn) =>
+        MapGoal(await SendAsync<FrogGoalItem>(
+            HttpMethod.Put,
+            $"api/ess/v1/goals/{Uri.EscapeDataString(name)}/key-results/{keyResultIndex}",
+            new { currentValue = checkIn.CurrentValue, isDone = checkIn.IsDone, confidence = checkIn.Confidence, latestUpdate = checkIn.LatestUpdate }),
+            true);
+
+    private static Goal MapGoal(FrogGoalItem i, bool isMine) => new()
+    {
+        Name = i.Name,
+        Title = i.Title ?? string.Empty,
+        Description = i.Description ?? string.Empty,
+        Period = i.Period ?? string.Empty,
+        Level = i.Level ?? string.Empty,
+        Status = i.Status ?? string.Empty,
+        Progress = i.ProgressPercent,
+        EmployeeName = i.EmployeeName ?? string.Empty,
+        StartDate = TryParseDate(i.StartDate),
+        EndDate = TryParseDate(i.EndDate),
+        ParentTitle = i.Parent?.Title,
+        IsMine = isMine,
+        KeyResults = (i.KeyResults ?? []).Select(k => new GoalKeyResult
+        {
+            Index = k.Index,
+            Description = k.Description ?? string.Empty,
+            Direction = k.Direction ?? "Increase",
+            StartValue = k.StartValue,
+            TargetValue = k.TargetValue,
+            CurrentValue = k.CurrentValue,
+            Unit = k.Uom ?? string.Empty,
+            IsDone = k.IsDone,
+            Weight = k.Weight,
+            Progress = k.ProgressPercent,
+            Confidence = k.Confidence ?? "On track",
+            LatestUpdate = k.LatestUpdate ?? string.Empty
+        }).ToList()
+    };
+
+    // ---------- Perubahan biodata ----------
+    public async Task<IReadOnlyList<BiodataCategory>> GetBiodataAsync()
+    {
+        var res = await SendAsync<FrogBiodataResponse>(HttpMethod.Get, "api/ess/v1/profile/biodata");
+        return res.Categories.Select(c => new BiodataCategory
+        {
+            Name = c.Category,
+            AttachmentRequired = c.AttachmentRequired,
+            Fields = c.Fields.Select(f => new BiodataField
+            {
+                Field = f.Field,
+                Label = f.Label ?? f.Field,
+                Type = f.Type ?? "Data",
+                Options = f.Options ?? [],
+                CurrentValue = f.Type == "Table" ? string.Empty : JsonScalarText(f.Value)
+            }).ToList()
+        }).ToList();
+    }
+
+    private static string JsonScalarText(JsonElement? value) => value is { ValueKind: not (JsonValueKind.Null or JsonValueKind.Undefined) } v
+        ? v.ValueKind == JsonValueKind.String ? v.GetString() ?? string.Empty : v.ToString()
+        : string.Empty;
+
+    public async Task<IReadOnlyList<BiodataChangeRequest>> GetBiodataChangeRequestsAsync()
+    {
+        var res = await SendAsync<FrogBiodataRequestsResponse>(HttpMethod.Get, "api/ess/v1/profile/change-requests");
+        return res.Items.Select(MapBiodataRequest).OrderByDescending(r => r.CreatedAt).ToList();
+    }
+
+    public async Task<BiodataChangeRequest> SubmitBiodataChangeAsync(NewBiodataChangeRequest request)
+    {
+        string? attachmentId = null;
+        if (request.Attachment is { } file)
+        {
+            using var upload = await SendRawAsync(
+                HttpMethod.Post,
+                "api/ess/v1/files/BiodataChangeRequest/attachment",
+                contentFactory: () =>
+                {
+                    var bytes = new ByteArrayContent(file.Data);
+                    bytes.Headers.ContentType = MediaTypeHeaderValue.TryParse(file.ContentType, out var ct)
+                        ? ct
+                        : new MediaTypeHeaderValue("application/octet-stream");
+                    return new MultipartFormDataContent { { bytes, "file", file.FileName } };
+                });
+            attachmentId = (await upload.Content.ReadFromJsonAsync<FrogReceiptUpload>(JsonOptions))?.FileId
+                           ?? throw new InvalidOperationException("Respons unggah lampiran kosong.");
+        }
+
+        var created = await SendAsync<FrogBiodataRequestItem>(
+            HttpMethod.Post,
+            "api/ess/v1/profile/change-requests",
+            new
+            {
+                category = request.Category,
+                changes = request.Changes,
+                reason = request.Reason,
+                attachmentFileId = attachmentId,
+                submit = true
+            });
+        return MapBiodataRequest(created);
+    }
+
+    public Task WithdrawBiodataChangeAsync(string name) =>
+        SendAsync(HttpMethod.Post, $"api/ess/v1/profile/change-requests/{Uri.EscapeDataString(name)}/withdraw");
+
+    private static BiodataChangeRequest MapBiodataRequest(FrogBiodataRequestItem i) => new()
+    {
+        Name = i.Name,
+        Category = i.Category ?? string.Empty,
+        Reason = i.Reason ?? string.Empty,
+        Status = ParseLeaveStatus(i.State),
+        CreatedAt = ParseWallClock(i.Created),
+        Changes = (i.Changes ?? []).Select(c => new BiodataChange
+        {
+            Label = c.Label ?? c.Field ?? string.Empty,
+            CurrentValue = c.CurrentValue ?? string.Empty,
+            NewValue = c.NewValue ?? string.Empty
+        }).ToList()
+    };
+
+    // ---------- Feedback 360 ----------
+    public async Task<IReadOnlyList<FeedbackRequest>> GetFeedbackRequestsAsync()
+    {
+        var res = await SendAsync<FrogFeedbackRequestsResponse>(HttpMethod.Get, "api/ess/v1/feedback/requests");
+        return res.Items.Select(MapFeedbackRequest).ToList();
+    }
+
+    public async Task<FeedbackForm> GetFeedbackFormAsync(string name) =>
+        MapFeedbackForm(await SendAsync<FrogFeedbackItem>(HttpMethod.Get, $"api/ess/v1/feedback/requests/{Uri.EscapeDataString(name)}"));
+
+    public async Task<FeedbackForm> SaveFeedbackAsync(
+        string name, IReadOnlyList<FeedbackAnswerInput> answers, string? overallComment, bool submit)
+    {
+        var saved = await SendAsync<FrogFeedbackItem>(
+            HttpMethod.Put,
+            $"api/ess/v1/feedback/requests/{Uri.EscapeDataString(name)}",
+            new
+            {
+                answers = answers.Select(a => new { questionNo = a.QuestionNo, score = a.Score, comment = a.Comment }),
+                overallComment,
+                submit
+            });
+        return MapFeedbackForm(saved);
+    }
+
+    public async Task<IReadOnlyList<FeedbackResult>> GetFeedbackResultsAsync()
+    {
+        var res = await SendAsync<FrogFeedbackResultsResponse>(HttpMethod.Get, "api/ess/v1/feedback/results");
+        return res.Items.Select(r => new FeedbackResult
+        {
+            Name = r.Name,
+            Cycle = r.Cycle ?? string.Empty,
+            ClosedAt = ParseWallClock(r.ClosedAt),
+            Responses = r.Responses,
+            OverallSelf = r.Overall?.Self,
+            OverallManager = r.Overall?.Manager,
+            OverallOthers = r.Overall?.Others,
+            Notes = r.Notes ?? string.Empty,
+            Comments = r.Comments ?? string.Empty,
+            Questions = r.Questions.Select(q => new FeedbackQuestionResult
+            {
+                QuestionNo = q.QuestionNo, Question = q.Question ?? string.Empty, Competency = q.Competency ?? string.Empty,
+                Self = q.Self, Manager = q.Manager, Peers = q.Peers, DirectReports = q.DirectReports,
+                InternalCustomers = q.InternalCustomers, Others = q.Others, Gap = q.Gap
+            }).ToList()
+        }).OrderByDescending(r => r.ClosedAt).ToList();
+    }
+
+    private static DateTime? TryParseDate(string? value) =>
+        DateTime.TryParse(value, CultureInfo.InvariantCulture, DateTimeStyles.None, out var d) ? d.Date : null;
+
+    private static FeedbackRequest MapFeedbackRequest(FrogFeedbackItem i) => new()
+    {
+        Name = i.Name,
+        SubjectName = i.Employee ?? string.Empty,
+        Relationship = i.Relationship ?? string.Empty,
+        DueDate = TryParseDate(i.DueDate),
+        Submitted = i.Submitted,
+        SubmittedAt = ParseWallClock(i.SubmittedAt)
+    };
+
+    private static FeedbackForm MapFeedbackForm(FrogFeedbackItem i) => new()
+    {
+        Request = MapFeedbackRequest(i),
+        Instructions = i.Instructions ?? string.Empty,
+        OverallComment = i.OverallComment ?? string.Empty,
+        Questions = (i.Answers ?? []).Select(a => new FeedbackQuestion
+        {
+            QuestionNo = a.QuestionNo,
+            Question = a.Question ?? string.Empty,
+            Competency = a.Competency ?? string.Empty,
+            IsRating = string.Equals(a.AnswerType, "Rating", StringComparison.OrdinalIgnoreCase),
+            Required = a.Required,
+            Score = a.Score,
+            Comment = a.Comment ?? string.Empty
+        }).ToList()
+    };
+
     // ---------- Koreksi absensi ----------
     public async Task<IReadOnlyList<AttendanceCorrection>> GetCorrectionsAsync()
     {
@@ -193,6 +408,24 @@ public class HttpEssApiService : IEssApiService
         var day = request.Date.Date;
         string? At(TimeSpan? t) => t is { } v ? day.Add(v).ToString("yyyy-MM-dd'T'HH:mm", CultureInfo.InvariantCulture) : null;
 
+        string? attachmentId = null;
+        if (request.Attachment is { } file)
+        {
+            using var upload = await SendRawAsync(
+                HttpMethod.Post,
+                "api/ess/v1/files/AttendanceCorrection/attachment",
+                contentFactory: () =>
+                {
+                    var bytes = new ByteArrayContent(file.Data);
+                    bytes.Headers.ContentType = MediaTypeHeaderValue.TryParse(file.ContentType, out var ct)
+                        ? ct
+                        : new MediaTypeHeaderValue("application/octet-stream");
+                    return new MultipartFormDataContent { { bytes, "file", file.FileName } };
+                });
+            attachmentId = (await upload.Content.ReadFromJsonAsync<FrogReceiptUpload>(JsonOptions))?.FileId
+                           ?? throw new InvalidOperationException("Respons unggah lampiran kosong.");
+        }
+
         var created = await SendAsync<FrogCorrectionItem>(
             HttpMethod.Post,
             "api/ess/v1/attendance/corrections",
@@ -203,6 +436,7 @@ public class HttpEssApiService : IEssApiService
                 checkIn = request.Type.NeedsCheckIn() ? At(request.CheckIn) : null,
                 checkOut = request.Type.NeedsCheckOut() ? At(request.CheckOut) : null,
                 reason = request.Reason,
+                attachmentFileId = attachmentId,
                 submit = true
             });
         return MapCorrection(created);
@@ -212,7 +446,7 @@ public class HttpEssApiService : IEssApiService
     {
         if (!_correctionNameById.ContainsKey(id)) await GetCorrectionsAsync();
         if (!_correctionNameById.TryGetValue(id, out var name))
-            throw new InvalidOperationException("Attendance correction request not found.");
+            throw new InvalidOperationException("Pengajuan koreksi tidak ditemukan.");
         await SendAsync(HttpMethod.Post, $"api/ess/v1/attendance/corrections/{Uri.EscapeDataString(name)}/withdraw");
     }
 
@@ -245,16 +479,259 @@ public class HttpEssApiService : IEssApiService
             : null;
     }
 
+    // ---------- Persetujuan lain (lembur, koreksi, tukar shift, dsb.) ----------
+    private static readonly Dictionary<string, string> OtherTypeNames = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["OvertimeRequest"] = "Lembur",
+        ["AttendanceCorrection"] = "Koreksi Absensi",
+        ["ShiftSwapRequest"] = "Tukar Shift",
+        ["FaceRegistration"] = "Registrasi Wajah",
+        ["BiodataChangeRequest"] = "Perubahan Biodata",
+        ["EmployeeAdvance"] = "Uang Muka"
+    };
+
+    public async Task<IReadOnlyList<OtherApproval>> GetOtherApprovalsAsync(bool pendingOnly)
+    {
+        var res = await SendAsync<FrogApprovalsResponse>(HttpMethod.Get, pendingOnly ? "api/ess/v1/approvals" : "api/ess/v1/approvals/history");
+        return res.Items
+            .Where(x => !string.Equals(x.Doctype, "LeaveApplication", StringComparison.OrdinalIgnoreCase)
+                        && !string.Equals(x.Doctype, "ExpenseClaim", StringComparison.OrdinalIgnoreCase))
+            .Select(MapOtherApproval)
+            .Where(a => pendingOnly || a.Status != LeaveStatus.Pending)
+            .ToList();
+    }
+
+    public async Task<OtherApproval> GetOtherApprovalAsync(int id)
+    {
+        var (doctype, name) = await ResolveOtherAsync(id);
+        var res = await SendAsync<FrogApprovalDetailResponse>(
+            HttpMethod.Get, $"api/ess/v1/approvals/{Uri.EscapeDataString(doctype)}/{Uri.EscapeDataString(name)}");
+        var item = MapOtherApproval(res.Summary);
+        item.Details = FlattenDetails(res.Details);
+        return item;
+    }
+
+    public async Task DecideOtherApprovalAsync(int id, bool approve, string? note)
+    {
+        var (doctype, name) = await ResolveOtherAsync(id);
+        await SendAsync(
+            HttpMethod.Post,
+            $"api/ess/v1/approvals/{Uri.EscapeDataString(doctype)}/{Uri.EscapeDataString(name)}/{(approve ? "approve" : "reject")}",
+            new { comment = note, action = (string?)null });
+    }
+
+    private async Task<(string Doctype, string Name)> ResolveOtherAsync(int id)
+    {
+        if (!_otherById.ContainsKey(id)) await GetOtherApprovalsAsync(pendingOnly: true);
+        return _otherById.TryGetValue(id, out var found)
+            ? found
+            : throw new InvalidOperationException("Pengajuan tidak ditemukan atau sudah diputuskan.");
+    }
+
+    private OtherApproval MapOtherApproval(FrogApprovalItem item)
+    {
+        var id = StableId($"{item.Doctype}/{item.Name}");
+        _otherById[id] = (item.Doctype, item.Name);
+        return new OtherApproval
+        {
+            Id = id,
+            Doctype = item.Doctype,
+            TypeName = OtherTypeNames.TryGetValue(item.Doctype, out var label) ? label : item.Doctype,
+            EmployeeName = item.EmployeeName ?? item.Employee ?? string.Empty,
+            Title = item.Title ?? item.Name,
+            Reason = item.Reason ?? string.Empty,
+            Status = ParseOtherStatus(item.State),
+            StateText = item.State,
+            CreatedAt = item.SubmittedAt?.LocalDateTime ?? DateTime.Now
+        };
+    }
+
+    /// <summary>Status generik dari nama state workflow (nama state berbeda per dokumen).</summary>
+    private static LeaveStatus ParseOtherStatus(string? state)
+    {
+        var s = (state ?? string.Empty).ToLowerInvariant();
+        if (s.Contains("reject") || s.Contains("decline")) return LeaveStatus.Rejected;
+        if (s.Contains("cancel") || s.Contains("withdraw")) return LeaveStatus.Cancelled;
+        if (s.Length == 0 || s.StartsWith("pending") || s.StartsWith("draft") || s.StartsWith("awaiting")) return LeaveStatus.Pending;
+        return LeaveStatus.Approved;
+    }
+
+    /// <summary>Meratakan objek detail dari server menjadi baris label/nilai (satu tingkat ke dalam; nilai kosong dilewati).</summary>
+    private static List<DetailLine> FlattenDetails(JsonElement details)
+    {
+        var lines = new List<DetailLine>();
+        void Walk(JsonElement el, int depth)
+        {
+            if (el.ValueKind != JsonValueKind.Object) return;
+            foreach (var prop in el.EnumerateObject())
+            {
+                switch (prop.Value.ValueKind)
+                {
+                    case JsonValueKind.Object when depth < 1:
+                        Walk(prop.Value, depth + 1);
+                        break;
+                    case JsonValueKind.String:
+                    case JsonValueKind.Number:
+                    case JsonValueKind.True:
+                    case JsonValueKind.False:
+                        var text = prop.Value.ValueKind == JsonValueKind.String ? prop.Value.GetString() : prop.Value.ToString();
+                        if (!string.IsNullOrWhiteSpace(text) && prop.Name is not ("name" or "docstatus" or "state"))
+                            lines.Add(new DetailLine(HumanizeKey(prop.Name), text!));
+                        break;
+                }
+            }
+        }
+        Walk(details, 0);
+        return lines;
+    }
+
+    private static string HumanizeKey(string key)
+    {
+        var sb = new System.Text.StringBuilder();
+        foreach (var ch in key)
+        {
+            if (char.IsUpper(ch) && sb.Length > 0) sb.Append(' ');
+            sb.Append(sb.Length == 0 ? char.ToUpperInvariant(ch) : char.ToLowerInvariant(ch));
+        }
+        return sb.ToString();
+    }
+
+    // ---------- Tukar shift ----------
+    public async Task<ShiftSwapList> GetShiftSwapsAsync()
+    {
+        var res = await SendAsync<FrogShiftSwapsResponse>(HttpMethod.Get, "api/ess/v1/shift-swaps");
+        return new ShiftSwapList
+        {
+            Incoming = res.Incoming.Select(x => MapSwap(x, incoming: true)).ToList(),
+            Outgoing = res.Outgoing.Select(x => MapSwap(x, incoming: false)).ToList()
+        };
+    }
+
+    public async Task<ShiftSwap> SubmitShiftSwapAsync(NewShiftSwapRequest request)
+    {
+        var created = await SendAsync<FrogShiftSwapItem>(
+            HttpMethod.Post,
+            "api/ess/v1/shift-swaps",
+            new
+            {
+                targetEmployee = request.TargetEmployeeNo.Trim(),
+                swapDate = request.SwapDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+                targetSwapDate = request.TargetSwapDate?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+                reason = request.Reason,
+                submit = true
+            });
+        return MapSwap(created, incoming: false);
+    }
+
+    public async Task AnswerShiftSwapAsync(int id, string answer, string? comment)
+    {
+        if (!_swapNameById.ContainsKey(id)) await GetShiftSwapsAsync();
+        if (!_swapNameById.TryGetValue(id, out var name))
+            throw new InvalidOperationException("Permintaan tukar shift tidak ditemukan.");
+        await SendAsync(HttpMethod.Post, $"api/ess/v1/shift-swaps/{Uri.EscapeDataString(name)}/{answer}", new { comment });
+    }
+
+    private ShiftSwap MapSwap(FrogShiftSwapItem item, bool incoming)
+    {
+        var id = StableId(item.Name);
+        _swapNameById[id] = item.Name;
+        _ = DateTime.TryParse(item.SwapDate, CultureInfo.InvariantCulture, DateTimeStyles.None, out var date);
+        DateTime? target = DateTime.TryParse(item.TargetSwapDate, CultureInfo.InvariantCulture, DateTimeStyles.None, out var t) ? t : null;
+        var state = item.State ?? string.Empty;
+        var peerStage = state.Contains("Peer", StringComparison.Ordinal);
+        return new ShiftSwap
+        {
+            Id = id,
+            IsIncoming = incoming,
+            OtherName = (incoming ? item.RequesterName ?? item.Requester : item.TargetEmployeeName ?? item.TargetEmployee) ?? string.Empty,
+            SwapDate = date,
+            TargetSwapDate = target,
+            RequesterShift = item.RequesterShift,
+            TargetShift = item.TargetShift,
+            Reason = item.Reason,
+            State = state,
+            Status = ParseOtherStatus(state),
+            AwaitingMyAnswer = incoming && peerStage,
+            CanWithdraw = !incoming && peerStage
+        };
+    }
+
+    // ---------- Jadwal kerja & preferensi shift ----------
+    public async Task<IReadOnlyList<ScheduleDay>> GetScheduleAsync(DateTime month)
+    {
+        var res = await SendAsync<FrogScheduleResponse>(
+            HttpMethod.Get, $"api/ess/v1/schedules?month={month:yyyy-MM}");
+        return res.Schedules.Select(x =>
+        {
+            _ = DateTime.TryParse(x.WorkDate, CultureInfo.InvariantCulture, DateTimeStyles.None, out var date);
+            return new ScheduleDay
+            {
+                Date = date,
+                Kind = (x.ScheduleType ?? string.Empty).ToUpperInvariant() switch
+                {
+                    "WORK" => ScheduleKind.Work,
+                    "LEAVE" => ScheduleKind.Leave,
+                    "HOLIDAY" => ScheduleKind.Holiday,
+                    _ => ScheduleKind.Rest
+                },
+                ShiftType = x.ShiftType,
+                Start = ParseWallClock(x.ScheduledStart),
+                End = ParseWallClock(x.ScheduledEnd),
+                DayCategory = x.DayCategory,
+                IsPublicHoliday = x.IsPublicHoliday
+            };
+        }).OrderBy(d => d.Date).ToList();
+    }
+
+    public async Task<IReadOnlyList<ShiftPreference>> GetShiftPreferencesAsync()
+    {
+        var res = await SendAsync<FrogPreferencesResponse>(HttpMethod.Get, "api/ess/v1/shift-preferences");
+        return res.Items.Select(MapPreference).ToList();
+    }
+
+    public async Task<ShiftPreference> SubmitShiftPreferenceAsync(NewShiftPreferenceRequest request)
+    {
+        var created = await SendAsync<FrogPreferenceItem>(
+            HttpMethod.Post,
+            "api/ess/v1/shift-preferences",
+            new
+            {
+                preferenceType = request.Kind.ToServerValue(),
+                fromDate = request.FromDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+                toDate = request.ToDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+                daysOfWeek = request.Days.Count is 0 or 7
+                    ? null
+                    : string.Join(",", request.Days.OrderBy(d => ((int)d + 6) % 7).Select(d => d.ToString()[..3])),
+                weight = request.Weight,
+                reason = request.Reason
+            });
+        return MapPreference(created);
+    }
+
+    private static ShiftPreference MapPreference(FrogPreferenceItem x)
+    {
+        DateTime? Parse(string? v) => DateTime.TryParse(v, CultureInfo.InvariantCulture, DateTimeStyles.None, out var d) ? d : null;
+        return new ShiftPreference
+        {
+            Id = StableId(x.Name),
+            Kind = PreferenceDisplay.FromServerValue(x.PreferenceType),
+            FromDate = Parse(x.FromDate),
+            ToDate = Parse(x.ToDate),
+            DaysOfWeek = x.DaysOfWeek,
+            Weight = x.Weight,
+            Reason = x.Reason,
+            IsActive = !string.Equals(x.Status, "Inactive", StringComparison.OrdinalIgnoreCase)
+        };
+    }
+
     // ---------- Persetujuan (atasan) ----------
     public async Task<IReadOnlyList<LeaveRequest>> GetApprovalsAsync(bool pendingOnly)
     {
-        if (!pendingOnly)
-            return [];
-
-        var res = await SendAsync<FrogApprovalsResponse>(HttpMethod.Get, "api/ess/v1/approvals");
+        var res = await SendAsync<FrogApprovalsResponse>(HttpMethod.Get, pendingOnly ? "api/ess/v1/approvals" : "api/ess/v1/approvals/history");
         return res.Items
             .Where(x => string.Equals(x.Doctype, "LeaveApplication", StringComparison.OrdinalIgnoreCase))
             .Select(MapApprovalItemToLeaveRequest)
+            .Where(l => pendingOnly || l.Status != LeaveStatus.Pending)
             .ToList();
     }
 
@@ -312,6 +789,15 @@ public class HttpEssApiService : IEssApiService
     /// Backend tidak punya plafon tahunan (hanya batas per item, dicek server saat klaim dikirim),
     /// sehingga tidak ada kartu plafon di mode HTTP.
     /// </summary>
+    public async Task<IReadOnlyList<ClaimTypeOption>> GetClaimTypesAsync()
+    {
+        var res = await SendAsync<FrogClaimTypesResponse>(HttpMethod.Get, "api/ess/v1/expense-claims/types");
+        return res.Items
+            .Where(t => !string.IsNullOrWhiteSpace(t.Name))
+            .Select(t => new ClaimTypeOption(ToClaimType(t.Name), t.Name, t.Name))
+            .ToList();
+    }
+
     public Task<IReadOnlyList<ClaimLimit>> GetClaimLimitsAsync() =>
         Task.FromResult<IReadOnlyList<ClaimLimit>>([]);
 
@@ -360,8 +846,11 @@ public class HttpEssApiService : IEssApiService
 
     public async Task<Claim> SubmitClaimAsync(NewClaimRequest request, ReceiptFile receipt)
     {
-        var types = await SendAsync<FrogClaimTypesResponse>(HttpMethod.Get, "api/ess/v1/expense-claims/types");
-        var expenseType = ResolveExpenseType(request.Type, types.Items);
+        var expenseType = !string.IsNullOrWhiteSpace(request.ExpenseType)
+            ? request.ExpenseType
+            : ResolveExpenseType(
+                request.Type,
+                (await SendAsync<FrogClaimTypesResponse>(HttpMethod.Get, "api/ess/v1/expense-claims/types")).Items);
 
         using var uploadResponse = await SendRawAsync(
             HttpMethod.Post,
@@ -375,7 +864,7 @@ public class HttpEssApiService : IEssApiService
                 return new MultipartFormDataContent { { file, "file", receipt.FileName } };
             });
         var upload = await uploadResponse.Content.ReadFromJsonAsync<FrogReceiptUpload>(JsonOptions)
-                     ?? throw new InvalidOperationException("Empty receipt upload response.");
+                     ?? throw new InvalidOperationException("Respons unggah bukti kosong.");
 
         var description = request.Description.Trim();
         var created = await SendAsync<FrogClaim>(
@@ -410,13 +899,11 @@ public class HttpEssApiService : IEssApiService
     // ---------- Persetujuan klaim (atasan) ----------
     public async Task<IReadOnlyList<Claim>> GetClaimApprovalsAsync(bool pendingOnly)
     {
-        if (!pendingOnly)
-            return [];
-
-        var res = await SendAsync<FrogApprovalsResponse>(HttpMethod.Get, "api/ess/v1/approvals");
+        var res = await SendAsync<FrogApprovalsResponse>(HttpMethod.Get, pendingOnly ? "api/ess/v1/approvals" : "api/ess/v1/approvals/history");
         return res.Items
             .Where(x => string.Equals(x.Doctype, "ExpenseClaim", StringComparison.OrdinalIgnoreCase))
             .Select(MapClaimApprovalItem)
+            .Where(c => pendingOnly || c.Status != ClaimStatus.Pending)
             .ToList();
     }
 
@@ -472,6 +959,15 @@ public class HttpEssApiService : IEssApiService
         return list;
     }
 
+    private bool? _photoRequired;
+
+    public async Task<bool> IsPunchPhotoRequiredAsync()
+    {
+        if (_photoRequired is { } known) return known;
+        var me = await SendAsync<FrogMeResponse>(HttpMethod.Get, "api/ess/v1/me");
+        return (_photoRequired = me.Attendance?.RequirePhoto ?? false).Value;
+    }
+
     public Task<AttendanceRecord> ClockInAsync(ClockRequest request) =>
         SubmitPunchAsync("in", request);
 
@@ -480,14 +976,16 @@ public class HttpEssApiService : IEssApiService
 
     private async Task<AttendanceRecord> SubmitPunchAsync(string type, ClockRequest request)
     {
+        var punchId = Guid.NewGuid();
         var payload = new
         {
-            id = Guid.NewGuid().ToString(),
+            id = punchId.ToString(),
             type,
             latitude = request.Latitude,
             longitude = request.Longitude,
-            accuracy = 15.0,
-            isMockLocation = false,
+            accuracy = request.Accuracy,
+            isMockLocation = request.IsMockLocation,
+            isDeviceCompromised = request.IsDeviceCompromised,
             isOffline = false,
             deviceTime = request.Timestamp.ToString("yyyy-MM-ddTHH:mm:sszzz", CultureInfo.InvariantCulture),
             deviceId = GetOrCreateDeviceId(),
@@ -497,21 +995,58 @@ public class HttpEssApiService : IEssApiService
 
         using var response = await SendRawAsync(HttpMethod.Post, "api/ess/v1/attendance/punches", payload, allow422Punch: true);
         var punch = await response.Content.ReadFromJsonAsync<FrogPunchResponse>(JsonOptions)
-                    ?? throw new InvalidOperationException("Empty punch response.");
+                    ?? throw new InvalidOperationException("Respons punch kosong.");
 
         if (string.Equals(punch.Status, "rejected", StringComparison.OrdinalIgnoreCase))
         {
-            var reason = punch.Reasons.FirstOrDefault()?.Message ?? "Absensi ditolak server.";
+            // Lokasi palsu didahulukan, lalu alasan lain; semua ditampilkan agar pengguna tahu apa yang harus dibenahi.
+            var messages = punch.Reasons
+                .OrderBy(r => string.Equals(r.Code, "mock_location", StringComparison.OrdinalIgnoreCase) ? 0 : 1)
+                .Select(r => r.Message)
+                .Where(m => !string.IsNullOrWhiteSpace(m))
+                .ToList();
+            var reason = messages.Count > 0 ? string.Join("\n", messages) : "Absensi ditolak server.";
             throw new InvalidOperationException(reason);
         }
 
-        return await GetTodayAttendanceAsync() ?? new AttendanceRecord
+        var warning = request.Photo is { } photo ? await TryUploadPunchPhotoAsync(punchId, photo) : null;
+
+        var record = await GetTodayAttendanceAsync() ?? new AttendanceRecord
         {
             Date = DateTime.Today,
             ClockIn = type == "in" ? DateTime.Now : null,
             ClockOut = type == "out" ? DateTime.Now : null,
             Location = punch.Location?.Name ?? punch.Location?.Code
         };
+        record.Warning = warning;
+        return record;
+    }
+
+    /// <summary>Absen sudah tercatat; kegagalan foto tidak membatalkannya, hanya dilaporkan. Dicoba dua kali.</summary>
+    private async Task<string?> TryUploadPunchPhotoAsync(Guid punchId, ReceiptFile photo)
+    {
+        Exception? last = null;
+        for (var attempt = 0; attempt < 2; attempt++)
+        {
+            try
+            {
+                using var uploaded = await SendRawAsync(
+                    HttpMethod.Post,
+                    $"api/ess/v1/attendance/punches/{punchId}/photo",
+                    contentFactory: () =>
+                    {
+                        var bytes = new ByteArrayContent(photo.Data);
+                        bytes.Headers.ContentType = new MediaTypeHeaderValue(photo.ContentType);
+                        return new MultipartFormDataContent { { bytes, "photo", photo.FileName } };
+                    });
+                return null;
+            }
+            catch (Exception ex) when (ex is not UnauthorizedAccessException)
+            {
+                last = ex;
+            }
+        }
+        return $"Absen tercatat, tetapi foto bukti gagal diunggah ({last?.Message}).";
     }
 
     // ---------- Payroll & info ----------
@@ -531,12 +1066,11 @@ public class HttpEssApiService : IEssApiService
                 Id = StableId(item.Name),
                 Period = period,
                 PayDate = period.AddMonths(1).AddDays(-1),
-                Items =
-                [
-                    new PayslipItem("Pendapatan Kotor", item.GrossEarnings),
-                    new PayslipItem("PPh 21", item.Pph21, isDeduction: true)
-                ]
+                ServerNetPay = item.NetPay,
+                PdfUrl = item.PdfUrl,
+                Items = BuildSummaryItems(item)
             };
+            _payslipNameById[payslip.Id] = item.Name;
 
             list.Add(payslip);
         }
@@ -544,9 +1078,94 @@ public class HttpEssApiService : IEssApiService
         return list;
     }
 
+    /// <summary>Ringkasan untuk daftar: pendapatan kotor dan potongan keseluruhan (selisih kotor dan bersih).</summary>
+    private static List<PayslipItem> BuildSummaryItems(FrogPayslipItem item)
+    {
+        var items = new List<PayslipItem> { new("Pendapatan Kotor", item.GrossEarnings) };
+        var totalDeductions = item.GrossEarnings - item.NetPay;
+        items.Add(new PayslipItem(item.NetPay > 0 ? "Total Potongan" : "PPh 21", item.NetPay > 0 ? totalDeductions : item.Pph21, isDeduction: true));
+        return items;
+    }
+
+    public async Task<Payslip> GetPayslipDetailAsync(Payslip payslip)
+    {
+        if (!_payslipNameById.TryGetValue(payslip.Id, out var name))
+            return payslip;
+
+        var res = await SendAsync<FrogPayslipDetail>(HttpMethod.Get, $"api/ess/v1/payslips/{Uri.EscapeDataString(name)}");
+        var items = new List<PayslipItem>();
+        items.AddRange(res.Earnings.Select(e => new PayslipItem(e.Component ?? "Pendapatan", e.Amount)));
+        var deductionLines = res.Deductions.Select(d => new PayslipItem(d.Component ?? "Potongan", d.Amount, isDeduction: true)).ToList();
+        items.AddRange(deductionLines);
+
+        // Komponen tidak selalu memuat PPh 21, iuran BPJS karyawan, dan potongan lain. Selisih terhadap gaji bersih
+        // resmi ditampilkan sebagai satu baris agar total di layar sama dengan slip.
+        var earned = res.Earnings.Sum(e => e.Amount);
+        var listed = deductionLines.Sum(d => d.Amount);
+        var missing = earned - res.Summary.NetPay - listed;
+        if (res.Summary.NetPay > 0 && missing > 0.5m)
+        {
+            var parts = new List<string>();
+            if (res.Pph21 > 0) parts.Add("PPh 21");
+            if (res.EmployeeContributions > 0) parts.Add("iuran BPJS");
+            items.Add(new PayslipItem(parts.Count > 0 ? $"Potongan lain ({string.Join(", ", parts)})" : "Potongan lain", missing, isDeduction: true));
+        }
+
+        return new Payslip
+        {
+            Id = payslip.Id,
+            Period = payslip.Period,
+            PayDate = payslip.PayDate,
+            ServerNetPay = res.Summary.NetPay > 0 ? res.Summary.NetPay : payslip.ServerNetPay,
+            PdfUrl = res.Summary.PdfUrl ?? payslip.PdfUrl,
+            Items = items,
+            HasFullDetail = true
+        };
+    }
+
+    public async Task<string> DownloadPayslipPdfAsync(Payslip payslip)
+    {
+        if (string.IsNullOrWhiteSpace(payslip.PdfUrl))
+            throw new InvalidOperationException("PDF slip gaji tidak tersedia.");
+
+        using var response = await SendRawAsync(HttpMethod.Get, payslip.PdfUrl.TrimStart('/'));
+        var bytes = await response.Content.ReadAsByteArrayAsync();
+        if (bytes.Length < 5 || bytes[0] != '%' || bytes[1] != 'P' || bytes[2] != 'D' || bytes[3] != 'F')
+            throw new InvalidOperationException("Server tidak mengembalikan berkas PDF yang valid.");
+
+        var path = Path.Combine(FileSystem.CacheDirectory, $"slip-gaji-{payslip.Period:yyyy-MM}.pdf");
+        await File.WriteAllBytesAsync(path, bytes);
+        return path;
+    }
+
     /// <summary>Belum ada endpoint pengumuman di ESS v1.</summary>
-    public Task<IReadOnlyList<Announcement>> GetAnnouncementsAsync() =>
-        Task.FromResult<IReadOnlyList<Announcement>>([]);
+    public async Task<IReadOnlyList<Announcement>> GetAnnouncementsAsync()
+    {
+        var res = await SendAsync<FrogAnnouncementsResponse>(HttpMethod.Get, "api/ess/v1/announcements");
+        return res.Items.Select(a =>
+        {
+            var id = StableId(a.Name);
+            _announcementNameById[id] = a.Name;
+            _ = DateTime.TryParse(a.PublishFrom, CultureInfo.InvariantCulture, DateTimeStyles.None, out var from);
+            return new Announcement
+            {
+                Id = id,
+                Title = a.Title ?? string.Empty,
+                Content = a.Body ?? string.Empty,
+                PublishedAt = from == default ? DateTime.Today : from,
+                RequireAcknowledgment = a.RequireAcknowledgment,
+                Acknowledged = a.Acknowledged
+            };
+        }).ToList();
+    }
+
+    public async Task AcknowledgeAnnouncementAsync(int id)
+    {
+        if (!_announcementNameById.ContainsKey(id)) await GetAnnouncementsAsync();
+        if (!_announcementNameById.TryGetValue(id, out var name))
+            throw new InvalidOperationException("Pengumuman tidak ditemukan.");
+        await SendAsync(HttpMethod.Post, $"api/ess/v1/announcements/{Uri.EscapeDataString(name)}/acknowledge");
+    }
 
     // ---------- Notifikasi & perangkat ----------
     public async Task<IReadOnlyList<AppNotification>> GetNotificationsAsync()
@@ -597,11 +1216,11 @@ public class HttpEssApiService : IEssApiService
         if (!meRes.IsSuccessStatusCode)
         {
             var msg = await TryReadErrorAsync(meRes);
-            throw new InvalidOperationException(msg ?? $"Failed to load profile ({(int)meRes.StatusCode}).");
+            throw new InvalidOperationException(msg ?? $"Gagal memuat profil ({(int)meRes.StatusCode}).");
         }
 
         var me = await meRes.Content.ReadFromJsonAsync<FrogMeResponse>(JsonOptions)
-                 ?? throw new InvalidOperationException("Empty profile response.");
+                 ?? throw new InvalidOperationException("Respons profil kosong.");
 
         FrogHomeResponse? home = null;
         try
@@ -636,7 +1255,7 @@ public class HttpEssApiService : IEssApiService
     {
         using var response = await SendRawAsync(method, url, body);
         return await response.Content.ReadFromJsonAsync<T>(JsonOptions)
-               ?? throw new InvalidOperationException("Empty server response.");
+               ?? throw new InvalidOperationException("Respons server kosong.");
     }
 
     private async Task SendAsync(HttpMethod method, string url, object? body = null)
@@ -677,7 +1296,7 @@ public class HttpEssApiService : IEssApiService
         if (response.StatusCode == HttpStatusCode.Unauthorized)
         {
             response.Dispose();
-            throw new UnauthorizedAccessException("Session invalid.");
+            throw new UnauthorizedAccessException("Sesi tidak valid.");
         }
 
         if (allow422Punch && (int)response.StatusCode == 422)
@@ -688,7 +1307,7 @@ public class HttpEssApiService : IEssApiService
             var message = await TryReadErrorAsync(response);
             var code = (int)response.StatusCode;
             response.Dispose();
-            throw new InvalidOperationException(message ?? $"Server returned status {code}.");
+            throw new InvalidOperationException(message ?? $"Server mengembalikan status {code}.");
         }
 
         return response;
@@ -726,7 +1345,7 @@ public class HttpEssApiService : IEssApiService
 
             var refreshToken = _session.RefreshToken;
             if (string.IsNullOrEmpty(refreshToken))
-                throw new UnauthorizedAccessException("Session invalid.");
+                throw new UnauthorizedAccessException("Sesi tidak valid.");
 
             using var request = new HttpRequestMessage(HttpMethod.Post, "api/auth/refresh")
             {
@@ -735,14 +1354,14 @@ public class HttpEssApiService : IEssApiService
             using var response = await _http.SendAsync(request);
 
             if (response.StatusCode is HttpStatusCode.Unauthorized or HttpStatusCode.BadRequest)
-                throw new UnauthorizedAccessException("Session expired.");
+                throw new UnauthorizedAccessException("Sesi berakhir.");
 
             if (!response.IsSuccessStatusCode)
                 throw new InvalidOperationException(
                     await TryReadErrorAsync(response) ?? $"Gagal memperbarui sesi ({(int)response.StatusCode}).");
 
             var login = await response.Content.ReadFromJsonAsync<FrogLoginResponse>(JsonOptions)
-                        ?? throw new InvalidOperationException("Empty refresh response.");
+                        ?? throw new InvalidOperationException("Respons refresh kosong.");
 
             await _session.UpdateTokensAsync(
                 login.AccessToken,
@@ -894,7 +1513,7 @@ public class HttpEssApiService : IEssApiService
             if (preferApproval) { await GetClaimApprovalsAsync(true); if (!TryGetClaim(id, out found)) await GetClaimsAsync(); }
             else { await GetClaimsAsync(); if (!TryGetClaim(id, out found)) await GetClaimApprovalsAsync(true); }
             if (!TryGetClaim(id, out found))
-                throw new InvalidOperationException("Claim not found.");
+                throw new InvalidOperationException("Klaim tidak ditemukan.");
         }
         return found;
     }
@@ -947,6 +1566,7 @@ public class HttpEssApiService : IEssApiService
             EmployeeNo = approval is not null ? approval.Employee ?? string.Empty : me?.EmployeeNo ?? string.Empty,
             EmployeePosition = approval is not null ? string.Empty : me?.Position ?? string.Empty,
             Type = ToClaimType(first?.ExpenseType),
+            ExpenseTypeName = first?.ExpenseType,
             ExpenseDate = DateTime.TryParse(first?.ExpenseDate ?? c.PostingDate, CultureInfo.InvariantCulture, DateTimeStyles.None, out var date) ? date : DateTime.Today,
             Amount = c.TotalClaimed,
             Description = description,
@@ -974,7 +1594,7 @@ public class HttpEssApiService : IEssApiService
             Type = ClaimType.Other,
             Amount = item.Amount ?? 0,
             Description = item.Reason ?? item.Title ?? string.Empty,
-            Status = ClaimStatus.Pending,
+            Status = ToClaimStatus(item.State, null),
             CreatedAt = item.SubmittedAt?.LocalDateTime ?? DateTime.Now
         };
     }
@@ -1100,6 +1720,7 @@ public class HttpEssApiService : IEssApiService
     private sealed class FrogFieldError
     {
         public string? Path { get; set; }
+        public string? Code { get; set; }
         public string? Message { get; set; }
     }
 
@@ -1111,6 +1732,12 @@ public class HttpEssApiService : IEssApiService
         public string? Position { get; set; }
         public string? OrganizationUnit { get; set; }
         public string? ReportsTo { get; set; }
+        public FrogMeAttendance? Attendance { get; set; }
+    }
+
+    private sealed class FrogMeAttendance
+    {
+        public bool RequirePhoto { get; set; }
     }
 
     private sealed class FrogHomeResponse
@@ -1230,6 +1857,229 @@ public class HttpEssApiService : IEssApiService
         public string? State { get; set; }
     }
 
+    private sealed class FrogAnnouncementsResponse
+    {
+        public List<FrogAnnouncementItem> Items { get; set; } = [];
+    }
+
+    private sealed class FrogAnnouncementItem
+    {
+        public string Name { get; set; } = string.Empty;
+        public string? Title { get; set; }
+        public string? Body { get; set; }
+        public string? PublishFrom { get; set; }
+        public bool RequireAcknowledgment { get; set; }
+        public bool Acknowledged { get; set; }
+    }
+
+    private sealed class FrogGoalsResponse
+    {
+        public List<FrogGoalItem> Items { get; set; } = [];
+    }
+
+    private sealed class FrogGoalItem
+    {
+        public string Name { get; set; } = string.Empty;
+        public string? Title { get; set; }
+        public string? Description { get; set; }
+        public string? Period { get; set; }
+        public string? Level { get; set; }
+        public string? Status { get; set; }
+        public decimal ProgressPercent { get; set; }
+        public string? EmployeeName { get; set; }
+        public string? StartDate { get; set; }
+        public string? EndDate { get; set; }
+        public FrogGoalParent? Parent { get; set; }
+        public List<FrogGoalKeyResult>? KeyResults { get; set; }
+    }
+
+    private sealed class FrogGoalParent
+    {
+        public string? Name { get; set; }
+        public string? Title { get; set; }
+    }
+
+    private sealed class FrogGoalKeyResult
+    {
+        public int Index { get; set; }
+        public string? Description { get; set; }
+        public string? Direction { get; set; }
+        public decimal StartValue { get; set; }
+        public decimal TargetValue { get; set; }
+        public decimal CurrentValue { get; set; }
+        public string? Uom { get; set; }
+        public bool IsDone { get; set; }
+        public decimal Weight { get; set; }
+        public decimal ProgressPercent { get; set; }
+        public string? Confidence { get; set; }
+        public string? LatestUpdate { get; set; }
+    }
+
+    private sealed class FrogBiodataResponse
+    {
+        public List<FrogBiodataCategory> Categories { get; set; } = [];
+    }
+
+    private sealed class FrogBiodataCategory
+    {
+        public string Category { get; set; } = string.Empty;
+        public bool AttachmentRequired { get; set; }
+        public List<FrogBiodataField> Fields { get; set; } = [];
+    }
+
+    private sealed class FrogBiodataField
+    {
+        public string Field { get; set; } = string.Empty;
+        public string? Label { get; set; }
+        public string? Type { get; set; }
+        public List<string>? Options { get; set; }
+        public JsonElement? Value { get; set; }
+    }
+
+    private sealed class FrogBiodataRequestsResponse
+    {
+        public List<FrogBiodataRequestItem> Items { get; set; } = [];
+    }
+
+    private sealed class FrogBiodataRequestItem
+    {
+        public string Name { get; set; } = string.Empty;
+        public string? Category { get; set; }
+        public string? Reason { get; set; }
+        public string? State { get; set; }
+        public string? Created { get; set; }
+        public List<FrogBiodataChangeItem>? Changes { get; set; }
+    }
+
+    private sealed class FrogBiodataChangeItem
+    {
+        public string? Field { get; set; }
+        public string? Label { get; set; }
+        public string? CurrentValue { get; set; }
+        public string? NewValue { get; set; }
+    }
+
+    private sealed class FrogFeedbackRequestsResponse
+    {
+        public List<FrogFeedbackItem> Items { get; set; } = [];
+    }
+
+    private sealed class FrogFeedbackItem
+    {
+        public string Name { get; set; } = string.Empty;
+        public string? Employee { get; set; }
+        public string? Relationship { get; set; }
+        public string? DueDate { get; set; }
+        public bool Submitted { get; set; }
+        public string? SubmittedAt { get; set; }
+        public string? Instructions { get; set; }
+        public string? OverallComment { get; set; }
+        public List<FrogFeedbackAnswer>? Answers { get; set; }
+    }
+
+    private sealed class FrogFeedbackAnswer
+    {
+        public int QuestionNo { get; set; }
+        public string? Question { get; set; }
+        public string? Competency { get; set; }
+        public string? AnswerType { get; set; }
+        public bool Required { get; set; }
+        public int? Score { get; set; }
+        public string? Comment { get; set; }
+    }
+
+    private sealed class FrogFeedbackResultsResponse
+    {
+        public List<FrogFeedbackResultItem> Items { get; set; } = [];
+    }
+
+    private sealed class FrogFeedbackResultItem
+    {
+        public string Name { get; set; } = string.Empty;
+        public string? Cycle { get; set; }
+        public string? ClosedAt { get; set; }
+        public int Responses { get; set; }
+        public FrogFeedbackOverall? Overall { get; set; }
+        public List<FrogFeedbackQuestionResult> Questions { get; set; } = [];
+        public string? Notes { get; set; }
+        public string? Comments { get; set; }
+    }
+
+    private sealed class FrogFeedbackOverall
+    {
+        public decimal? Self { get; set; }
+        public decimal? Manager { get; set; }
+        public decimal? Others { get; set; }
+    }
+
+    private sealed class FrogFeedbackQuestionResult
+    {
+        public int QuestionNo { get; set; }
+        public string? Question { get; set; }
+        public string? Competency { get; set; }
+        public decimal? Self { get; set; }
+        public decimal? Manager { get; set; }
+        public decimal? Peers { get; set; }
+        public decimal? DirectReports { get; set; }
+        public decimal? InternalCustomers { get; set; }
+        public decimal? Others { get; set; }
+        public decimal? Gap { get; set; }
+    }
+
+    private sealed class FrogShiftSwapsResponse
+    {
+        public List<FrogShiftSwapItem> Incoming { get; set; } = [];
+        public List<FrogShiftSwapItem> Outgoing { get; set; } = [];
+    }
+
+    private sealed class FrogShiftSwapItem
+    {
+        public string Name { get; set; } = string.Empty;
+        public string? Requester { get; set; }
+        public string? RequesterName { get; set; }
+        public string? TargetEmployee { get; set; }
+        public string? TargetEmployeeName { get; set; }
+        public string? SwapDate { get; set; }
+        public string? TargetSwapDate { get; set; }
+        public string? RequesterShift { get; set; }
+        public string? TargetShift { get; set; }
+        public string? Reason { get; set; }
+        public string? State { get; set; }
+    }
+
+    private sealed class FrogScheduleResponse
+    {
+        public List<FrogScheduleItem> Schedules { get; set; } = [];
+    }
+
+    private sealed class FrogScheduleItem
+    {
+        public string? WorkDate { get; set; }
+        public string? ScheduleType { get; set; }
+        public string? DayCategory { get; set; }
+        public string? ShiftType { get; set; }
+        public string? ScheduledStart { get; set; }
+        public string? ScheduledEnd { get; set; }
+        public bool IsPublicHoliday { get; set; }
+    }
+
+    private sealed class FrogPreferencesResponse
+    {
+        public List<FrogPreferenceItem> Items { get; set; } = [];
+    }
+
+    private sealed class FrogPreferenceItem
+    {
+        public string Name { get; set; } = string.Empty;
+        public string? PreferenceType { get; set; }
+        public string? FromDate { get; set; }
+        public string? ToDate { get; set; }
+        public string? DaysOfWeek { get; set; }
+        public int Weight { get; set; }
+        public string? Reason { get; set; }
+        public string? Status { get; set; }
+    }
+
     private sealed class FrogPayslipsResponse
     {
         public List<FrogPayslipItem> Items { get; set; } = [];
@@ -1240,7 +2090,24 @@ public class HttpEssApiService : IEssApiService
         public string Name { get; set; } = string.Empty;
         public string Period { get; set; } = string.Empty;
         public decimal GrossEarnings { get; set; }
+        public decimal NetPay { get; set; }
         public decimal Pph21 { get; set; }
+        public string? PdfUrl { get; set; }
+    }
+
+    private sealed class FrogPayslipLine
+    {
+        public string? Component { get; set; }
+        public decimal Amount { get; set; }
+    }
+
+    private sealed class FrogPayslipDetail
+    {
+        public FrogPayslipItem Summary { get; set; } = new();
+        public List<FrogPayslipLine> Earnings { get; set; } = [];
+        public List<FrogPayslipLine> Deductions { get; set; } = [];
+        public decimal Pph21 { get; set; }
+        public decimal EmployeeContributions { get; set; }
     }
 
     private sealed class FrogApprovalsResponse
