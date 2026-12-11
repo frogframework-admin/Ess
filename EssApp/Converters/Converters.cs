@@ -13,6 +13,30 @@ public class InvertedBoolConverter : IValueConverter
 }
 
 /// <summary>
+/// Menyembunyikan nominal gaji. Sebagai IValueConverter selalu menampilkan masker;
+/// sebagai IMultiValueConverter (nilai, bool tampilkan) menampilkan nominal hanya bila diizinkan.
+/// ConverterParameter opsional dipakai sebagai awalan (mis. "-" untuk potongan).
+/// </summary>
+public class MaskedAmountConverter : IValueConverter, IMultiValueConverter
+{
+    private static string Mask(CultureInfo culture) => $"{culture.NumberFormat.CurrencySymbol} ••••••";
+
+    private static string Format(object? value, object? parameter, CultureInfo culture) =>
+        value is decimal d ? $"{parameter}{d.ToString("C0", culture)}" : Mask(culture);
+
+    public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture) => Mask(culture);
+
+    public object? Convert(object[] values, Type targetType, object? parameter, CultureInfo culture) =>
+        values.Length > 1 && values[1] is true ? Format(values[0], parameter, culture) : Mask(culture);
+
+    public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        throw new NotSupportedException();
+
+    public object[] ConvertBack(object? value, Type[] targetTypes, object? parameter, CultureInfo culture) =>
+        throw new NotSupportedException();
+}
+
+/// <summary>
 /// Warna badge status (LeaveStatus maupun ClaimStatus).
 /// IsBackground=true menghasilkan warna latar yang lebih terang.
 /// </summary>

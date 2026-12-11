@@ -51,6 +51,16 @@ public partial class PayslipDetailViewModel : BaseViewModel, IQueryAttributable
     [ObservableProperty]
     private Payslip? payslip;
 
+    /// <summary>Nominal disembunyikan secara default; pengguna bisa menampilkannya sementara.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ToggleAmountsText))]
+    private bool showAmounts;
+
+    public string ToggleAmountsText => ShowAmounts ? "Hide" : "Show";
+
+    [RelayCommand]
+    private void ToggleAmounts() => ShowAmounts = !ShowAmounts;
+
     private readonly IEssApiService _api;
 
     public PayslipDetailViewModel(IEssApiService api, IDialogService dialog) : base(dialog) => _api = api;
@@ -59,6 +69,7 @@ public partial class PayslipDetailViewModel : BaseViewModel, IQueryAttributable
     {
         if (query.TryGetValue("Payslip", out var value) && value is Payslip p)
         {
+            ShowAmounts = false;
             Payslip = p;
             _ = LoadDetailAsync(p);
         }
@@ -78,7 +89,7 @@ public partial class PayslipDetailViewModel : BaseViewModel, IQueryAttributable
         var path = await _api.DownloadPayslipPdfAsync(payslip);
         await Share.Default.RequestAsync(new ShareFileRequest
         {
-            Title = $"Slip Gaji {payslip.PeriodText}",
+            Title = $"Payslip {payslip.PeriodText}",
             File = new ShareFile(path, "application/pdf")
         });
     });
@@ -89,21 +100,21 @@ public partial class PayslipDetailViewModel : BaseViewModel, IQueryAttributable
         if (Payslip is null) return;
 
         var sb = new StringBuilder();
-        sb.AppendLine($"Slip Gaji {Payslip.PeriodText}");
+        sb.AppendLine($"Payslip {Payslip.PeriodText}");
         sb.AppendLine();
-        sb.AppendLine("PENDAPATAN");
+        sb.AppendLine("EARNINGS");
         foreach (var i in Payslip.Earnings) sb.AppendLine($"  {i.Name}: {i.Amount:C0}");
-        sb.AppendLine($"Total Pendapatan: {Payslip.GrossPay:C0}");
+        sb.AppendLine($"Total Earnings: {Payslip.GrossPay:C0}");
         sb.AppendLine();
-        sb.AppendLine("POTONGAN");
+        sb.AppendLine("DEDUCTIONS");
         foreach (var i in Payslip.Deductions) sb.AppendLine($"  {i.Name}: {i.Amount:C0}");
-        sb.AppendLine($"Total Potongan: {Payslip.TotalDeductions:C0}");
+        sb.AppendLine($"Total Deductions: {Payslip.TotalDeductions:C0}");
         sb.AppendLine();
-        sb.AppendLine($"GAJI BERSIH: {Payslip.NetPay:C0}");
+        sb.AppendLine($"NET PAY: {Payslip.NetPay:C0}");
 
         await Share.Default.RequestAsync(new ShareTextRequest
         {
-            Title = $"Slip Gaji {Payslip.PeriodText}",
+            Title = $"Payslip {Payslip.PeriodText}",
             Text = sb.ToString()
         });
     }

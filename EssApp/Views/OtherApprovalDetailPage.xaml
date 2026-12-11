@@ -5,7 +5,7 @@
              xmlns:models="clr-namespace:EssApp.Models"
              x:Class="EssApp.Views.OtherApprovalDetailPage"
              x:DataType="vm:OtherApprovalDetailViewModel"
-             Title="Detail Pengajuan">
+             Title="Request Details">
 
     <ScrollView>
         <VerticalStackLayout Padding="16" Spacing="16">
@@ -33,18 +33,18 @@
             </Border>
 
             <VerticalStackLayout Spacing="10" IsVisible="{Binding CanDecide}">
-                <Label Text="Catatan (wajib saat menolak)" Style="{StaticResource FieldLabel}" />
+                <Label Text="Note (required when rejecting)" Style="{StaticResource FieldLabel}" />
                 <Border Style="{StaticResource InputBorder}" Padding="10,4">
-                    <Editor Text="{Binding Note}" Placeholder="Catatan untuk pemohon" HeightRequest="100" MaxLength="500" />
+                    <Editor Text="{Binding Note}" Placeholder="Note for the requester" HeightRequest="100" MaxLength="500" />
                 </Border>
                 <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
-                    <Button Text="Tolak" Style="{StaticResource DangerButton}" Command="{Binding RejectCommand}" />
-                    <Button Grid.Column="1" Text="Setujui" BackgroundColor="{StaticResource Success}"
+                    <Button Text="Reject" Style="{StaticResource DangerButton}" Command="{Binding RejectCommand}" />
+                    <Button Grid.Column="1" Text="Approve" BackgroundColor="{StaticResource Success}"
                             Command="{Binding ApproveCommand}" />
                 </Grid>
             </VerticalStackLayout>
 
-            <Label Text="Pengajuan ini sudah diputuskan." Style="{StaticResource CaptionLabel}"
+            <Label Text="This request has already been decided." Style="{StaticResource CaptionLabel}"
                    HorizontalOptions="Center" IsVisible="{Binding IsDecided}" />
             <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
         </VerticalStackLayout>

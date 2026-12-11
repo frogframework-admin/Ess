@@ -12,6 +12,7 @@ public interface IEssApiService
     Task<AuthResult> LoginAsync(string username, string password);
 
     Task<Employee> GetProfileAsync();
+    Task<byte[]?> GetEmployeePhotoAsync(string? photoUrl);
     Task<Employee> UpdateProfileAsync(UpdateProfileRequest request);
 
     Task<IReadOnlyList<LeaveBalance>> GetLeaveBalancesAsync();

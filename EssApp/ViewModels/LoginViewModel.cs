@@ -17,11 +17,23 @@ public partial class LoginViewModel : BaseViewModel
     [ObservableProperty]
     private string password = string.Empty;
 
+    private bool _isPasswordHidden = true;
+
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasError))]
     private string? errorMessage;
 
     public bool HasError => !string.IsNullOrEmpty(ErrorMessage);
+    public bool IsPasswordHidden
+    {
+        get => _isPasswordHidden;
+        private set
+        {
+            if (SetProperty(ref _isPasswordHidden, value))
+                OnPropertyChanged(nameof(PasswordVisibilityText));
+        }
+    }
+    public string PasswordVisibilityText => IsPasswordHidden ? "Show" : "Hide";
     public bool IsDemoMode => AppSettings.UseMockApi;
 
     public LoginViewModel(IAuthService auth, NotificationRouter router, IDialogService dialog) : base(dialog)
@@ -29,6 +41,9 @@ public partial class LoginViewModel : BaseViewModel
         _auth = auth;
         _router = router;
     }
+
+    [RelayCommand]
+    private void TogglePasswordVisibility() => IsPasswordHidden = !IsPasswordHidden;
 
     /// <summary>Auto-login jika masih ada sesi tersimpan (hanya saat pertama kali dibuka).</summary>
     public async Task CheckSessionAsync()

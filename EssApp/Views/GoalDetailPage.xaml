@@ -5,7 +5,7 @@
              xmlns:models="clr-namespace:EssApp.Models"
              x:Class="EssApp.Views.GoalDetailPage"
              x:DataType="vm:GoalDetailViewModel"
-             Title="Detail Sasaran">
+             Title="Goal Details">
 
     <ScrollView>
         <VerticalStackLayout Padding="16" Spacing="12">
@@ -17,7 +17,7 @@
             <Label Text="{Binding Goal.Description}" IsVisible="{Binding Goal.HasDescription}" />
 
             <ProgressBar Progress="{Binding Goal.ProgressFraction}" />
-            <Label Text="{Binding Goal.ProgressText, StringFormat='Progres sasaran: {0}'}" FontAttributes="Bold" />
+            <Label Text="{Binding Goal.ProgressText, StringFormat='Goal progress: {0}'}" FontAttributes="Bold" />
 
             <Label Text="Key Result" Style="{StaticResource TitleLabel}" Margin="0,8,0,0" />
             <VerticalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding Goal.KeyResults}">
@@ -30,8 +30,8 @@
                                 <ProgressBar Progress="{Binding ProgressFraction}" />
                                 <Label Text="{Binding ProgressText}" Style="{StaticResource CaptionLabel}" />
                                 <Label Text="{Binding WeightText}" Style="{StaticResource CaptionLabel}" />
-                                <Label Text="{Binding ConfidenceName, StringFormat='Keyakinan: {0}'}" Style="{StaticResource CaptionLabel}" />
-                                <Label Text="{Binding LatestUpdate, StringFormat='Update terakhir: {0}'}" IsVisible="{Binding HasLatestUpdate}" />
+                                <Label Text="{Binding ConfidenceName, StringFormat='Confidence: {0}'}" Style="{StaticResource CaptionLabel}" />
+                                <Label Text="{Binding LatestUpdate, StringFormat='Last update: {0}'}" IsVisible="{Binding HasLatestUpdate}" />
                                 <Button Text="Check-in" Style="{StaticResource SecondaryButton}"
                                         IsVisible="{Binding Source={RelativeSource AncestorType={x:Type vm:GoalDetailViewModel}}, Path=Goal.CanCheckIn}"
                                         Command="{Binding Source={RelativeSource AncestorType={x:Type vm:GoalDetailViewModel}}, Path=CheckInCommand}"

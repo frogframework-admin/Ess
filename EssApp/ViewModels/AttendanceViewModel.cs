@@ -34,7 +34,7 @@ public partial class AttendanceViewModel : BaseViewModel
     public bool IsDoneToday => TodayRecord?.ClockOut is not null;
     public string ClockInText => TodayRecord?.ClockInText ?? "--:--";
     public string ClockOutText => TodayRecord?.ClockOutText ?? "--:--";
-    public string TodayStatusText => TodayRecord?.StatusText ?? "Belum absen";
+    public string TodayStatusText => TodayRecord?.StatusText ?? "Not clocked in";
     public string MonthText => SelectedMonth.ToString("MMMM yyyy");
 
     public AttendanceViewModel(IEssApiService api, IDialogService dialog) : base(dialog)
@@ -86,7 +86,7 @@ public partial class AttendanceViewModel : BaseViewModel
 
         var present = items.Count(i => i.ClockIn is not null);
         var late = items.Count(i => i.IsLate);
-        SummaryText = $"Hadir {present} hari • Terlambat {late} kali";
+        SummaryText = $"Present {present} days • Late {late} times";
     }
 
     [RelayCommand]
@@ -112,22 +112,22 @@ public partial class AttendanceViewModel : BaseViewModel
     {
         var location = await GetLocationAsync();
         if (location is null &&
-            !await Dialog.ConfirmAsync("Lokasi tidak tersedia", "Lanjutkan clock-in tanpa data lokasi?"))
+            !await Dialog.ConfirmAsync("Location unavailable", "Continue clock-in without location data?"))
             return;
 
         var photo = await CapturePhotoIfRequiredAsync();
         if (photo.Cancelled) return;
 
         TodayRecord = await _api.ClockInAsync(ToRequest(location) with { Photo = photo.File });
-        await Dialog.AlertAsync("Clock-in berhasil",
-            $"Tercatat pukul {TodayRecord.ClockInText}{(TodayRecord.IsLate ? " (terlambat)" : string.Empty)}.{WarningSuffix(TodayRecord)}");
+        await Dialog.AlertAsync("Clock-in successful",
+            $"Recorded at {TodayRecord.ClockInText}{(TodayRecord.IsLate ? " (late)" : string.Empty)}.{WarningSuffix(TodayRecord)}");
         await LoadHistoryCoreAsync();
     });
 
     [RelayCommand]
     private Task ClockOutAsync() => RunAsync(async () =>
     {
-        if (!await Dialog.ConfirmAsync("Clock-out", "Akhiri jam kerja hari ini?"))
+        if (!await Dialog.ConfirmAsync("Clock-out", "End today's work hours?"))
             return;
 
         var location = await GetLocationAsync();
@@ -135,8 +135,8 @@ public partial class AttendanceViewModel : BaseViewModel
         if (photo.Cancelled) return;
 
         TodayRecord = await _api.ClockOutAsync(ToRequest(location) with { Photo = photo.File });
-        await Dialog.AlertAsync("Clock-out berhasil",
-            $"Tercatat pukul {TodayRecord.ClockOutText}. Durasi kerja {TodayRecord.WorkingHoursText}.{WarningSuffix(TodayRecord)}");
+        await Dialog.AlertAsync("Clock-out successful",
+            $"Recorded at {TodayRecord.ClockOutText}. Work duration: {TodayRecord.WorkingHoursText}.{WarningSuffix(TodayRecord)}");
         await LoadHistoryCoreAsync();
     });
 
@@ -157,24 +157,24 @@ public partial class AttendanceViewModel : BaseViewModel
 
         if (!PunchPhoto.IsSupported)
         {
-            await Dialog.AlertAsync("Kamera tidak tersedia", "Absen mewajibkan foto, tetapi kamera tidak tersedia di perangkat ini.");
+            await Dialog.AlertAsync("Camera unavailable", "Clocking in requires a photo, but the camera is unavailable on this device.");
             return (true, null);
         }
 
         try
         {
-            await Dialog.AlertAsync("Foto bukti absen", "HR mewajibkan foto saat absen. Ambil foto wajah Anda di lokasi kerja.");
+            await Dialog.AlertAsync("Attendance photo", "HR requires a photo when clocking in. Take a photo of your face at the workplace.");
             var photo = await PunchPhoto.CaptureAsync();
             if (photo is null)
             {
-                await Dialog.AlertAsync("Absen dibatalkan", "Foto belum diambil, jadi absen belum dikirim.");
+                await Dialog.AlertAsync("Attendance cancelled", "No photo was taken, so attendance was not submitted.");
                 return (true, null);
             }
             return (false, photo);
         }
         catch (Exception ex) when (ex is PermissionException or FeatureNotSupportedException)
         {
-            await Dialog.AlertAsync("Kamera tidak bisa dipakai", "Izinkan akses kamera untuk aplikasi ini, lalu coba lagi.");
+            await Dialog.AlertAsync("Camera unavailable", "Allow camera access for this app, then try again.");
             return (true, null);
         }
     }

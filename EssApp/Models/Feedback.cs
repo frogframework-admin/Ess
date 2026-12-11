@@ -13,8 +13,8 @@ public class FeedbackRequest
     public DateTime? SubmittedAt { get; init; }
 
     public bool IsOverdue => !Submitted && DueDate is { } d && d.Date < DateTime.Today;
-    public string DueText => DueDate is { } d ? $"Batas {d:dd MMM yyyy}" : "Tanpa batas waktu";
-    public string StatusText => Submitted ? "Terkirim" : IsOverdue ? "Terlambat" : "Perlu diisi";
+    public string DueText => DueDate is { } d ? $"Due {d:dd MMM yyyy}" : "No due date";
+    public string StatusText => Submitted ? "Submitted" : IsOverdue ? "Overdue" : "To do";
 }
 
 /// <summary>Satu pertanyaan penilaian; <see cref="Score"/> 1–5 untuk Rating, hanya komentar untuk Comment.</summary>
@@ -32,7 +32,7 @@ public partial class FeedbackQuestion : ObservableObject
     public IReadOnlyList<int> Scale { get; } = [1, 2, 3, 4, 5];
 
     public bool HasCompetency => !string.IsNullOrWhiteSpace(Competency);
-    public string RequiredText => Required ? "Wajib diisi" : "Opsional";
+    public string RequiredText => Required ? "Required" : "Optional";
 }
 
 public class FeedbackForm
@@ -64,13 +64,13 @@ public class FeedbackQuestionResult
         {
             var parts = new List<string>();
             void Add(string label, decimal? v) { if (v is { } x) parts.Add($"{label} {x:0.0}"); }
-            Add("Diri", Self); Add("Atasan", Manager); Add("Rekan", Peers);
-            Add("Bawahan", DirectReports); Add("Pelanggan internal", InternalCustomers); Add("Lainnya", Others);
-            return parts.Count == 0 ? "Belum ada skor" : string.Join(" · ", parts);
+            Add("Self", Self); Add("Manager", Manager); Add("Peers", Peers);
+            Add("Direct reports", DirectReports); Add("Internal customers", InternalCustomers); Add("Others", Others);
+            return parts.Count == 0 ? "No scores yet" : string.Join(" · ", parts);
         }
     }
 
-    public string GapText => Gap is { } g ? $"Selisih diri vs penilai lain: {g:+0.0;-0.0;0.0}" : string.Empty;
+    public string GapText => Gap is { } g ? $"Self vs. other raters gap: {g:+0.0;-0.0;0.0}" : string.Empty;
     public bool HasGap => Gap is not null;
 }
 
@@ -88,17 +88,17 @@ public class FeedbackResult
     public List<FeedbackQuestionResult> Questions { get; init; } = [];
 
     public string Title => string.IsNullOrWhiteSpace(Cycle) ? Name : Cycle;
-    public string ClosedText => ClosedAt is { } d ? $"Ditutup {d:dd MMM yyyy}" : "Ditutup";
-    public string ResponsesText => $"{Responses} penilai mengirim";
+    public string ClosedText => ClosedAt is { } d ? $"Closed {d:dd MMM yyyy}" : "Closed";
+    public string ResponsesText => $"{Responses} raters responded";
     public string OverallText
     {
         get
         {
             var parts = new List<string>();
-            if (OverallSelf is { } s) parts.Add($"Diri {s:0.0}");
-            if (OverallManager is { } m) parts.Add($"Atasan {m:0.0}");
-            if (OverallOthers is { } o) parts.Add($"Lainnya {o:0.0}");
-            return parts.Count == 0 ? "Belum ada skor" : "Rata-rata: " + string.Join(" · ", parts);
+            if (OverallSelf is { } s) parts.Add($"Self {s:0.0}");
+            if (OverallManager is { } m) parts.Add($"Manager {m:0.0}");
+            if (OverallOthers is { } o) parts.Add($"Others {o:0.0}");
+            return parts.Count == 0 ? "No scores yet" : "Average: " + string.Join(" · ", parts);
         }
     }
     public bool HasNotes => !string.IsNullOrWhiteSpace(Notes);

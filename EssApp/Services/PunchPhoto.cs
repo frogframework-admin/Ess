@@ -16,7 +16,7 @@ public static class PunchPhoto
     /// <summary>Null bila pengguna membatalkan. Melempar bila kamera/izin bermasalah.</summary>
     public static async Task<ReceiptFile?> CaptureAsync()
     {
-        var shot = await MediaPicker.Default.CapturePhotoAsync(new MediaPickerOptions { Title = "Foto bukti absen" });
+        var shot = await MediaPicker.Default.CapturePhotoAsync(new MediaPickerOptions { Title = "Attendance photo" });
         if (shot is null) return null;
 
         await using var stream = await shot.OpenReadAsync();
@@ -34,7 +34,7 @@ public static class PunchPhoto
         }
 
         if (best is null || best.Length > 1024 * 1024)
-            throw new InvalidOperationException("Foto terlalu besar. Coba ambil ulang dengan cahaya yang cukup.");
+            throw new InvalidOperationException("Photo is too large. Try retaking it with better lighting.");
 
         return new ReceiptFile($"absen-{DateTime.Now:yyyyMMdd-HHmmss}.jpg", "image/jpeg", best);
     }

@@ -21,16 +21,16 @@ public class ScheduleDay
     [JsonIgnore]
     public string Title => Kind switch
     {
-        ScheduleKind.Work => string.IsNullOrWhiteSpace(ShiftType) ? "Kerja" : ShiftType!,
-        ScheduleKind.Rest => "Libur mingguan",
-        ScheduleKind.Leave => "Cuti",
-        _ => "Libur nasional"
+        ScheduleKind.Work => string.IsNullOrWhiteSpace(ShiftType) ? "Work" : ShiftType!,
+        ScheduleKind.Rest => "Weekly rest day",
+        ScheduleKind.Leave => "Leave",
+        _ => "Public holiday"
     };
 
     [JsonIgnore]
     public string TimeText => Kind == ScheduleKind.Work && Start is { } s && End is { } e
-        ? $"{s:HH:mm} – {e:HH:mm}{(e.Date > s.Date ? " (+1 hari)" : string.Empty)}"
-        : (IsPublicHoliday && Kind != ScheduleKind.Holiday ? "Hari libur nasional" : string.Empty);
+        ? $"{s:HH:mm} – {e:HH:mm}{(e.Date > s.Date ? " (+1 day)" : string.Empty)}"
+        : (IsPublicHoliday && Kind != ScheduleKind.Holiday ? "Public holiday" : string.Empty);
 
     [JsonIgnore] public bool HasTime => !string.IsNullOrEmpty(TimeText);
     [JsonIgnore] public bool IsWork => Kind == ScheduleKind.Work;
@@ -42,9 +42,9 @@ public static class PreferenceDisplay
 {
     public static string ToDisplayName(this PreferenceKind kind) => kind switch
     {
-        PreferenceKind.Prefer => "Lebih suka",
-        PreferenceKind.Avoid => "Sebisa mungkin dihindari",
-        _ => "Tidak bisa (wajib dihindari)"
+        PreferenceKind.Prefer => "Preferred",
+        PreferenceKind.Avoid => "Avoid if possible",
+        _ => "Unavailable (must be avoided)"
     };
 
     public static string ToServerValue(this PreferenceKind kind) => kind.ToString();
@@ -77,13 +77,13 @@ public class ShiftPreference
     public string PeriodText => (FromDate, ToDate) switch
     {
         ({ } f, { } t) => $"{f:dd MMM yyyy} – {t:dd MMM yyyy}",
-        ({ } f, null) => $"Mulai {f:dd MMM yyyy}",
-        (null, { } t) => $"Sampai {t:dd MMM yyyy}",
-        _ => "Tanpa batas tanggal"
+        ({ } f, null) => $"From {f:dd MMM yyyy}",
+        (null, { } t) => $"Until {t:dd MMM yyyy}",
+        _ => "No date limit"
     };
 
     [JsonIgnore]
-    public string DaysText => string.IsNullOrWhiteSpace(DaysOfWeek) ? "Setiap hari" : DaysOfWeek!.Replace(",", ", ");
+    public string DaysText => string.IsNullOrWhiteSpace(DaysOfWeek) ? "Every day" : DaysOfWeek!.Replace(",", ", ");
     [JsonIgnore] public bool HasReason => !string.IsNullOrWhiteSpace(Reason);
 }
 

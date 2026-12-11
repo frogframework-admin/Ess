@@ -128,19 +128,19 @@ public partial class NewShiftPreferenceViewModel : BaseViewModel
     {
         if (SelectedKind is null)
         {
-            await Dialog.AlertAsync("Validasi", "Pilih jenis preferensi.");
+            await Dialog.AlertAsync("Validation", "Select a preference type.");
             return;
         }
         if (FromDate is not { } from || ToDate is not { } to || to < from)
         {
-            await Dialog.AlertAsync("Validasi", "Tanggal akhir harus sama dengan atau setelah tanggal mulai.");
+            await Dialog.AlertAsync("Validation", "The end date must be the same as or after the start date.");
             return;
         }
 
         var days = PickedDays();
         if (SelectedKind.Kind == PreferenceKind.Unavailable && Reason.Trim().Length < 5)
         {
-            await Dialog.AlertAsync("Validasi", "Alasan wajib diisi (minimal 5 karakter) untuk hari yang tidak bisa bekerja.");
+            await Dialog.AlertAsync("Validation", "A reason of at least 5 characters is required for unavailable days.");
             return;
         }
 
@@ -149,7 +149,7 @@ public partial class NewShiftPreferenceViewModel : BaseViewModel
             await _api.SubmitShiftPreferenceAsync(new NewShiftPreferenceRequest(
                 SelectedKind.Kind, from.Date, to.Date, days, SelectedWeight,
                 string.IsNullOrWhiteSpace(Reason) ? null : Reason.Trim()));
-            await Dialog.AlertAsync("Tersimpan", "Preferensi Anda dipertimbangkan saat jadwal berikutnya disusun. Jadwal yang sudah terbit tidak berubah.");
+            await Dialog.AlertAsync("Saved", "Your preference will be considered when the next schedule is prepared. Published schedules will not change.");
             await Shell.Current.GoToAsync("..");
         });
     }

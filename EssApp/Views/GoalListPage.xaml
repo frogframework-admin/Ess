@@ -5,11 +5,11 @@
              xmlns:models="clr-namespace:EssApp.Models"
              x:Class="EssApp.Views.GoalListPage"
              x:DataType="vm:GoalListViewModel"
-             Title="Sasaran (OKR)">
+             Title="Goals (OKR)">
 
     <Grid RowDefinitions="Auto,*" Padding="16" RowSpacing="12">
         <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
-            <Button Text="Saya" Style="{StaticResource SecondaryButton}" Command="{Binding ShowCommand}" CommandParameter="mine">
+            <Button Text="Mine" Style="{StaticResource SecondaryButton}" Command="{Binding ShowCommand}" CommandParameter="mine">
                 <Button.Triggers>
                     <DataTrigger TargetType="Button" Binding="{Binding IsMine}" Value="True">
                         <Setter Property="FontAttributes" Value="Bold" />
@@ -17,7 +17,7 @@
                     </DataTrigger>
                 </Button.Triggers>
             </Button>
-            <Button Grid.Column="1" Text="Tim" Style="{StaticResource SecondaryButton}" Command="{Binding ShowCommand}" CommandParameter="team">
+            <Button Grid.Column="1" Text="Team" Style="{StaticResource SecondaryButton}" Command="{Binding ShowCommand}" CommandParameter="team">
                 <Button.Triggers>
                     <DataTrigger TargetType="Button" Binding="{Binding IsTeam}" Value="True">
                         <Setter Property="FontAttributes" Value="Bold" />
@@ -25,7 +25,7 @@
                     </DataTrigger>
                 </Button.Triggers>
             </Button>
-            <Button Grid.Column="2" Text="Perusahaan" Style="{StaticResource SecondaryButton}" Command="{Binding ShowCommand}" CommandParameter="company">
+            <Button Grid.Column="2" Text="Company" Style="{StaticResource SecondaryButton}" Command="{Binding ShowCommand}" CommandParameter="company">
                 <Button.Triggers>
                     <DataTrigger TargetType="Button" Binding="{Binding IsCompany}" Value="True">
                         <Setter Property="FontAttributes" Value="Bold" />
@@ -41,7 +41,7 @@
                     <LinearItemsLayout Orientation="Vertical" ItemSpacing="10" />
                 </CollectionView.ItemsLayout>
                 <CollectionView.EmptyView>
-                    <Label Text="Belum ada sasaran." Style="{StaticResource CaptionLabel}" HorizontalOptions="Center" Margin="0,24" />
+                    <Label Text="No goals yet." Style="{StaticResource CaptionLabel}" HorizontalOptions="Center" Margin="0,24" />
                 </CollectionView.EmptyView>
                 <CollectionView.ItemTemplate>
                     <DataTemplate x:DataType="models:Goal">

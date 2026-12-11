@@ -41,12 +41,12 @@ public partial class ApprovalListViewModel : BaseViewModel, IQueryAttributable
 
     public string EmptyText => (IsPendingTab, IsOtherCategory ? 2 : IsClaimCategory ? 1 : 0) switch
     {
-        (true, 0) => "Tidak ada pengajuan cuti yang menunggu. 🎉",
-        (true, 1) => "Tidak ada klaim yang menunggu. 🎉",
-        (true, _) => "Tidak ada pengajuan lain yang menunggu. 🎉",
-        (false, 0) => "Belum ada riwayat persetujuan cuti.",
-        (false, 1) => "Belum ada riwayat persetujuan klaim.",
-        _ => "Belum ada riwayat persetujuan lainnya."
+        (true, 0) => "No leave requests are pending. 🎉",
+        (true, 1) => "No claims are pending. 🎉",
+        (true, _) => "No other requests are pending. 🎉",
+        (false, 0) => "No leave approval history yet.",
+        (false, 1) => "No claim approval history yet.",
+        _ => "No other approval history yet."
     };
 
     public ObservableCollection<LeaveRequest> Items { get; } = new();
@@ -145,8 +145,8 @@ public partial class ApprovalListViewModel : BaseViewModel, IQueryAttributable
     {
         if (item is null) return;
 
-        var ok = await Dialog.ConfirmAsync($"Setujui {item.TypeName.ToLowerInvariant()}",
-            $"{item.EmployeeName}\n{item.Title}?", "Setujui", "Batal");
+        var ok = await Dialog.ConfirmAsync($"Approve {item.TypeName.ToLowerInvariant()}",
+            $"{item.EmployeeName}\n{item.Title}?", "Approve", "Cancel");
         if (!ok) return;
 
         await RunAsync(async () =>
@@ -186,9 +186,9 @@ public partial class ApprovalListViewModel : BaseViewModel, IQueryAttributable
     {
         if (request is null) return;
 
-        var ok = await Dialog.ConfirmAsync("Setujui cuti",
-            $"Setujui {request.TypeName} {request.EmployeeName}\n{request.DateRangeText}?",
-            "Setujui", "Batal");
+        var ok = await Dialog.ConfirmAsync("Approve leave",
+            $"Approve {request.TypeName} for {request.EmployeeName}\n{request.DateRangeText}?",
+            "Approve", "Cancel");
         if (!ok) return;
 
         await RunAsync(async () =>
@@ -212,9 +212,9 @@ public partial class ApprovalListViewModel : BaseViewModel, IQueryAttributable
     {
         if (claim is null) return;
 
-        var ok = await Dialog.ConfirmAsync("Setujui klaim",
-            $"Setujui klaim {claim.TypeName} {claim.EmployeeName} sebesar {claim.Amount:C0}?\n\nDisarankan meninjau foto kuitansi terlebih dahulu.",
-            "Setujui", "Batal");
+        var ok = await Dialog.ConfirmAsync("Approve claim",
+            $"Approve {claim.EmployeeName}'s {claim.TypeName} claim for {claim.Amount:C0}?\n\nReview the receipt photo first.",
+            "Approve", "Cancel");
         if (!ok) return;
 
         await RunAsync(async () =>
@@ -248,8 +248,8 @@ public partial class ApprovalDetailViewModel : BaseViewModel, IQueryAttributable
     public bool HasConflicts => Conflicts.Count > 0;
 
     public string BalanceText => Detail?.Balance is { } b
-        ? $"Sisa saldo {b.TypeName}: {b.Remaining} dari {b.Entitlement} hari (pengajuan ini sudah diperhitungkan)"
-        : "Jenis cuti ini tidak memotong saldo.";
+        ? $"Remaining {b.TypeName} balance: {b.Remaining} of {b.Entitlement} days (this request is included)"
+        : "This leave type does not deduct from the balance.";
 
     /// <summary>Saldo habis/minus – tanda peringatan untuk atasan.</summary>
     public bool IsBalanceInsufficient => Detail?.Balance is { } b && b.Used > b.Entitlement;
@@ -278,15 +278,15 @@ public partial class ApprovalDetailViewModel : BaseViewModel, IQueryAttributable
     {
         if (Request is null) return;
 
-        var ok = await Dialog.ConfirmAsync("Setujui cuti",
-            $"Setujui {Request.TypeName} {Request.EmployeeName} selama {Request.TotalDays} hari?",
-            "Setujui", "Batal");
+        var ok = await Dialog.ConfirmAsync("Approve leave",
+            $"Approve {Request.TypeName} for {Request.EmployeeName} for {Request.TotalDays} days?",
+            "Approve", "Cancel");
         if (!ok) return;
 
         await RunAsync(async () =>
         {
             await _api.ApproveLeaveAsync(Request.Id, string.IsNullOrWhiteSpace(Note) ? null : Note.Trim());
-            await Dialog.AlertAsync("Disetujui", $"Cuti {Request.EmployeeName} telah disetujui.");
+            await Dialog.AlertAsync("Approved", $"{Request.EmployeeName}'s leave was approved.");
             await Shell.Current.GoToAsync("..");
         });
     }
@@ -298,19 +298,19 @@ public partial class ApprovalDetailViewModel : BaseViewModel, IQueryAttributable
 
         if (string.IsNullOrWhiteSpace(Note) || Note.Trim().Length < 5)
         {
-            await Dialog.AlertAsync("Alasan wajib diisi",
-                "Tuliskan alasan penolakan (minimal 5 karakter) agar pemohon dapat menyesuaikan pengajuannya.");
+            await Dialog.AlertAsync("Reason required",
+                "Enter a rejection reason (at least 5 characters) so the requester can adjust the request.");
             return;
         }
 
-        var ok = await Dialog.ConfirmAsync("Tolak cuti",
-            $"Tolak {Request.TypeName} {Request.EmployeeName}?", "Tolak", "Batal");
+        var ok = await Dialog.ConfirmAsync("Reject leave",
+            $"Reject {Request.TypeName} for {Request.EmployeeName}?", "Reject", "Cancel");
         if (!ok) return;
 
         await RunAsync(async () =>
         {
             await _api.RejectLeaveAsync(Request.Id, Note.Trim());
-            await Dialog.AlertAsync("Ditolak", "Pengajuan telah ditolak dan pemohon akan melihat alasannya.");
+            await Dialog.AlertAsync("Rejected", "The request was rejected and the requester will see the reason.");
             await Shell.Current.GoToAsync("..");
         });
     }
@@ -349,14 +349,14 @@ public partial class OtherApprovalDetailViewModel : BaseViewModel, IQueryAttribu
     private async Task ApproveAsync()
     {
         if (Item is null) return;
-        var ok = await Dialog.ConfirmAsync($"Setujui {Item.TypeName.ToLowerInvariant()}",
-            $"{Item.EmployeeName}\n{Item.Title}?", "Setujui", "Batal");
+        var ok = await Dialog.ConfirmAsync($"Approve {Item.TypeName.ToLowerInvariant()}",
+            $"{Item.EmployeeName}\n{Item.Title}?", "Approve", "Cancel");
         if (!ok) return;
 
         await RunAsync(async () =>
         {
             await _api.DecideOtherApprovalAsync(Item.Id, true, string.IsNullOrWhiteSpace(Note) ? null : Note.Trim());
-            await Dialog.AlertAsync("Disetujui", "Keputusan Anda tersimpan. Pengajuan dapat berlanjut ke tahap berikutnya.");
+            await Dialog.AlertAsync("Approved", "Your decision was saved. The request can proceed to the next step.");
             await Shell.Current.GoToAsync("..");
         });
     }
@@ -367,17 +367,17 @@ public partial class OtherApprovalDetailViewModel : BaseViewModel, IQueryAttribu
         if (Item is null) return;
         if (Note.Trim().Length < 5)
         {
-            await Dialog.AlertAsync("Alasan wajib diisi", "Tuliskan alasan penolakan (minimal 5 karakter).");
+            await Dialog.AlertAsync("Reason required", "Enter a rejection reason (at least 5 characters).");
             return;
         }
-        var ok = await Dialog.ConfirmAsync($"Tolak {Item.TypeName.ToLowerInvariant()}",
-            $"{Item.EmployeeName}\n{Item.Title}?", "Tolak", "Batal");
+        var ok = await Dialog.ConfirmAsync($"Reject {Item.TypeName.ToLowerInvariant()}",
+            $"{Item.EmployeeName}\n{Item.Title}?", "Reject", "Cancel");
         if (!ok) return;
 
         await RunAsync(async () =>
         {
             await _api.DecideOtherApprovalAsync(Item.Id, false, Note.Trim());
-            await Dialog.AlertAsync("Ditolak", "Pengajuan ditolak.");
+            await Dialog.AlertAsync("Rejected", "The request was rejected.");
             await Shell.Current.GoToAsync("..");
         });
     }

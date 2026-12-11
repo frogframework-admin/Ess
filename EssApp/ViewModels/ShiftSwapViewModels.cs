@@ -36,8 +36,8 @@ public partial class ShiftSwapListViewModel : BaseViewModel
     private async Task AcceptAsync(ShiftSwap? swap)
     {
         if (swap is null) return;
-        var ok = await Dialog.ConfirmAsync("Terima tukar shift",
-            $"Terima permintaan {swap.OtherName} untuk {swap.DateText}? Permintaan lalu diteruskan ke atasan.", "Terima", "Batal");
+        var ok = await Dialog.ConfirmAsync("Accept shift swap",
+            $"Accept {swap.OtherName}'s request for {swap.DateText}? The request will then be forwarded to the manager.", "Accept", "Cancel");
         if (!ok) return;
 
         await RunAsync(async () =>
@@ -51,11 +51,11 @@ public partial class ShiftSwapListViewModel : BaseViewModel
     private async Task DeclineAsync(ShiftSwap? swap)
     {
         if (swap is null) return;
-        var reason = await Dialog.PromptAsync("Tolak tukar shift", "Tuliskan alasan penolakan.", "Tolak", "Batal", "Alasan");
+        var reason = await Dialog.PromptAsync("Reject shift swap", "Enter the rejection reason.", "Reject", "Cancel", "Reason");
         if (reason is null) return;
         if (reason.Trim().Length < 3)
         {
-            await Dialog.AlertAsync("Alasan wajib diisi", "Tuliskan alasan penolakan agar rekan Anda tahu.");
+            await Dialog.AlertAsync("Reason required", "Enter a rejection reason so your coworker knows why.");
             return;
         }
 
@@ -70,8 +70,8 @@ public partial class ShiftSwapListViewModel : BaseViewModel
     private async Task WithdrawAsync(ShiftSwap? swap)
     {
         if (swap is null) return;
-        var ok = await Dialog.ConfirmAsync("Tarik permintaan",
-            $"Tarik permintaan tukar shift dengan {swap.OtherName}?", "Tarik", "Tidak");
+        var ok = await Dialog.ConfirmAsync("Withdraw request",
+            $"Withdraw the shift swap request with {swap.OtherName}?", "Withdraw", "No");
         if (!ok) return;
 
         await RunAsync(async () =>
@@ -105,24 +105,24 @@ public partial class NewShiftSwapViewModel : BaseViewModel
     {
         if (string.IsNullOrWhiteSpace(TargetEmployeeNo))
         {
-            await Dialog.AlertAsync("Validasi", "Isi kode karyawan rekan yang akan bertukar shift.");
+            await Dialog.AlertAsync("Validation", "Enter the coworker's employee ID for the shift swap.");
             return;
         }
         if (SwapDate is not { } date || date.Date < DateTime.Today)
         {
-            await Dialog.AlertAsync("Validasi", "Pilih tanggal tukar shift (tidak boleh di masa lalu).");
+            await Dialog.AlertAsync("Validation", "Select a shift swap date (cannot be in the past).");
             return;
         }
         if (Reason.Trim().Length < 5)
         {
-            await Dialog.AlertAsync("Validasi", "Alasan minimal 5 karakter.");
+            await Dialog.AlertAsync("Validation", "Reason must be at least 5 characters.");
             return;
         }
 
         await RunAsync(async () =>
         {
             await _api.SubmitShiftSwapAsync(new NewShiftSwapRequest(TargetEmployeeNo.Trim(), date.Date, TargetSwapDate?.Date, Reason.Trim()));
-            await Dialog.AlertAsync("Permintaan terkirim", "Rekan Anda diminta menjawab dahulu, lalu atasan menyetujui.");
+            await Dialog.AlertAsync("Request sent", "Your coworker must respond first, then the manager approves.");
             Reason = string.Empty;
             await Shell.Current.GoToAsync("..");
         });

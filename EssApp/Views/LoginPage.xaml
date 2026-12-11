@@ -41,9 +41,15 @@
                     <VerticalStackLayout Spacing="6">
                         <Label Text="Password" Style="{StaticResource FieldLabel}" />
                         <Border Style="{StaticResource InputBorder}">
-                            <Entry Text="{Binding Password}" Placeholder="Enter password"
-                                   IsPassword="True" ReturnType="Go"
-                                   ReturnCommand="{Binding LoginCommand}" />
+                            <Grid ColumnDefinitions="*,Auto">
+                                <Entry Text="{Binding Password}" Placeholder="Enter password"
+                                       IsPassword="{Binding IsPasswordHidden}" ReturnType="Go"
+                                       ReturnCommand="{Binding LoginCommand}" />
+                                <Button Grid.Column="1" Text="{Binding PasswordVisibilityText}"
+                                        Command="{Binding TogglePasswordVisibilityCommand}"
+                                        BackgroundColor="Transparent" TextColor="{StaticResource Primary}"
+                                        Padding="8,0" />
+                            </Grid>
                         </Border>
                     </VerticalStackLayout>
 

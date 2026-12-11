@@ -5,7 +5,7 @@
              xmlns:models="clr-namespace:EssApp.Models"
              x:Class="EssApp.Views.SchedulePage"
              x:DataType="vm:ScheduleViewModel"
-             Title="Jadwal Kerja">
+             Title="Work Schedule">
 
     <Grid RowDefinitions="Auto,Auto,*" Padding="16" RowSpacing="12">
         <Grid ColumnDefinitions="Auto,*,Auto">
@@ -17,7 +17,7 @@
                     Style="{StaticResource SecondaryButton}" Command="{Binding NextMonthCommand}" />
         </Grid>
 
-        <Button Grid.Row="1" Text="Preferensi Shift Saya" Style="{StaticResource SecondaryButton}"
+        <Button Grid.Row="1" Text="My Shift Preferences" Style="{StaticResource SecondaryButton}"
                 Command="{Binding OpenPreferencesCommand}" />
 
         <RefreshView Grid.Row="2" IsRefreshing="{Binding IsRefreshing}" Command="{Binding RefreshCommand}">
@@ -26,7 +26,7 @@
                     <LinearItemsLayout Orientation="Vertical" ItemSpacing="8" />
                 </CollectionView.ItemsLayout>
                 <CollectionView.EmptyView>
-                    <Label Text="Belum ada jadwal untuk bulan ini." Style="{StaticResource CaptionLabel}"
+                    <Label Text="No schedule for this month." Style="{StaticResource CaptionLabel}"
                            HorizontalOptions="Center" Margin="0,24" />
                 </CollectionView.EmptyView>
                 <CollectionView.ItemTemplate>

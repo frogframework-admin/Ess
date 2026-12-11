@@ -132,6 +132,8 @@ public class MockEssApiService : IEssApiService
         return Clone(Me);
     }
 
+    public Task<byte[]?> GetEmployeePhotoAsync(string? photoUrl) => Task.FromResult<byte[]?>(null);
+
     public async Task<Employee> UpdateProfileAsync(UpdateProfileRequest request)
     {
         await SimulateLatency();

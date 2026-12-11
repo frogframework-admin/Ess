@@ -5,14 +5,14 @@
              xmlns:models="clr-namespace:EssApp.Models"
              x:Class="EssApp.Views.ApprovalListPage"
              x:DataType="vm:ApprovalListViewModel"
-             Title="Persetujuan Tim">
+             Title="Team Approvals">
 
     <Grid RowDefinitions="Auto,Auto,*" Padding="16" RowSpacing="12">
 
         <!-- Kategori: Cuti / Klaim / Lainnya -->
         <Grid ColumnDefinitions="*,*,*" ColumnSpacing="10">
             <Button Command="{Binding ShowLeaveCategoryCommand}" Style="{StaticResource SecondaryButton}"
-                    Text="{Binding PendingLeaveCount, StringFormat='Cuti • {0}'}" HeightRequest="42" FontSize="13" Padding="4,0">
+                    Text="{Binding PendingLeaveCount, StringFormat='Leave • {0}'}" HeightRequest="42" FontSize="13" Padding="4,0">
                 <Button.Triggers>
                     <DataTrigger TargetType="Button" Binding="{Binding IsLeaveCategory}" Value="True">
                         <Setter Property="BackgroundColor" Value="{StaticResource Primary}" />
@@ -21,7 +21,7 @@
                 </Button.Triggers>
             </Button>
             <Button Grid.Column="1" Command="{Binding ShowClaimCategoryCommand}" Style="{StaticResource SecondaryButton}"
-                    Text="{Binding PendingClaimCount, StringFormat='Klaim • {0}'}" HeightRequest="42" FontSize="13" Padding="4,0">
+                    Text="{Binding PendingClaimCount, StringFormat='Claims • {0}'}" HeightRequest="42" FontSize="13" Padding="4,0">
                 <Button.Triggers>
                     <DataTrigger TargetType="Button" Binding="{Binding IsClaimCategory}" Value="True">
                         <Setter Property="BackgroundColor" Value="{StaticResource Primary}" />
@@ -30,7 +30,7 @@
                 </Button.Triggers>
             </Button>
             <Button Grid.Column="2" Command="{Binding ShowOtherCategoryCommand}" Style="{StaticResource SecondaryButton}"
-                    Text="{Binding PendingOtherCount, StringFormat='Lainnya • {0}'}" HeightRequest="42" FontSize="13" Padding="4,0">
+                    Text="{Binding PendingOtherCount, StringFormat='Other • {0}'}" HeightRequest="42" FontSize="13" Padding="4,0">
                 <Button.Triggers>
                     <DataTrigger TargetType="Button" Binding="{Binding IsOtherCategory}" Value="True">
                         <Setter Property="BackgroundColor" Value="{StaticResource Primary}" />
@@ -43,7 +43,7 @@
         <!-- Tab: Menunggu / Riwayat -->
         <Border Grid.Row="1" Style="{StaticResource Card}" Padding="4">
             <Grid ColumnDefinitions="*,*" ColumnSpacing="4">
-                <Button Text="{Binding PendingCount, StringFormat='Menunggu ({0})'}"
+                <Button Text="{Binding PendingCount, StringFormat='Pending ({0})'}"
                         Command="{Binding ShowPendingCommand}"
                         Style="{StaticResource TabButton}">
                     <Button.Triggers>
@@ -53,7 +53,7 @@
                         </DataTrigger>
                     </Button.Triggers>
                 </Button>
-                <Button Grid.Column="1" Text="Riwayat"
+                <Button Grid.Column="1" Text="History"
                         Command="{Binding ShowHistoryCommand}"
                         Style="{StaticResource TabButton}">
                     <Button.Triggers>
@@ -127,7 +127,7 @@
                                 <!-- Aksi cepat hanya untuk yang menunggu -->
                                 <Grid Grid.Row="3" Grid.ColumnSpan="3" ColumnDefinitions="*,*" ColumnSpacing="10"
                                       Margin="0,8,0,0" IsVisible="{Binding CanCancel}">
-                                    <Button Text="Tinjau / Tolak" Style="{StaticResource SecondaryButton}" HeightRequest="40"
+                                    <Button Text="Review / Reject" Style="{StaticResource SecondaryButton}" HeightRequest="40"
                                             Command="{Binding Source={RelativeSource AncestorType={x:Type vm:ApprovalListViewModel}}, Path=OpenDetailCommand}"
                                             CommandParameter="{Binding .}" />
                                     <Button Grid.Column="1" Text="Setujui" HeightRequest="40"
@@ -186,7 +186,7 @@
 
                                 <Grid Grid.Row="3" Grid.ColumnSpan="3" ColumnDefinitions="*,*" ColumnSpacing="10"
                                       Margin="0,8,0,0" IsVisible="{Binding IsPending}">
-                                    <Button Text="Lihat Bukti" Style="{StaticResource SecondaryButton}" HeightRequest="40"
+                                    <Button Text="View Receipt" Style="{StaticResource SecondaryButton}" HeightRequest="40"
                                             Command="{Binding Source={RelativeSource AncestorType={x:Type vm:ApprovalListViewModel}}, Path=OpenClaimDetailCommand}"
                                             CommandParameter="{Binding .}" />
                                     <Button Grid.Column="1" Text="Setujui" HeightRequest="40"
@@ -240,7 +240,7 @@
                                 </VerticalStackLayout>
                                 <Grid Grid.Row="3" Grid.ColumnSpan="3" ColumnDefinitions="*,*" ColumnSpacing="10"
                                       Margin="0,8,0,0" IsVisible="{Binding IsPending}">
-                                    <Button Text="Tinjau / Tolak" Style="{StaticResource SecondaryButton}" HeightRequest="40"
+                                    <Button Text="Review / Reject" Style="{StaticResource SecondaryButton}" HeightRequest="40"
                                             Command="{Binding Source={RelativeSource AncestorType={x:Type vm:ApprovalListViewModel}}, Path=OpenOtherDetailCommand}"
                                             CommandParameter="{Binding .}" />
                                     <Button Grid.Column="1" Text="Setujui" HeightRequest="40"

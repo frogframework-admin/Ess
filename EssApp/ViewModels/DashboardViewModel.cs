@@ -16,6 +16,9 @@ public partial class DashboardViewModel : BaseViewModel
     [ObservableProperty] private string employeeName = string.Empty;
     [ObservableProperty] private string positionText = string.Empty;
     [ObservableProperty] private string initials = string.Empty;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasEmployeePhoto), nameof(HasNoEmployeePhoto))]
+    private ImageSource? employeePhoto;
     [ObservableProperty] private string todayAttendanceText = "-";
     [ObservableProperty] private int annualLeaveRemaining;
     [ObservableProperty] private int pendingLeaveCount;
@@ -29,6 +32,8 @@ public partial class DashboardViewModel : BaseViewModel
     private int unreadCount;
 
     public bool HasUnread => UnreadCount > 0;
+    public bool HasEmployeePhoto => EmployeePhoto is not null;
+    public bool HasNoEmployeePhoto => EmployeePhoto is null;
     public string UnreadBadgeText => UnreadCount > 9 ? "9+" : UnreadCount.ToString();
 
     public ObservableCollection<Announcement> Announcements { get; } = new();
@@ -78,14 +83,15 @@ public partial class DashboardViewModel : BaseViewModel
 
         var employee = profileTask.Result;
         ApplyEmployee(employee);
+        await LoadEmployeePhotoAsync(employee);
         _auth.UpdateCachedEmployee(employee);
 
         var today = todayTask.Result;
         TodayAttendanceText = today switch
         {
-            null => "Belum clock-in",
-            { ClockOut: not null } => $"Selesai • {today.ClockInText} – {today.ClockOutText}",
-            _ => $"Masuk {today.ClockInText}{(today.IsLate ? " (terlambat)" : string.Empty)}"
+            null => "Not clocked in",
+            { ClockOut: not null } => $"Completed • {today.ClockInText} – {today.ClockOutText}",
+            _ => $"Clocked in at {today.ClockInText}{(today.IsLate ? " (late)" : string.Empty)}"
         };
 
         AnnualLeaveRemaining = balanceTask.Result.FirstOrDefault(b => b.Type == LeaveType.Annual)?.Remaining ?? 0;
@@ -126,12 +132,20 @@ public partial class DashboardViewModel : BaseViewModel
         IsManager = employee.IsManager;
     }
 
+    private async Task LoadEmployeePhotoAsync(Employee employee)
+    {
+        EmployeePhoto = null;
+        var data = await _api.GetEmployeePhotoAsync(employee.PhotoUrl);
+        if (data is { Length: > 0 })
+            EmployeePhoto = ImageSource.FromStream(() => new MemoryStream(data));
+    }
+
     private static string BuildGreeting() => DateTime.Now.Hour switch
     {
-        < 11 => "Selamat pagi,",
-        < 15 => "Selamat siang,",
-        < 18 => "Selamat sore,",
-        _ => "Selamat malam,"
+        < 11 => "Good morning,",
+        < 15 => "Good afternoon,",
+        < 18 => "Good evening,",
+        _ => "Good evening,"
     };
 
     [RelayCommand]

@@ -102,7 +102,7 @@ public partial class FeedbackFormViewModel : BaseViewModel, IQueryAttributable
     private Task SaveDraftAsync() => RunAsync(async () =>
     {
         Apply(await _api.SaveFeedbackAsync(_name, Answers(), NullIfBlank(OverallComment), false));
-        await Dialog.AlertAsync("Tersimpan", "Jawaban disimpan sebagai draf. Anda bisa melanjutkannya nanti.");
+        await Dialog.AlertAsync("Saved", "Your answers were saved as a draft. You can continue later.");
     });
 
     [RelayCommand]
@@ -111,19 +111,19 @@ public partial class FeedbackFormViewModel : BaseViewModel, IQueryAttributable
         var missing = Questions.Where(q => q.Required && (q.IsRating ? q.Score is null : string.IsNullOrWhiteSpace(q.Comment))).ToList();
         if (missing.Count > 0)
         {
-            await Dialog.AlertAsync("Belum lengkap",
-                $"{missing.Count} pertanyaan wajib belum dijawab (mulai dari nomor {missing[0].QuestionNo}).");
+            await Dialog.AlertAsync("Incomplete",
+                $"{missing.Count} required questions are unanswered (starting with question {missing[0].QuestionNo}).");
             return;
         }
 
-        var ok = await Dialog.ConfirmAsync("Kirim penilaian",
-            "Setelah dikirim, jawaban tidak dapat diubah. Kirim sekarang?", "Kirim", "Batal");
+        var ok = await Dialog.ConfirmAsync("Submit evaluation",
+            "Once submitted, answers cannot be changed. Submit now?", "Submit", "Cancel");
         if (!ok) return;
 
         await RunAsync(async () =>
         {
             Apply(await _api.SaveFeedbackAsync(_name, Answers(), NullIfBlank(OverallComment), true));
-            await Dialog.AlertAsync("Terkirim", "Terima kasih. Penilaian Anda sudah dikirim.");
+            await Dialog.AlertAsync("Submitted", "Thank you. Your evaluation was submitted.");
             await Shell.Current.GoToAsync("..");
         });
     }

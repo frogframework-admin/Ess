@@ -25,8 +25,8 @@ public partial class BiodataField : ObservableObject
         _ => Field is "nik" or "npwp" or "bpjs_health_no" or "bpjs_employment_no" ? Keyboard.Numeric : Keyboard.Text
     };
 
-    public string CurrentText => string.IsNullOrWhiteSpace(CurrentValue) ? "(kosong)" : CurrentValue;
-    public string TableNote => "Bagian ini berupa daftar dan belum bisa diubah lewat aplikasi. Hubungi HR atau ajukan lewat portal web.";
+    public string CurrentText => string.IsNullOrWhiteSpace(CurrentValue) ? "(empty)" : CurrentValue;
+    public string TableNote => "This section is a list and can't be changed in the app yet. Contact HR or submit a request through the web portal.";
 
     /// <summary>Terisi dan berbeda dari nilai sekarang; hanya kolom seperti ini yang dikirim.</summary>
     public bool IsChanged => IsEditable && !string.IsNullOrWhiteSpace(NewValue) &&
@@ -41,10 +41,10 @@ public class BiodataCategory
 
     public string DisplayName => Name switch
     {
-        "Contact & address" => "Kontak dan alamat",
-        "Marital status & dependents" => "Status perkawinan dan tanggungan",
-        "Bank account" => "Rekening bank",
-        "Identity numbers" => "Nomor identitas",
+        "Contact & address" => "Contact & address",
+        "Marital status & dependents" => "Marital status & dependents",
+        "Bank account" => "Bank account",
+        "Identity numbers" => "Identity numbers",
         _ => Name
     };
 
@@ -57,7 +57,7 @@ public class BiodataChange
     public string Label { get; init; } = string.Empty;
     public string CurrentValue { get; init; } = string.Empty;
     public string NewValue { get; init; } = string.Empty;
-    public string Text => $"{Label}: {(string.IsNullOrWhiteSpace(CurrentValue) ? "(kosong)" : CurrentValue)} → {(string.IsNullOrWhiteSpace(NewValue) ? "(kosong)" : NewValue)}";
+    public string Text => $"{Label}: {(string.IsNullOrWhiteSpace(CurrentValue) ? "(empty)" : CurrentValue)} → {(string.IsNullOrWhiteSpace(NewValue) ? "(empty)" : NewValue)}";
 }
 
 public class BiodataChangeRequest

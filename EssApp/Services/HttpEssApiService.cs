@@ -73,6 +73,37 @@ public class HttpEssApiService : IEssApiService
         return MapEmployee(me, home, null);
     }
 
+    public async Task<byte[]?> GetEmployeePhotoAsync(string? photoUrl)
+    {
+        if (string.IsNullOrWhiteSpace(photoUrl) || !Uri.TryCreate(_http.BaseAddress, photoUrl, out var photoUri))
+            return null;
+
+        var baseUri = _http.BaseAddress!;
+        if (!string.Equals(photoUri.Scheme, baseUri.Scheme, StringComparison.OrdinalIgnoreCase) ||
+            !string.Equals(photoUri.Authority, baseUri.Authority, StringComparison.OrdinalIgnoreCase))
+            return null;
+
+        var relativeUrl = photoUri.GetComponents(UriComponents.PathAndQuery, UriFormat.UriEscaped);
+        if (string.IsNullOrEmpty(relativeUrl)) return null;
+
+        try
+        {
+            using var response = await SendRawAsync(HttpMethod.Get, relativeUrl);
+            var contentType = response.Content.Headers.ContentType?.MediaType;
+            if (contentType is not null &&
+                !contentType.StartsWith("image/", StringComparison.OrdinalIgnoreCase) &&
+                !string.Equals(contentType, "application/octet-stream", StringComparison.OrdinalIgnoreCase))
+                return null;
+
+            var data = await response.Content.ReadAsByteArrayAsync();
+            return data.Length == 0 ? null : data;
+        }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or InvalidOperationException)
+        {
+            return null;
+        }
+    }
+
     public async Task<Employee> UpdateProfileAsync(UpdateProfileRequest request)
     {
         await SendAsync<JsonElement>(
@@ -1410,7 +1441,8 @@ public class HttpEssApiService : IEssApiService
         Department = me.OrganizationUnit ?? string.Empty,
         ManagerName = me.ReportsTo ?? string.Empty,
         IsManager = (home?.PendingApprovals ?? 0) > 0,
-        JoinDate = DateTime.Today
+        JoinDate = DateTime.Today,
+        PhotoUrl = me.Image ?? me.PhotoUrl ?? me.PhotoUrlSnakeCase
     };
 
     private LeaveRequest MapLeaveRequest(FrogLeaveApplicationItem item)
@@ -1732,6 +1764,9 @@ public class HttpEssApiService : IEssApiService
         public string? Position { get; set; }
         public string? OrganizationUnit { get; set; }
         public string? ReportsTo { get; set; }
+        public string? Image { get; set; }
+        public string? PhotoUrl { get; set; }
+        [JsonPropertyName("photo_url")] public string? PhotoUrlSnakeCase { get; set; }
         public FrogMeAttendance? Attendance { get; set; }
     }
 

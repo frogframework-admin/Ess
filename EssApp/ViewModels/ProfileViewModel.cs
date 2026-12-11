@@ -15,6 +15,10 @@ public partial class ProfileViewModel : BaseViewModel
     private Employee? employee;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasEmployeePhoto), nameof(HasNoEmployeePhoto))]
+    private ImageSource? employeePhoto;
+
+    [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsViewing))]
     private bool isEditing;
 
@@ -22,7 +26,9 @@ public partial class ProfileViewModel : BaseViewModel
     [ObservableProperty] private string editAddress = string.Empty;
 
     public bool IsViewing => !IsEditing;
-    public string AppVersion => $"ESS Mobile versi {AppInfo.Current.VersionString}";
+    public bool HasEmployeePhoto => EmployeePhoto is not null;
+    public bool HasNoEmployeePhoto => EmployeePhoto is null;
+    public string AppVersion => $"ESS Mobile version {AppInfo.Current.VersionString}";
 
     public ProfileViewModel(IEssApiService api, IAuthService auth, IDialogService dialog) : base(dialog)
     {
@@ -34,6 +40,10 @@ public partial class ProfileViewModel : BaseViewModel
     public Task LoadAsync() => RunAsync(async () =>
     {
         Employee = await _api.GetProfileAsync();
+        EmployeePhoto = null;
+        var data = await _api.GetEmployeePhotoAsync(Employee.PhotoUrl);
+        if (data is { Length: > 0 })
+            EmployeePhoto = ImageSource.FromStream(() => new MemoryStream(data));
     });
 
     [RelayCommand]
@@ -65,7 +75,7 @@ public partial class ProfileViewModel : BaseViewModel
         var phone = EditPhone.Trim();
         if (!Regex.IsMatch(phone, @"^[0-9+\-\s]{8,20}$"))
         {
-            await Dialog.AlertAsync("Validasi", "Nomor telepon tidak valid.");
+            await Dialog.AlertAsync("Validation", "The phone number is invalid.");
             return;
         }
 
@@ -74,14 +84,14 @@ public partial class ProfileViewModel : BaseViewModel
             Employee = await _api.UpdateProfileAsync(new UpdateProfileRequest(phone, EditAddress.Trim()));
             _auth.UpdateCachedEmployee(Employee);
             IsEditing = false;
-            await Dialog.AlertAsync("Tersimpan", "Data kontak berhasil diperbarui.");
+            await Dialog.AlertAsync("Saved", "Contact information updated successfully.");
         });
     }
 
     [RelayCommand]
     private async Task LogoutAsync()
     {
-        if (!await Dialog.ConfirmAsync("Keluar", "Yakin ingin keluar dari aplikasi?", "Keluar", "Batal"))
+        if (!await Dialog.ConfirmAsync("Log Out", "Are you sure you want to log out?", "Log Out", "Cancel"))
             return;
 
         await _auth.LogoutAsync();

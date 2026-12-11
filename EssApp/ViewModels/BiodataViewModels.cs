@@ -33,7 +33,7 @@ public partial class BiodataListViewModel : BaseViewModel
     private async Task WithdrawAsync(BiodataChangeRequest? request)
     {
         if (request is null) return;
-        var ok = await Dialog.ConfirmAsync("Tarik pengajuan", "Tarik pengajuan perubahan biodata ini?", "Tarik", "Batal");
+        var ok = await Dialog.ConfirmAsync("Withdraw request", "Withdraw this personal data change request?", "Withdraw", "Cancel");
         if (!ok) return;
 
         await RunAsync(async () =>
@@ -101,25 +101,25 @@ public partial class NewBiodataViewModel : BaseViewModel
 
         if (!SelectedCategory.HasEditableFields)
         {
-            await Dialog.AlertAsync("Belum didukung",
-                "Kategori ini berupa daftar (mis. rekening bank) dan belum bisa diajukan lewat aplikasi. Hubungi HR atau gunakan portal web.");
+            await Dialog.AlertAsync("Not supported yet",
+                "This category is a list (e.g. bank account) and cannot yet be requested in the app. Contact HR or use the web portal.");
             return;
         }
 
         var changed = Fields.Where(f => f.IsChanged).ToList();
         if (changed.Count == 0)
         {
-            await Dialog.AlertAsync("Belum ada perubahan", "Isi minimal satu kolom dengan nilai yang berbeda dari data sekarang.");
+            await Dialog.AlertAsync("No changes yet", "Enter at least one value different from the current data.");
             return;
         }
         if (string.IsNullOrWhiteSpace(Reason))
         {
-            await Dialog.AlertAsync("Alasan wajib diisi", "Tuliskan alasan perubahan.");
+            await Dialog.AlertAsync("Reason required", "Enter the reason for the change.");
             return;
         }
         if (AttachmentRequired && Attachment is null)
         {
-            await Dialog.AlertAsync("Lampiran wajib", "Kategori ini memerlukan dokumen pendukung (KK, buku nikah, kartu NPWP, dll.).");
+            await Dialog.AlertAsync("Attachment required", "This category requires supporting documents (family card, marriage book, tax card, etc.).");
             return;
         }
 
@@ -132,7 +132,7 @@ public partial class NewBiodataViewModel : BaseViewModel
         await RunAsync(async () =>
         {
             await _api.SubmitBiodataChangeAsync(request);
-            await Dialog.AlertAsync("Terkirim", "Pengajuan perubahan biodata dikirim untuk disetujui HR. Data baru berlaku setelah disetujui.");
+            await Dialog.AlertAsync("Submitted", "The personal data change request was sent for HR approval. The new data takes effect after approval.");
             await Shell.Current.GoToAsync("..");
         });
     }

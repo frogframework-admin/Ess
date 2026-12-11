@@ -16,7 +16,7 @@ public class OvertimeRequest
     public DateTime? DecidedAt { get; set; }
 
     [JsonIgnore] public string DateText => Date.ToString("dddd, dd MMM yyyy");
-    [JsonIgnore] public string HoursText => $"{Hours:0.#} jam";
+    [JsonIgnore] public string HoursText => $"{Hours:0.#} hours";
     [JsonIgnore] public string StatusName => Status.ToDisplayName();
     [JsonIgnore] public bool CanCancel => Status == LeaveStatus.Pending;
     [JsonIgnore] public bool HasApproverNote => !string.IsNullOrWhiteSpace(ApproverNote);
@@ -28,9 +28,9 @@ public static class OvertimeDisplay
 {
     public static string ToDisplayName(this OvertimeDayType t) => t switch
     {
-        OvertimeDayType.Working => "Hari kerja",
-        OvertimeDayType.RestDay => "Hari istirahat / libur resmi",
-        OvertimeDayType.ShortestDayHoliday => "Libur resmi pada hari kerja terpendek (6 hari kerja)",
+        OvertimeDayType.Working => "Working day",
+        OvertimeDayType.RestDay => "Rest day / public holiday",
+        OvertimeDayType.ShortestDayHoliday => "Public holiday on the shortest working day (6-day workweek)",
         _ => t.ToString()
     };
 
@@ -53,7 +53,7 @@ public record NewOvertimeRequest(DateTime Date, decimal Hours, string Reason, Ov
 /// <summary>Pilihan durasi lembur pada form (kelipatan 0,5 jam).</summary>
 public record HourOption(decimal Hours)
 {
-    public override string ToString() => $"{Hours:0.#} jam";
+    public override string ToString() => $"{Hours:0.#} hours";
 }
 
 public enum CorrectionType { MissingIn, MissingOut, MissingBoth, WrongIn, WrongOut, WrongBoth }
@@ -62,12 +62,12 @@ public static class CorrectionDisplay
 {
     public static string ToDisplayName(this CorrectionType type) => type switch
     {
-        CorrectionType.MissingIn => "Lupa absen masuk",
-        CorrectionType.MissingOut => "Lupa absen pulang",
-        CorrectionType.MissingBoth => "Lupa absen masuk & pulang",
-        CorrectionType.WrongIn => "Jam masuk salah",
-        CorrectionType.WrongOut => "Jam pulang salah",
-        CorrectionType.WrongBoth => "Jam masuk & pulang salah",
+        CorrectionType.MissingIn => "Missing clock-in",
+        CorrectionType.MissingOut => "Missing clock-out",
+        CorrectionType.MissingBoth => "Missing clock-in and clock-out",
+        CorrectionType.WrongIn => "Incorrect clock-in time",
+        CorrectionType.WrongOut => "Incorrect clock-out time",
+        CorrectionType.WrongBoth => "Incorrect clock-in and clock-out times",
         _ => type.ToString()
     };
 
@@ -122,11 +122,11 @@ public class AttendanceCorrection
 
     [JsonIgnore]
     public string RecordedText =>
-        $"Tercatat: masuk {Format(RecordedCheckIn)} • pulang {Format(RecordedCheckOut)}";
+        $"Recorded: clock-in {Format(RecordedCheckIn)} • clock-out {Format(RecordedCheckOut)}";
 
     [JsonIgnore]
     public string RequestedText =>
-        $"Diajukan: masuk {Format(RequestedCheckIn)} • pulang {Format(RequestedCheckOut)}";
+        $"Requested: clock-in {Format(RequestedCheckIn)} • clock-out {Format(RequestedCheckOut)}";
 
     private static string Format(DateTime? time) => time?.ToString("HH:mm") ?? "—";
 }
@@ -188,7 +188,7 @@ public class ShiftSwap
     /// <summary>Saya pemohon dan masih bisa menarik.</summary>
     public bool CanWithdraw { get; set; }
 
-    [JsonIgnore] public string Heading => IsIncoming ? $"Permintaan dari {OtherName}" : $"Tukar dengan {OtherName}";
+    [JsonIgnore] public string Heading => IsIncoming ? $"Request from {OtherName}" : $"Swap with {OtherName}";
     [JsonIgnore] public string DateText => TargetSwapDate is { } t && t != SwapDate
         ? $"{SwapDate:dd MMM yyyy} ⇄ {t:dd MMM yyyy}" : SwapDate.ToString("dddd, dd MMM yyyy");
     [JsonIgnore] public string ShiftText => $"Shift: {RequesterShift ?? "—"} ⇄ {TargetShift ?? "—"}";

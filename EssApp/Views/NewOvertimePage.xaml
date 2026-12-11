@@ -4,13 +4,13 @@
              xmlns:vm="clr-namespace:EssApp.ViewModels"
              x:Class="EssApp.Views.NewOvertimePage"
              x:DataType="vm:NewOvertimeViewModel"
-             Title="Ajukan Lembur">
+             Title="Request Overtime">
 
     <ScrollView>
         <VerticalStackLayout Padding="16" Spacing="18">
 
             <VerticalStackLayout Spacing="6">
-                <Label Text="Tanggal Lembur" Style="{StaticResource FieldLabel}" />
+                <Label Text="Overtime Date" Style="{StaticResource FieldLabel}" />
                 <Border Style="{StaticResource InputBorder}">
                     <DatePicker Date="{Binding Date}" MinimumDate="{Binding MinDate}"
                                 MaximumDate="{Binding MaxDate}" Format="dd MMM yyyy" />
@@ -18,9 +18,9 @@
             </VerticalStackLayout>
 
             <VerticalStackLayout Spacing="6">
-                <Label Text="Jenis Hari" Style="{StaticResource FieldLabel}" />
+                <Label Text="Day Type" Style="{StaticResource FieldLabel}" />
                 <Border Style="{StaticResource InputBorder}">
-                    <Picker Title="Pilih jenis hari"
+                    <Picker Title="Select day type"
                             ItemsSource="{Binding DayTypes}"
                             SelectedItem="{Binding SelectedDayType}" />
                 </Border>
@@ -29,21 +29,21 @@
             <VerticalStackLayout Spacing="6">
                 <Label Text="Durasi" Style="{StaticResource FieldLabel}" />
                 <Border Style="{StaticResource InputBorder}">
-                    <Picker Title="Pilih durasi"
+                    <Picker Title="Select duration"
                             ItemsSource="{Binding HourOptions}"
                             SelectedItem="{Binding SelectedHours}" />
                 </Border>
             </VerticalStackLayout>
 
             <VerticalStackLayout Spacing="6">
-                <Label Text="Alasan" Style="{StaticResource FieldLabel}" />
+                <Label Text="Reason" Style="{StaticResource FieldLabel}" />
                 <Border Style="{StaticResource InputBorder}" Padding="10,4">
-                    <Editor Text="{Binding Reason}" Placeholder="Pekerjaan yang diselesaikan"
+                    <Editor Text="{Binding Reason}" Placeholder="Work completed"
                             HeightRequest="120" MaxLength="500" />
                 </Border>
             </VerticalStackLayout>
 
-            <Button Text="Kirim Pengajuan" Command="{Binding SubmitCommand}" />
+            <Button Text="Submit Request" Command="{Binding SubmitCommand}" />
             <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
         </VerticalStackLayout>
     </ScrollView>

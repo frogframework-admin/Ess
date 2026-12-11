@@ -15,19 +15,19 @@ public static class GoalDisplay
 
     public static string ToStatusName(string? status) => status switch
     {
-        "Draft" => "Draf",
-        "Active" => "Berjalan",
-        "Achieved" => "Tercapai",
-        "Missed" => "Tidak tercapai",
-        "Cancelled" => "Dibatalkan",
+        "Draft" => "Draft",
+        "Active" => "In progress",
+        "Achieved" => "Achieved",
+        "Missed" => "Missed",
+        "Cancelled" => "Cancelled",
         _ => status ?? string.Empty
     };
 
     public static string ToConfidenceName(string? confidence) => confidence switch
     {
-        "On track" => "Sesuai rencana",
-        "At risk" => "Berisiko",
-        "Off track" => "Menyimpang",
+        "On track" => "On track",
+        "At risk" => "At risk",
+        "Off track" => "Off track",
         _ => confidence ?? string.Empty
     };
 }
@@ -50,7 +50,7 @@ public class GoalKeyResult
     public bool IsMilestone => Direction == "Milestone";
     public double ProgressFraction => (double)Math.Clamp(Progress, 0m, 100m) / 100d;
     public string ProgressText => $"{Progress:0.#}%";
-    public string WeightText => $"Bobot {Weight:0.#}%";
+    public string WeightText => $"Weight {Weight:0.#}%";
     public string ConfidenceName => GoalDisplay.ToConfidenceName(Confidence);
     public bool HasLatestUpdate => !string.IsNullOrWhiteSpace(LatestUpdate);
 
@@ -58,9 +58,9 @@ public class GoalKeyResult
     {
         get
         {
-            if (IsMilestone) return IsDone ? "Tonggak tercapai" : "Tonggak belum tercapai";
+            if (IsMilestone) return IsDone ? "Milestone reached" : "Milestone not reached";
             var unit = string.IsNullOrWhiteSpace(Unit) ? string.Empty : " " + Unit;
-            return $"{CurrentValue:0.##}{unit} dari target {TargetValue:0.##}{unit} (mulai {StartValue:0.##}{unit})";
+            return $"{CurrentValue:0.##}{unit} of target {TargetValue:0.##}{unit} (start {StartValue:0.##}{unit})";
         }
     }
 }
@@ -88,12 +88,12 @@ public partial class Goal : ObservableObject
     public double ProgressFraction => (double)Math.Clamp(Progress, 0m, 100m) / 100d;
     public string ProgressText => $"{Progress:0.#}%";
     public string StatusName => GoalDisplay.ToStatusName(Status);
-    public string LevelName => Level switch { "Company" => "Perusahaan", "Department" => "Departemen", "Individual" => "Individu", _ => Level };
+    public string LevelName => Level switch { "Company" => "Company", "Department" => "Department", "Individual" => "Individual", _ => Level };
     public string Subtitle => $"{Period} · {LevelName} · {StatusName}";
     public string DateRangeText => StartDate is { } s && EndDate is { } e ? $"{s:dd MMM yyyy} – {e:dd MMM yyyy}" : string.Empty;
     public bool HasDescription => !string.IsNullOrWhiteSpace(Description);
     public bool HasParent => !string.IsNullOrWhiteSpace(ParentTitle);
-    public string ParentText => $"Selaras dengan: {ParentTitle}";
+    public string ParentText => $"Aligned with: {ParentTitle}";
     public bool ShowOwner => !IsMine;
 }
 

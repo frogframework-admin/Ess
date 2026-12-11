@@ -5,10 +5,10 @@
              xmlns:models="clr-namespace:EssApp.Models"
              x:Class="EssApp.Views.BiodataListPage"
              x:DataType="vm:BiodataListViewModel"
-             Title="Perubahan Biodata">
+             Title="Personal Data Changes">
 
     <Grid RowDefinitions="Auto,*" Padding="16" RowSpacing="14">
-        <Button Text="+ Ajukan Perubahan" Command="{Binding NewCommand}" />
+        <Button Text="+ Request Change" Command="{Binding NewCommand}" />
 
         <RefreshView Grid.Row="1" IsRefreshing="{Binding IsRefreshing}" Command="{Binding RefreshCommand}">
             <CollectionView ItemsSource="{Binding Items}" SelectionMode="None">
@@ -16,7 +16,7 @@
                     <LinearItemsLayout Orientation="Vertical" ItemSpacing="10" />
                 </CollectionView.ItemsLayout>
                 <CollectionView.EmptyView>
-                    <Label Text="Belum ada pengajuan perubahan biodata." Style="{StaticResource CaptionLabel}"
+                    <Label Text="No personal data change requests yet." Style="{StaticResource CaptionLabel}"
                            HorizontalOptions="Center" Margin="0,24" />
                 </CollectionView.EmptyView>
                 <CollectionView.ItemTemplate>
@@ -27,8 +27,8 @@
                                 <Label Text="{Binding StatusName}" FontAttributes="Bold" />
                                 <Label Text="{Binding CreatedText}" Style="{StaticResource CaptionLabel}" />
                                 <Label Text="{Binding ChangesText}" />
-                                <Label Text="{Binding Reason, StringFormat='Alasan: {0}'}" Style="{StaticResource CaptionLabel}" />
-                                <Button Text="Tarik Pengajuan" Style="{StaticResource SecondaryButton}"
+                                <Label Text="{Binding Reason, StringFormat='Reason: {0}'}" Style="{StaticResource CaptionLabel}" />
+                                <Button Text="Withdraw Request" Style="{StaticResource SecondaryButton}"
                                         IsVisible="{Binding CanWithdraw}"
                                         Command="{Binding Source={RelativeSource AncestorType={x:Type vm:BiodataListViewModel}}, Path=WithdrawCommand}"
                                         CommandParameter="{Binding .}" />

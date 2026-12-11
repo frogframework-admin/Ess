@@ -4,13 +4,13 @@
              xmlns:vm="clr-namespace:EssApp.ViewModels"
              x:Class="EssApp.Views.NewCorrectionPage"
              x:DataType="vm:NewCorrectionViewModel"
-             Title="Koreksi Absensi">
+             Title="Attendance Correction">
 
     <ScrollView>
         <VerticalStackLayout Padding="16" Spacing="18">
 
             <VerticalStackLayout Spacing="6">
-                <Label Text="Tanggal Absensi" Style="{StaticResource FieldLabel}" />
+                <Label Text="Attendance Date" Style="{StaticResource FieldLabel}" />
                 <Border Style="{StaticResource InputBorder}">
                     <DatePicker Date="{Binding Date}" MinimumDate="{Binding MinDate}"
                                 MaximumDate="{Binding MaxDate}" Format="dd MMM yyyy" />
@@ -18,9 +18,9 @@
             </VerticalStackLayout>
 
             <VerticalStackLayout Spacing="6">
-                <Label Text="Jenis Koreksi" Style="{StaticResource FieldLabel}" />
+                <Label Text="Correction Type" Style="{StaticResource FieldLabel}" />
                 <Border Style="{StaticResource InputBorder}">
-                    <Picker Title="Pilih jenis koreksi"
+                    <Picker Title="Select correction type"
                             ItemsSource="{Binding Types}"
                             SelectedItem="{Binding SelectedType}" />
                 </Border>
@@ -28,13 +28,13 @@
 
             <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
                 <VerticalStackLayout Spacing="6" IsVisible="{Binding ShowCheckIn}">
-                    <Label Text="Jam Masuk Benar" Style="{StaticResource FieldLabel}" />
+                    <Label Text="Correct Clock-in Time" Style="{StaticResource FieldLabel}" />
                     <Border Style="{StaticResource InputBorder}">
                         <TimePicker Time="{Binding CheckIn}" Format="HH:mm" />
                     </Border>
                 </VerticalStackLayout>
                 <VerticalStackLayout Grid.Column="1" Spacing="6" IsVisible="{Binding ShowCheckOut}">
-                    <Label Text="Jam Pulang Benar" Style="{StaticResource FieldLabel}" />
+                    <Label Text="Correct Clock-out Time" Style="{StaticResource FieldLabel}" />
                     <Border Style="{StaticResource InputBorder}">
                         <TimePicker Time="{Binding CheckOut}" Format="HH:mm" />
                     </Border>
@@ -42,29 +42,29 @@
             </Grid>
 
             <VerticalStackLayout Spacing="6">
-                <Label Text="Alasan" Style="{StaticResource FieldLabel}" />
+                <Label Text="Reason" Style="{StaticResource FieldLabel}" />
                 <Border Style="{StaticResource InputBorder}" Padding="10,4">
-                    <Editor Text="{Binding Reason}" Placeholder="Jelaskan penyebab koreksi"
+                    <Editor Text="{Binding Reason}" Placeholder="Explain the reason for the correction"
                             HeightRequest="120" MaxLength="500" />
                 </Border>
             </VerticalStackLayout>
 
             <VerticalStackLayout Spacing="6">
-                <Label Text="Lampiran (opsional, mis. surat tugas)" Style="{StaticResource FieldLabel}" />
+                <Label Text="Attachment (optional, e.g. assignment letter)" Style="{StaticResource FieldLabel}" />
                 <Grid ColumnDefinitions="*,*" ColumnSpacing="10" IsVisible="{Binding HasNoAttachment}">
-                    <Button Text="Pilih Foto" Style="{StaticResource SecondaryButton}" HeightRequest="42"
+                    <Button Text="Choose Photo" Style="{StaticResource SecondaryButton}" HeightRequest="42"
                             Command="{Binding PickPhotoCommand}" />
-                    <Button Grid.Column="1" Text="Pilih PDF" Style="{StaticResource SecondaryButton}" HeightRequest="42"
+                    <Button Grid.Column="1" Text="Choose PDF" Style="{StaticResource SecondaryButton}" HeightRequest="42"
                             Command="{Binding PickPdfCommand}" />
                 </Grid>
                 <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding HasAttachment}">
                     <Label Text="{Binding AttachmentText}" VerticalOptions="Center" LineBreakMode="MiddleTruncation" />
-                    <Button Grid.Column="1" Text="Hapus" Style="{StaticResource DangerButton}" HeightRequest="38"
+                    <Button Grid.Column="1" Text="Remove" Style="{StaticResource DangerButton}" HeightRequest="38"
                             Command="{Binding RemoveAttachmentCommand}" />
                 </Grid>
             </VerticalStackLayout>
 
-            <Button Text="Kirim Pengajuan" Command="{Binding SubmitCommand}" />
+            <Button Text="Submit Request" Command="{Binding SubmitCommand}" />
             <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
         </VerticalStackLayout>
     </ScrollView>

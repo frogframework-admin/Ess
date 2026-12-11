@@ -12,7 +12,7 @@
             <Label Text="{Binding KeyResult.MeasureText}" Style="{StaticResource CaptionLabel}" />
 
             <VerticalStackLayout Spacing="6" IsVisible="{Binding IsNumeric}">
-                <Label Text="Nilai saat ini" Style="{StaticResource FieldLabel}" />
+                <Label Text="Current value" Style="{StaticResource FieldLabel}" />
                 <Border Style="{StaticResource InputBorder}">
                     <Entry Text="{Binding ValueText}" Keyboard="Numeric" />
                 </Border>
@@ -20,24 +20,24 @@
 
             <HorizontalStackLayout Spacing="10" IsVisible="{Binding IsMilestone}">
                 <Switch IsToggled="{Binding IsDone}" VerticalOptions="Center" />
-                <Label Text="Tonggak tercapai" VerticalOptions="Center" />
+                <Label Text="Milestone reached" VerticalOptions="Center" />
             </HorizontalStackLayout>
 
             <VerticalStackLayout Spacing="6">
-                <Label Text="Keyakinan" Style="{StaticResource FieldLabel}" />
+                <Label Text="Confidence" Style="{StaticResource FieldLabel}" />
                 <Border Style="{StaticResource InputBorder}">
                     <Picker ItemsSource="{Binding Confidences}" SelectedItem="{Binding SelectedConfidence}" />
                 </Border>
             </VerticalStackLayout>
 
             <VerticalStackLayout Spacing="6">
-                <Label Text="Catatan update" Style="{StaticResource FieldLabel}" />
+                <Label Text="Update notes" Style="{StaticResource FieldLabel}" />
                 <Border Style="{StaticResource InputBorder}" Padding="10,4">
-                    <Editor Text="{Binding LatestUpdate}" Placeholder="Apa kemajuan atau hambatannya?" HeightRequest="90" MaxLength="200" />
+                    <Editor Text="{Binding LatestUpdate}" Placeholder="What progress or obstacles are there?" HeightRequest="90" MaxLength="200" />
                 </Border>
             </VerticalStackLayout>
 
-            <Button Text="Simpan Check-in" Command="{Binding SaveCommand}" />
+            <Button Text="Save Check-in" Command="{Binding SaveCommand}" />
             <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
         </VerticalStackLayout>
     </ScrollView>

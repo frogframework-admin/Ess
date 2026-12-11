@@ -8,11 +8,11 @@ public static class AttachmentPicker
     public const int MaxBytes = 5 * 1024 * 1024;
 
     public static Task<ReceiptFile?> PickPhotoAsync(IDialogService dialog) =>
-        PickAsync(dialog, () => MediaPicker.Default.PickPhotoAsync(new MediaPickerOptions { Title = "Pilih foto lampiran" }));
+        PickAsync(dialog, () => MediaPicker.Default.PickPhotoAsync(new MediaPickerOptions { Title = "Choose attachment photo" }));
 
     public static Task<ReceiptFile?> PickPdfAsync(IDialogService dialog) =>
         PickAsync(dialog, () => FilePicker.Default.PickAsync(
-            new PickOptions { PickerTitle = "Pilih lampiran (PDF)", FileTypes = FilePickerFileType.Pdf }));
+            new PickOptions { PickerTitle = "Choose attachment (PDF)", FileTypes = FilePickerFileType.Pdf }));
 
     private static async Task<ReceiptFile?> PickAsync(IDialogService dialog, Func<Task<FileResult?>> picker)
     {
@@ -26,7 +26,7 @@ public static class AttachmentPicker
             await stream.CopyToAsync(ms);
             if (ms.Length > MaxBytes)
             {
-                await dialog.AlertAsync("File terlalu besar", "Ukuran lampiran maksimal 5 MB.");
+                await dialog.AlertAsync("File too large", "Attachments can be at most 5 MB.");
                 return null;
             }
 
@@ -42,15 +42,15 @@ public static class AttachmentPicker
         }
         catch (FeatureNotSupportedException)
         {
-            await dialog.AlertAsync("Tidak didukung", "Fitur ini tidak tersedia di perangkat Anda.");
+            await dialog.AlertAsync("Not supported", "This feature isn't available on your device.");
         }
         catch (PermissionException)
         {
-            await dialog.AlertAsync("Izin ditolak", "Aplikasi tidak memiliki izin untuk mengakses file.");
+            await dialog.AlertAsync("Permission denied", "The app doesn't have permission to access files.");
         }
         catch (Exception ex)
         {
-            await dialog.AlertAsync("Gagal memilih file", ex.Message);
+            await dialog.AlertAsync("Couldn't select file", ex.Message);
         }
         return null;
     }

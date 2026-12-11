@@ -11,7 +11,7 @@
         <ScrollView>
             <VerticalStackLayout Padding="16" Spacing="16">
 
-                <!-- Pemohon -->
+                <!-- Requester -->
                 <Border Style="{StaticResource Card}">
                     <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="12">
                         <Border Grid.RowSpan="2" WidthRequest="52" HeightRequest="52"
@@ -38,7 +38,7 @@
                     </Grid>
                 </Border>
 
-                <!-- Rincian cuti -->
+                <!-- Leave details -->
                 <Border Style="{StaticResource Card}">
                     <Grid ColumnDefinitions="110,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" RowSpacing="10">
                         <Label Text="Type" Style="{StaticResource FieldLabel}" />
@@ -55,7 +55,7 @@
                     </Grid>
                 </Border>
 
-                <!-- Saldo -->
+                <!-- Balance -->
                 <Border Style="{StaticResource Card}" BackgroundColor="{StaticResource PrimaryLight}"
                         StrokeThickness="0" Padding="14,12">
                     <Border.Triggers>
@@ -66,7 +66,7 @@
                     <Label Text="{Binding BalanceText}" TextColor="{StaticResource Primary}" />
                 </Border>
 
-                <!-- Rekan tim yang cuti di tanggal sama -->
+                <!-- Team members on leave on the same dates -->
                 <Border Style="{StaticResource Card}" IsVisible="{Binding HasConflicts}"
                         Stroke="{StaticResource Warning}">
                     <VerticalStackLayout Spacing="10">
@@ -88,7 +88,7 @@
                     </VerticalStackLayout>
                 </Border>
 
-                <!-- Catatan atasan (yang sudah diputuskan) -->
+                <!-- Manager note (decision made) -->
                 <Border Style="{StaticResource Card}" IsVisible="{Binding Request.HasApproverNote}">
                     <VerticalStackLayout Spacing="4">
                         <Label Text="Manager note" Style="{StaticResource FieldLabel}" />
@@ -96,7 +96,7 @@
                     </VerticalStackLayout>
                 </Border>
 
-                <!-- Keputusan -->
+                <!-- Decision -->
                 <VerticalStackLayout Spacing="12" IsVisible="{Binding CanDecide}">
                     <VerticalStackLayout Spacing="6">
                         <Label Text="Note (required when rejecting)" Style="{StaticResource FieldLabel}" />

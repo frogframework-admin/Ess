@@ -33,8 +33,8 @@ public partial class OvertimeListViewModel : BaseViewModel
     private async Task CancelRequestAsync(OvertimeRequest? request)
     {
         if (request is null) return;
-        var ok = await Dialog.ConfirmAsync("Batalkan pengajuan",
-            $"Batalkan lembur tanggal {request.Date:dd MMM yyyy}?", "Batalkan", "Tidak");
+        var ok = await Dialog.ConfirmAsync("Cancel request",
+            $"Cancel overtime for {request.Date:dd MMM yyyy}?", "Cancel", "No");
         if (!ok) return;
 
         await RunAsync(async () =>
@@ -76,17 +76,17 @@ public partial class NewOvertimeViewModel : BaseViewModel
     {
         if (Date is not { } d || d.Date > DateTime.Today)
         {
-            await Dialog.AlertAsync("Validasi", "Pilih tanggal lembur (tidak boleh mendatang).");
+            await Dialog.AlertAsync("Validation", "Select an overtime date (cannot be in the future).");
             return;
         }
         if (SelectedHours is null)
         {
-            await Dialog.AlertAsync("Validasi", "Pilih durasi lembur.");
+            await Dialog.AlertAsync("Validation", "Select the overtime duration.");
             return;
         }
         if (Reason.Trim().Length < 5)
         {
-            await Dialog.AlertAsync("Validasi", "Alasan minimal 5 karakter.");
+            await Dialog.AlertAsync("Validation", "Reason must be at least 5 characters.");
             return;
         }
 
@@ -94,7 +94,7 @@ public partial class NewOvertimeViewModel : BaseViewModel
         {
             await _api.SubmitOvertimeRequestAsync(new NewOvertimeRequest(d.Date, SelectedHours.Hours, Reason.Trim(),
                 SelectedDayType?.Type ?? OvertimeDayType.Working));
-            await Dialog.AlertAsync("Pengajuan terkirim", "Pengajuan lembur Anda menunggu persetujuan atasan.");
+            await Dialog.AlertAsync("Request submitted", "Your overtime request is awaiting manager approval.");
             Reason = string.Empty;
             await Shell.Current.GoToAsync("..");
         });

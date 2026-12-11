@@ -1,40 +1,40 @@
 # ESS Mobile — Employee Self Service (.NET MAUI)
 
-Aplikasi Employee Self Service lintas platform (Android, iOS, Windows) berbasis **.NET 10 MAUI** dengan pola **MVVM** (CommunityToolkit.Mvvm). Backend resminya adalah **FrogFramework** ([frogframe](https://github.com/frogframework-admin/frogframe)), API **ESS v1** (`/api/auth/*` dan `/api/ess/v1/*`).
+A cross-platform Employee Self Service app for Android, iOS, and Windows, built with **.NET 10 MAUI** and the **MVVM** pattern (CommunityToolkit.Mvvm). The official backend is **FrogFramework** ([frogframe](https://github.com/frogframework-admin/frogframe)), using the **ESS v1** API (`/api/auth/*` and `/api/ess/v1/*`).
 
-> Panduan API sisi server: `docs/guides/ess-mobile-api.md` di repo frogframe.
-> Daftar fitur yang belum didukung backend: [`docs/backend-endpoint-gap.md`](../docs/backend-endpoint-gap.md).
+> Server-side API guide: `docs/guides/ess-mobile-api.md` in the frogframe repository.
+> Features not yet supported by the backend: [`docs/backend-endpoint-gap.md`](../docs/backend-endpoint-gap.md).
 
-## Status fitur
+## Feature status
 
-Dua mode berjalan lewat `AppSettings.UseMockApi`:
+The app supports two modes, controlled by `AppSettings.UseMockApi`:
 
-- **Mock** (`true`): semua fitur berjalan dengan data contoh di memori, tanpa server.
-- **HTTP** (`false`): terhubung ke backend FrogFrame. Beberapa fitur belum punya endpoint (lihat kolom Backend).
+- **Mock** (`true`): all features run with sample data in memory, without a server.
+- **HTTP** (`false`): connects to the FrogFrame backend. Some features do not yet have endpoints (see the Backend column).
 
-| Modul | Fungsi | Backend FrogFrame (mode HTTP) |
+| Module | Functionality | FrogFrame backend (HTTP mode) |
 |---|---|---|
-| **Login** | NIK/email + password, token di SecureStorage, auto-login | ✅ `POST /api/auth/login` + `POST /api/auth/refresh` (sesi diperpanjang otomatis, lihat Sesi & refresh token) |
-| **Beranda** | Status absensi hari ini, sisa cuti, pengajuan menunggu, gaji bersih terakhir | ✅ `GET /api/ess/v1/home` |
-| **Absensi** | Clock-in/out dengan GPS, riwayat per bulan | ✅ `POST /attendance/punches`, `GET /attendance` |
-| **Cuti** | Saldo, riwayat, ajukan, batalkan | ✅ `/leave/types`, `/leave/applications`, `/withdraw` |
-| **Persetujuan Tim** *(atasan)* | Setujui/tolak cuti dan klaim bawahan | ✅ `LeaveApplication` dan `ExpenseClaim`; jenis dokumen lain di inbox belum ditampilkan. Riwayat persetujuan tidak tersedia |
-| **Klaim Reimbursement** | Ajukan klaim + bukti, daftar, detail, batalkan, persetujuan atasan | ✅ `/expense-claims/*` (perlu backend dengan endpoint klaim). Kartu plafon tahunan tidak tampil: server hanya punya batas per item |
-| **Lembur** | Ajukan lembur (tanggal, durasi 0,5–12 jam, alasan), daftar, batalkan | ✅ `/overtime`. Jenis hari dikirim; proyek belum (tidak ada pencarian proyek di API); persetujuan atasan lewat tab **Lainnya** di Persetujuan Tim |
-| **Koreksi Absensi** | Ajukan koreksi (lupa absen atau jam salah), daftar dengan jam tercatat vs diajukan, batalkan | ✅ `/attendance/corrections` dengan lampiran foto/PDF (maks 5 MB, `POST /files/AttendanceCorrection/attachment`); persetujuan lewat tab **Lainnya** |
-| **Tukar Shift** | Ajukan ke rekan (kode karyawan), terima/tolak permintaan rekan, tarik permintaan | ✅ `/shift-swaps`. Rekan dipilih dengan mengetik kode karyawan (belum ada pencarian karyawan di API). Keputusan atasan lewat tab **Lainnya** |
-| **Pengumuman** | Daftar di Beranda, tombol "Saya sudah baca" untuk pengumuman wajib | ✅ `/announcements` (perlu backend dengan endpoint ini) |
-| **Foto bukti absen** | Bila HR menyalakan `ess_require_photo`, kamera dibuka sebelum absen; foto dikompres ≤ 900 KB dan diunggah setelah absen tercatat | ✅ `POST /attendance/punches/{id}/photo`. Server belum memaksa foto (hanya mengumumkan kebijakan); pemaksaan ada di aplikasi |
-| **Slip Gaji** | Daftar, rincian komponen, unduh/bagikan PDF | ✅ `GET /payslips`, `/payslips/{name}`, PDF dari `pdfUrl` (`/api/print/Payslip/{name}/pdf`; pastikan endpoint cetak menerima token Bearer ESS) |
-| **Sasaran (OKR)** | Sasaran saya, tim langsung, dan perusahaan; detail dengan key result dan progres; check-in nilai, tonggak, keyakinan, dan catatan pada sasaran sendiri | ✅ `GET /goals?scope=`, `GET /goals/{name}`, `PUT /goals/{name}/key-results/{index}` (progres dihitung server). Membuat sasaran dan mengubah bobot tetap di web |
-| **Feedback 360** | Isi penilaian sebagai penilai (skor 1–5, komentar, simpan draf, kirim) dan lihat hasil sendiri setelah siklus ditutup | ✅ `GET /feedback/requests`, `GET/PUT /feedback/requests/{name}`, `GET /feedback/results` |
-| **Perubahan Biodata** | Ajukan perubahan kolom tunggal (kontak, alamat, status kawin/PTKP, NIK/NPWP/BPJS) dengan alasan dan lampiran; tarik pengajuan | ✅ `GET /profile/biodata`, `GET/POST /profile/change-requests`, `…/withdraw`, `POST /files/BiodataChangeRequest/attachment`. Kolom tabel (rekening, tanggungan, kontak darurat, dokumen identitas) belum bisa diedit |
-| **Jadwal Kerja** | Jadwal bulanan, preferensi shift (lebih suka / dihindari / tidak bisa) | ✅ `GET /schedules?month=`, `GET/POST /shift-preferences`. Pilihan jenis shift belum ada (preferensi berlaku untuk semua shift); preferensi tidak bisa dihapus dari aplikasi |
-| **Anti-curang absen** | Mengirim akurasi GPS, penanda GPS palsu, dan tebakan ponsel root/jailbreak | ✅ Server menolak GPS palsu (bawaan), menandai lompatan lokasi mustahil dan ponsel root (bisa diubah jadi menolak di HR Settings). Deteksi root hanya tebakan |
-| **Persetujuan Tim** | Tab Cuti, Klaim, **Lainnya** (lembur, koreksi, tukar shift, dll.) dengan Menunggu dan Riwayat | ✅ `/approvals`, `/approvals/history`. Riwayat = permintaan yang baru diputuskan oleh peran Anda, bukan audit tindakan pribadi |
-| **Notifikasi** | Pusat notifikasi in-app + push FCM/APNs | ✅ in-app lewat `/notifications/*`; token perangkat terdaftar lewat `/devices`. Push ke HP baru sampai setelah server memasang pengirim FCM/APNs |
-| **Pengumuman** | Pengumuman di Beranda | ❌ Belum ada endpoint ESS (doctype `Announcement` sudah ada di backend) |
-| **Profil** | Data kepegawaian; ubah telepon & alamat | ✅ `/me`; perubahan lewat `POST /profile/change-requests` (menunggu persetujuan HR, tidak langsung berubah) |
+| **Login** | Employee ID/email and password, token stored in SecureStorage, automatic sign-in | ✅ `POST /api/auth/login` + `POST /api/auth/refresh` (sessions refresh automatically; see Sessions & refresh tokens) |
+| **Home** | Today's attendance status, remaining leave, pending requests, latest net pay | ✅ `GET /api/ess/v1/home` |
+| **Attendance** | Clock in/out with GPS, monthly history | ✅ `POST /attendance/punches`, `GET /attendance` |
+| **Leave** | Balances, history, request, cancel | ✅ `/leave/types`, `/leave/applications`, `/withdraw` |
+| **Team Approvals** *(manager)* | Approve or reject team members' leave and claims | ✅ `LeaveApplication` and `ExpenseClaim`; other document types are not shown in the inbox. Approval history is unavailable |
+| **Expense Claims** | Submit claims with receipts, list and view details, cancel, manager approval | ✅ `/expense-claims/*` (requires claim endpoints on the backend). Annual limit cards are not shown because the server only supports per-item limits |
+| **Overtime** | Request overtime (date, 0.5–12 hours, reason), list, cancel | ✅ `/overtime`. Day type is sent; project is not supported (the API has no project search); manager approval is under the **Other** tab in Team Approvals |
+| **Attendance Corrections** | Request a correction (missed or incorrect clock-in/out), view recorded and requested times, cancel | ✅ `/attendance/corrections` with photo/PDF attachments (max. 5 MB, `POST /files/AttendanceCorrection/attachment`); approval is under the **Other** tab |
+| **Shift Swap** | Request a swap with a coworker (employee ID), accept or reject coworker requests, withdraw requests | ✅ `/shift-swaps`. Coworkers are selected by entering an employee ID (the API has no employee search). Manager decisions are under the **Other** tab |
+| **Announcements** | View announcements on Home; acknowledge required announcements | ✅ `/announcements` (requires this endpoint on the backend) |
+| **Attendance photo** | When HR enables `ess_require_photo`, the camera opens before clock-in; the photo is compressed to ≤ 900 KB and uploaded after the punch is recorded | ✅ `POST /attendance/punches/{id}/photo`. The server does not enforce photos yet (it only reports the policy); enforcement is handled by the app |
+| **Payslips** | List, view itemized details, download/share PDFs | ✅ `GET /payslips`, `/payslips/{name}`, PDF from `pdfUrl` (`/api/print/Payslip/{name}/pdf`; ensure the print endpoint accepts the ESS Bearer token) |
+| **Goals (OKR)** | View personal, direct-team, and company goals; view key results and progress; check in values, milestones, confidence, and notes for personal goals | ✅ `GET /goals?scope=`, `GET /goals/{name}`, `PUT /goals/{name}/key-results/{index}` (progress is calculated by the server). Create goals and change weights on the web |
+| **360 Feedback** | Complete evaluations as a reviewer (scores 1–5, comments, save draft, submit) and view personal results after the cycle closes | ✅ `GET /feedback/requests`, `GET/PUT /feedback/requests/{name}`, `GET /feedback/results` |
+| **Personal Data Changes** | Request changes to individual fields (contact, address, marital status/tax status, national ID/tax ID/insurance numbers) with a reason and attachment; withdraw requests | ✅ `GET /profile/biodata`, `GET/POST /profile/change-requests`, `…/withdraw`, `POST /files/BiodataChangeRequest/attachment`. Table fields (bank accounts, dependents, emergency contacts, identity documents) cannot yet be edited |
+| **Work Schedule** | Monthly schedule and shift preferences (preferred / avoid / unavailable) | ✅ `GET /schedules?month=`, `GET/POST /shift-preferences`. Shift types are not available (preferences apply to all shifts); preferences cannot be deleted in the app |
+| **Attendance anti-fraud** | Send GPS accuracy, mock-GPS indicator, and root/jailbreak detection signal | ✅ The server rejects mock GPS by default and flags impossible location jumps and rooted phones (HR Settings can change this to rejection). Root detection is only an estimate |
+| **Team Approvals** | Leave, Claims, and **Other** tabs (overtime, corrections, shift swaps, etc.) with Pending and History views | ✅ `/approvals`, `/approvals/history`. History contains requests recently decided by your role; it is not an audit log of your personal actions |
+| **Notifications** | In-app notification center and FCM/APNs push | ✅ In-app notifications use `/notifications/*`; device tokens are registered through `/devices`. Push reaches devices only after the server configures an FCM/APNs sender |
+| **Announcements** | View announcements on Home | ❌ No ESS endpoint yet (the `Announcement` doctype already exists on the backend) |
+| **Profile** | Employment information; update phone and address | ✅ `/me`; changes use `POST /profile/change-requests` (pending HR approval; not applied immediately) |
 
 ## Menjalankan
 

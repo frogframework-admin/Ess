@@ -11,6 +11,7 @@
             </ResourceDictionary.MergedDictionaries>
 
             <conv:InvertedBoolConverter x:Key="InvertedBool" />
+            <conv:MaskedAmountConverter x:Key="MaskedAmount" />
             <conv:LeaveStatusToColorConverter x:Key="StatusFg" />
             <conv:LeaveStatusToColorConverter x:Key="StatusBg" IsBackground="True" />
         </ResourceDictionary>

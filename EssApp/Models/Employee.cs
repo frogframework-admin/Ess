@@ -37,7 +37,7 @@ public class Employee
             var months = (today.Year - JoinDate.Year) * 12 + today.Month - JoinDate.Month;
             if (today.Day < JoinDate.Day) months--;
             months = Math.Max(0, months);
-            return $"{months / 12} tahun {months % 12} bulan";
+            return $"{months / 12} yr {months % 12} mo";
         }
     }
 }

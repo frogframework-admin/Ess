@@ -5,7 +5,7 @@
              xmlns:models="clr-namespace:EssApp.Models"
              x:Class="EssApp.Views.FeedbackResultPage"
              x:DataType="vm:FeedbackResultViewModel"
-             Title="Hasil Feedback">
+             Title="Feedback Results">
 
     <ScrollView>
         <VerticalStackLayout Padding="16" Spacing="14">
@@ -13,7 +13,7 @@
             <Label Text="{Binding Result.ClosedText}" Style="{StaticResource CaptionLabel}" />
             <Label Text="{Binding Result.ResponsesText}" Style="{StaticResource CaptionLabel}" />
             <Label Text="{Binding Result.OverallText}" FontAttributes="Bold" />
-            <Label Text="Jawaban digabung dengan penilai lain dan tidak ditampilkan dengan nama, kecuali diri sendiri dan atasan."
+            <Label Text="Responses are combined with those from other reviewers and are anonymous, except to you and your manager."
                    Style="{StaticResource CaptionLabel}" />
 
             <VerticalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding Result.Questions}">
@@ -32,11 +32,11 @@
             </VerticalStackLayout>
 
             <VerticalStackLayout Spacing="4" IsVisible="{Binding Result.HasNotes}">
-                <Label Text="Catatan" Style="{StaticResource FieldLabel}" />
+                <Label Text="Notes" Style="{StaticResource FieldLabel}" />
                 <Label Text="{Binding Result.Notes}" />
             </VerticalStackLayout>
             <VerticalStackLayout Spacing="4" IsVisible="{Binding Result.HasComments}">
-                <Label Text="Ringkasan komentar" Style="{StaticResource FieldLabel}" />
+                <Label Text="Comment Summary" Style="{StaticResource FieldLabel}" />
                 <Label Text="{Binding Result.Comments}" />
             </VerticalStackLayout>
         </VerticalStackLayout>

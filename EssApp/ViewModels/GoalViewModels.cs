@@ -100,9 +100,9 @@ public partial class GoalCheckInViewModel : BaseViewModel, IQueryAttributable
 
     public IReadOnlyList<ConfidenceOption> Confidences { get; } =
     [
-        new("On track", "Sesuai rencana"),
-        new("At risk", "Berisiko"),
-        new("Off track", "Menyimpang")
+        new("On track", "On track"),
+        new("At risk", "At risk"),
+        new("Off track", "Off track")
     ];
 
     [ObservableProperty] private GoalKeyResult? keyResult;
@@ -142,7 +142,7 @@ public partial class GoalCheckInViewModel : BaseViewModel, IQueryAttributable
         {
             if (IsDone == KeyResult.IsDone && NoOtherChange())
             {
-                await Dialog.AlertAsync("Belum ada perubahan", "Ubah status, keyakinan, atau catatan terlebih dulu.");
+                await Dialog.AlertAsync("No changes yet", "Change the status, confidence, or notes first.");
                 return;
             }
         }
@@ -151,7 +151,7 @@ public partial class GoalCheckInViewModel : BaseViewModel, IQueryAttributable
             if (!decimal.TryParse(ValueText.Trim(), NumberStyles.Number, CultureInfo.CurrentCulture, out var parsed) &&
                 !decimal.TryParse(ValueText.Trim(), NumberStyles.Number, CultureInfo.InvariantCulture, out parsed))
             {
-                await Dialog.AlertAsync("Nilai tidak valid", "Masukkan angka untuk nilai saat ini.");
+                await Dialog.AlertAsync("Invalid value", "Enter a number for the current value.");
                 return;
             }
             value = parsed;
@@ -168,7 +168,7 @@ public partial class GoalCheckInViewModel : BaseViewModel, IQueryAttributable
         await RunAsync(async () =>
         {
             var updated = await _api.CheckInGoalAsync(goalName, index, checkIn);
-            await Dialog.AlertAsync("Tersimpan", $"Progres sasaran sekarang {updated.ProgressText}.");
+            await Dialog.AlertAsync("Saved", $"Current goal progress: {updated.ProgressText}.");
             await Shell.Current.GoToAsync("..", new Dictionary<string, object> { ["Updated"] = updated });
         });
     }

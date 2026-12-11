@@ -5,14 +5,14 @@
              xmlns:models="clr-namespace:EssApp.Models"
              x:Class="EssApp.Views.ShiftSwapListPage"
              x:DataType="vm:ShiftSwapListViewModel"
-             Title="Tukar Shift">
+             Title="Shift Swap">
 
     <RefreshView IsRefreshing="{Binding IsRefreshing}" Command="{Binding RefreshCommand}">
         <ScrollView>
             <VerticalStackLayout Padding="16" Spacing="14">
-                <Button Text="+ Ajukan Tukar Shift" Command="{Binding NewRequestCommand}" />
+                <Button Text="+ Request Shift Swap" Command="{Binding NewRequestCommand}" />
 
-                <Label Text="Permintaan untuk Saya" Style="{StaticResource TitleLabel}" />
+                <Label Text="Requests for Me" Style="{StaticResource TitleLabel}" />
                 <VerticalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding Incoming}">
                     <BindableLayout.ItemTemplate>
                         <DataTemplate x:DataType="models:ShiftSwap">
@@ -29,10 +29,10 @@
                                     <Label Grid.Row="3" Grid.ColumnSpan="2" Text="{Binding Reason}" Style="{StaticResource CaptionLabel}" />
                                     <Grid Grid.Row="4" Grid.ColumnSpan="2" ColumnDefinitions="*,*" ColumnSpacing="10" Margin="0,6,0,0"
                                           IsVisible="{Binding AwaitingMyAnswer}">
-                                        <Button Text="Tolak" Style="{StaticResource DangerButton}" HeightRequest="40"
+                                        <Button Text="Decline" Style="{StaticResource DangerButton}" HeightRequest="40"
                                                 Command="{Binding Source={RelativeSource AncestorType={x:Type vm:ShiftSwapListViewModel}}, Path=DeclineCommand}"
                                                 CommandParameter="{Binding .}" />
-                                        <Button Grid.Column="1" Text="Terima" HeightRequest="40" BackgroundColor="{StaticResource Success}"
+                                        <Button Grid.Column="1" Text="Accept" HeightRequest="40" BackgroundColor="{StaticResource Success}"
                                                 Command="{Binding Source={RelativeSource AncestorType={x:Type vm:ShiftSwapListViewModel}}, Path=AcceptCommand}"
                                                 CommandParameter="{Binding .}" />
                                     </Grid>
@@ -41,11 +41,11 @@
                         </DataTemplate>
                     </BindableLayout.ItemTemplate>
                     <BindableLayout.EmptyView>
-                        <Label Text="Tidak ada permintaan dari rekan." Style="{StaticResource CaptionLabel}" />
+                        <Label Text="No requests from coworkers." Style="{StaticResource CaptionLabel}" />
                     </BindableLayout.EmptyView>
                 </VerticalStackLayout>
 
-                <Label Text="Pengajuan Saya" Style="{StaticResource TitleLabel}" Margin="0,8,0,0" />
+                <Label Text="My Requests" Style="{StaticResource TitleLabel}" Margin="0,8,0,0" />
                 <VerticalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding Outgoing}">
                     <BindableLayout.ItemTemplate>
                         <DataTemplate x:DataType="models:ShiftSwap">
@@ -60,7 +60,7 @@
                                     <Label Grid.Row="1" Grid.ColumnSpan="2" Text="{Binding DateText}" />
                                     <Label Grid.Row="2" Grid.ColumnSpan="2" Text="{Binding ShiftText}" Style="{StaticResource CaptionLabel}" />
                                     <Label Grid.Row="3" Grid.ColumnSpan="2" Text="{Binding Reason}" Style="{StaticResource CaptionLabel}" />
-                                    <Button Grid.Row="4" Grid.ColumnSpan="2" Text="Tarik Permintaan"
+                                    <Button Grid.Row="4" Grid.ColumnSpan="2" Text="Withdraw Request"
                                             Style="{StaticResource DangerButton}" HeightRequest="40" Margin="0,6,0,0"
                                             IsVisible="{Binding CanWithdraw}"
                                             Command="{Binding Source={RelativeSource AncestorType={x:Type vm:ShiftSwapListViewModel}}, Path=WithdrawCommand}"
@@ -70,7 +70,7 @@
                         </DataTemplate>
                     </BindableLayout.ItemTemplate>
                     <BindableLayout.EmptyView>
-                        <Label Text="Belum ada pengajuan tukar shift." Style="{StaticResource CaptionLabel}" />
+                        <Label Text="No shift swap requests yet." Style="{StaticResource CaptionLabel}" />
                     </BindableLayout.EmptyView>
                 </VerticalStackLayout>
             </VerticalStackLayout>

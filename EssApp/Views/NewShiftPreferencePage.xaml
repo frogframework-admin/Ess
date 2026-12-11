@@ -4,26 +4,26 @@
              xmlns:vm="clr-namespace:EssApp.ViewModels"
              x:Class="EssApp.Views.NewShiftPreferencePage"
              x:DataType="vm:NewShiftPreferenceViewModel"
-             Title="Preferensi Shift Baru">
+             Title="New Shift Preference">
 
     <ScrollView>
         <VerticalStackLayout Padding="16" Spacing="18">
             <VerticalStackLayout Spacing="6">
-                <Label Text="Jenis Preferensi" Style="{StaticResource FieldLabel}" />
+                <Label Text="Preference Type" Style="{StaticResource FieldLabel}" />
                 <Border Style="{StaticResource InputBorder}">
-                    <Picker Title="Pilih jenis" ItemsSource="{Binding Kinds}" SelectedItem="{Binding SelectedKind}" />
+                    <Picker Title="Select type" ItemsSource="{Binding Kinds}" SelectedItem="{Binding SelectedKind}" />
                 </Border>
             </VerticalStackLayout>
 
             <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
                 <VerticalStackLayout Spacing="6">
-                    <Label Text="Mulai" Style="{StaticResource FieldLabel}" />
+                    <Label Text="From" Style="{StaticResource FieldLabel}" />
                     <Border Style="{StaticResource InputBorder}">
                         <DatePicker Date="{Binding FromDate}" MinimumDate="{Binding MinDate}" Format="dd MMM yyyy" />
                     </Border>
                 </VerticalStackLayout>
                 <VerticalStackLayout Grid.Column="1" Spacing="6">
-                    <Label Text="Sampai" Style="{StaticResource FieldLabel}" />
+                    <Label Text="To" Style="{StaticResource FieldLabel}" />
                     <Border Style="{StaticResource InputBorder}">
                         <DatePicker Date="{Binding ToDate}" MinimumDate="{Binding FromDate}" Format="dd MMM yyyy" />
                     </Border>
@@ -31,33 +31,33 @@
             </Grid>
 
             <VerticalStackLayout Spacing="6">
-                <Label Text="Hari (kosongkan untuk setiap hari)" Style="{StaticResource FieldLabel}" />
+                <Label Text="Days (leave blank for every day)" Style="{StaticResource FieldLabel}" />
                 <FlexLayout Wrap="Wrap" JustifyContent="Start">
-                    <HorizontalStackLayout Margin="0,0,14,0"><CheckBox IsChecked="{Binding Monday}" /><Label Text="Sen" VerticalOptions="Center" /></HorizontalStackLayout>
-                    <HorizontalStackLayout Margin="0,0,14,0"><CheckBox IsChecked="{Binding Tuesday}" /><Label Text="Sel" VerticalOptions="Center" /></HorizontalStackLayout>
-                    <HorizontalStackLayout Margin="0,0,14,0"><CheckBox IsChecked="{Binding Wednesday}" /><Label Text="Rab" VerticalOptions="Center" /></HorizontalStackLayout>
-                    <HorizontalStackLayout Margin="0,0,14,0"><CheckBox IsChecked="{Binding Thursday}" /><Label Text="Kam" VerticalOptions="Center" /></HorizontalStackLayout>
-                    <HorizontalStackLayout Margin="0,0,14,0"><CheckBox IsChecked="{Binding Friday}" /><Label Text="Jum" VerticalOptions="Center" /></HorizontalStackLayout>
-                    <HorizontalStackLayout Margin="0,0,14,0"><CheckBox IsChecked="{Binding Saturday}" /><Label Text="Sab" VerticalOptions="Center" /></HorizontalStackLayout>
-                    <HorizontalStackLayout Margin="0,0,14,0"><CheckBox IsChecked="{Binding Sunday}" /><Label Text="Min" VerticalOptions="Center" /></HorizontalStackLayout>
+                    <HorizontalStackLayout Margin="0,0,14,0"><CheckBox IsChecked="{Binding Monday}" /><Label Text="Mon" VerticalOptions="Center" /></HorizontalStackLayout>
+                    <HorizontalStackLayout Margin="0,0,14,0"><CheckBox IsChecked="{Binding Tuesday}" /><Label Text="Tue" VerticalOptions="Center" /></HorizontalStackLayout>
+                    <HorizontalStackLayout Margin="0,0,14,0"><CheckBox IsChecked="{Binding Wednesday}" /><Label Text="Wed" VerticalOptions="Center" /></HorizontalStackLayout>
+                    <HorizontalStackLayout Margin="0,0,14,0"><CheckBox IsChecked="{Binding Thursday}" /><Label Text="Thu" VerticalOptions="Center" /></HorizontalStackLayout>
+                    <HorizontalStackLayout Margin="0,0,14,0"><CheckBox IsChecked="{Binding Friday}" /><Label Text="Fri" VerticalOptions="Center" /></HorizontalStackLayout>
+                    <HorizontalStackLayout Margin="0,0,14,0"><CheckBox IsChecked="{Binding Saturday}" /><Label Text="Sat" VerticalOptions="Center" /></HorizontalStackLayout>
+                    <HorizontalStackLayout Margin="0,0,14,0"><CheckBox IsChecked="{Binding Sunday}" /><Label Text="Sun" VerticalOptions="Center" /></HorizontalStackLayout>
                 </FlexLayout>
             </VerticalStackLayout>
 
             <VerticalStackLayout Spacing="6">
-                <Label Text="Bobot (1 = ringan, 5 = sangat penting)" Style="{StaticResource FieldLabel}" />
+                <Label Text="Weight (1 = low, 5 = very important)" Style="{StaticResource FieldLabel}" />
                 <Border Style="{StaticResource InputBorder}">
                     <Picker ItemsSource="{Binding Weights}" SelectedItem="{Binding SelectedWeight}" />
                 </Border>
             </VerticalStackLayout>
 
             <VerticalStackLayout Spacing="6">
-                <Label Text="Alasan" Style="{StaticResource FieldLabel}" />
+                <Label Text="Reason" Style="{StaticResource FieldLabel}" />
                 <Border Style="{StaticResource InputBorder}" Padding="10,4">
-                    <Editor Text="{Binding Reason}" Placeholder="Wajib bila 'Tidak bisa'" HeightRequest="100" MaxLength="500" />
+                    <Editor Text="{Binding Reason}" Placeholder="Required when 'Unavailable'" HeightRequest="100" MaxLength="500" />
                 </Border>
             </VerticalStackLayout>
 
-            <Button Text="Simpan Preferensi" Command="{Binding SubmitCommand}" />
+            <Button Text="Save Preference" Command="{Binding SubmitCommand}" />
             <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
         </VerticalStackLayout>
     </ScrollView>

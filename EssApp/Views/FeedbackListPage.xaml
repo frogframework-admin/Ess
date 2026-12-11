@@ -10,8 +10,8 @@
     <RefreshView IsRefreshing="{Binding IsRefreshing}" Command="{Binding RefreshCommand}">
         <ScrollView>
             <VerticalStackLayout Padding="16" Spacing="12">
-                <Label Text="Perlu Anda nilai" Style="{StaticResource TitleLabel}" />
-                <Label Text="Tidak ada permintaan penilaian saat ini." Style="{StaticResource CaptionLabel}"
+                <Label Text="Needs Your Evaluation" Style="{StaticResource TitleLabel}" />
+                <Label Text="There are no evaluation requests at this time." Style="{StaticResource CaptionLabel}"
                        IsVisible="{Binding HasRequests, Converter={StaticResource InvertedBool}}" />
 
                 <VerticalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding Requests}">
@@ -20,10 +20,10 @@
                             <Border Style="{StaticResource Card}">
                                 <VerticalStackLayout Spacing="4">
                                     <Label Text="{Binding SubjectName}" FontAttributes="Bold" />
-                                    <Label Text="{Binding Relationship, StringFormat='Sebagai: {0}'}" Style="{StaticResource CaptionLabel}" />
+                                    <Label Text="{Binding Relationship, StringFormat='As: {0}'}" Style="{StaticResource CaptionLabel}" />
                                     <Label Text="{Binding DueText}" Style="{StaticResource CaptionLabel}" />
                                     <Label Text="{Binding StatusText}" Style="{StaticResource CaptionLabel}" FontAttributes="Bold" />
-                                    <Button Text="Buka"
+                                    <Button Text="Open"
                                             Command="{Binding Source={RelativeSource AncestorType={x:Type vm:FeedbackListViewModel}}, Path=OpenRequestCommand}"
                                             CommandParameter="{Binding .}" />
                                 </VerticalStackLayout>
@@ -32,8 +32,8 @@
                     </BindableLayout.ItemTemplate>
                 </VerticalStackLayout>
 
-                <Label Text="Hasil Feedback Saya" Style="{StaticResource TitleLabel}" Margin="0,12,0,0" />
-                <Label Text="Belum ada hasil. Hasil muncul setelah siklus penilaian ditutup." Style="{StaticResource CaptionLabel}"
+                <Label Text="My Feedback Results" Style="{StaticResource TitleLabel}" Margin="0,12,0,0" />
+                <Label Text="No results yet. Results appear after the evaluation cycle closes." Style="{StaticResource CaptionLabel}"
                        IsVisible="{Binding HasResults, Converter={StaticResource InvertedBool}}" />
 
                 <VerticalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding Results}">
@@ -45,7 +45,7 @@
                                     <Label Text="{Binding ClosedText}" Style="{StaticResource CaptionLabel}" />
                                     <Label Text="{Binding ResponsesText}" Style="{StaticResource CaptionLabel}" />
                                     <Label Text="{Binding OverallText}" />
-                                    <Button Text="Lihat hasil" Style="{StaticResource SecondaryButton}"
+                                    <Button Text="View Results" Style="{StaticResource SecondaryButton}"
                                             Command="{Binding Source={RelativeSource AncestorType={x:Type vm:FeedbackListViewModel}}, Path=OpenResultCommand}"
                                             CommandParameter="{Binding .}" />
                                 </VerticalStackLayout>

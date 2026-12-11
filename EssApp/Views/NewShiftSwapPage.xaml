@@ -4,26 +4,26 @@
              xmlns:vm="clr-namespace:EssApp.ViewModels"
              x:Class="EssApp.Views.NewShiftSwapPage"
              x:DataType="vm:NewShiftSwapViewModel"
-             Title="Ajukan Tukar Shift">
+             Title="Request Shift Swap">
 
     <ScrollView>
         <VerticalStackLayout Padding="16" Spacing="18">
             <VerticalStackLayout Spacing="6">
-                <Label Text="Kode Karyawan Rekan" Style="{StaticResource FieldLabel}" />
+                <Label Text="Coworker's Employee ID" Style="{StaticResource FieldLabel}" />
                 <Border Style="{StaticResource InputBorder}" Padding="10,0">
-                    <Entry Text="{Binding TargetEmployeeNo}" Placeholder="mis. EMP002" Keyboard="Text" />
+                    <Entry Text="{Binding TargetEmployeeNo}" Placeholder="e.g. EMP002" Keyboard="Text" />
                 </Border>
             </VerticalStackLayout>
 
             <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
                 <VerticalStackLayout Spacing="6">
-                    <Label Text="Tanggal Saya" Style="{StaticResource FieldLabel}" />
+                    <Label Text="My Date" Style="{StaticResource FieldLabel}" />
                     <Border Style="{StaticResource InputBorder}">
                         <DatePicker Date="{Binding SwapDate}" MinimumDate="{Binding MinDate}" Format="dd MMM yyyy" />
                     </Border>
                 </VerticalStackLayout>
                 <VerticalStackLayout Grid.Column="1" Spacing="6">
-                    <Label Text="Tanggal Rekan" Style="{StaticResource FieldLabel}" />
+                    <Label Text="Coworker's Date" Style="{StaticResource FieldLabel}" />
                     <Border Style="{StaticResource InputBorder}">
                         <DatePicker Date="{Binding TargetSwapDate}" MinimumDate="{Binding SwapDate}" Format="dd MMM yyyy" />
                     </Border>
@@ -31,13 +31,13 @@
             </Grid>
 
             <VerticalStackLayout Spacing="6">
-                <Label Text="Alasan" Style="{StaticResource FieldLabel}" />
+                <Label Text="Reason" Style="{StaticResource FieldLabel}" />
                 <Border Style="{StaticResource InputBorder}" Padding="10,4">
-                    <Editor Text="{Binding Reason}" Placeholder="Alasan tukar shift" HeightRequest="120" MaxLength="500" />
+                    <Editor Text="{Binding Reason}" Placeholder="Reason for shift swap" HeightRequest="120" MaxLength="500" />
                 </Border>
             </VerticalStackLayout>
 
-            <Button Text="Kirim Permintaan" Command="{Binding SubmitCommand}" />
+            <Button Text="Send Request" Command="{Binding SubmitCommand}" />
             <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
         </VerticalStackLayout>
     </ScrollView>
