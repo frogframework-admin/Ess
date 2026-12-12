@@ -162,6 +162,10 @@
                             Command="{Binding GoToFeedbackCommand}" />
                 </Grid>
 
+                <Button Text="Direct Reports" FontSize="13" Margin="16,0"
+                        Style="{StaticResource SecondaryButton}"
+                        Command="{Binding GoToSubordinatesCommand}" />
+
                 <!-- Pengumuman -->
                 <Label Text="Announcements" Style="{StaticResource TitleLabel}" Margin="16,8,16,0" />
                 <VerticalStackLayout Spacing="12" Margin="16,0"

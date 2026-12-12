@@ -1397,6 +1397,41 @@ public class MockEssApiService : IEssApiService
         ];
     }
 
+    public async Task<SubordinatesPage> GetSubordinatesAsync(string? search = null, int skip = 0, int take = 10, bool includeInactive = false)
+    {
+        await Task.Delay(200);
+        skip = Math.Max(0, skip);
+        take = Math.Clamp(take, 1, 100);
+
+        var all = Enumerable.Range(1, 25).Select(i => new Subordinate
+        {
+            Employee = $"EMP-{i + 100:D4}",
+            FullName = $"Karyawan Bawahan {i:D2}",
+            JobTitle = i % 3 == 0 ? "QA Engineer" : i % 2 == 0 ? "Backend Engineer" : "Frontend Engineer",
+            OrganizationUnit = i % 2 == 0 ? "DEPT-IT" : "DEPT-OPS",
+            Company = "ACME",
+            Location = "JKT-HQ",
+            Status = i == 25 ? "Left" : "Active",
+            WorkEmail = $"bawahan{i:D2}@acme.co.id",
+            Mobile = $"+628120000{i:D4}",
+            ReportsTo = "EMP-0001"
+        }).Where(e => includeInactive || e.Status != "Left");
+
+        var q = search?.Trim();
+        if (!string.IsNullOrEmpty(q))
+        {
+            all = all.Where(e =>
+                e.Employee.Contains(q, StringComparison.OrdinalIgnoreCase) ||
+                e.FullName.Contains(q, StringComparison.OrdinalIgnoreCase) ||
+                (e.JobTitle?.Contains(q, StringComparison.OrdinalIgnoreCase) ?? false) ||
+                (e.OrganizationUnit?.Contains(q, StringComparison.OrdinalIgnoreCase) ?? false));
+        }
+
+        var filtered = all.OrderBy(e => e.FullName, StringComparer.OrdinalIgnoreCase).ToList();
+        var items = filtered.Skip(skip).Take(take).ToList();
+        return new SubordinatesPage(filtered.Count, skip, take, skip + items.Count < filtered.Count, items);
+    }
+
     private static string FormatLocation(ClockRequest request) =>
         request.Latitude is { } lat && request.Longitude is { } lon
             ? $"{lat:F5}, {lon:F5}"

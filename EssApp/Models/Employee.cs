@@ -67,3 +67,39 @@ public class Announcement
     [JsonIgnore]
     public string DateText => PublishedAt.ToString("dd MMMM yyyy");
 }
+
+public class Subordinate
+{
+    public string Employee { get; set; } = string.Empty;
+    public string FullName { get; set; } = string.Empty;
+    public string? PreferredName { get; set; }
+    public string? JobTitle { get; set; }
+    public string? Position { get; set; }
+    public string? OrganizationUnit { get; set; }
+    public string? Company { get; set; }
+    public string? Location { get; set; }
+    public string Status { get; set; } = "Active";
+    public string? WorkEmail { get; set; }
+    public string? Mobile { get; set; }
+    public string? ReportsTo { get; set; }
+    public string? PhotoUrl { get; set; }
+
+    [JsonIgnore]
+    public string Initials =>
+        string.Concat(FullName.Split(' ', StringSplitOptions.RemoveEmptyEntries)
+            .Take(2)
+            .Select(p => char.ToUpperInvariant(p[0])));
+
+    [JsonIgnore]
+    public string Subtitle =>
+        string.Join(" • ", new[] { JobTitle, OrganizationUnit }.Where(s => !string.IsNullOrWhiteSpace(s)));
+
+    [JsonIgnore]
+    public string ContactText =>
+        string.Join(" • ", new[] { WorkEmail, Mobile }.Where(s => !string.IsNullOrWhiteSpace(s)));
+
+    [JsonIgnore]
+    public bool HasContact => !string.IsNullOrWhiteSpace(ContactText);
+}
+
+public record SubordinatesPage(int Total, int Skip, int Take, bool HasMore, IReadOnlyList<Subordinate> Items);

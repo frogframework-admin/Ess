@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:EssApp.ViewModels"
+             xmlns:models="clr-namespace:EssApp.Models"
+             x:Class="EssApp.Views.SubordinatesPage"
+             x:DataType="vm:SubordinatesViewModel"
+             Title="Direct Reports">
+
+    <Grid RowDefinitions="Auto,Auto,*" Padding="16" RowSpacing="10">
+        <SearchBar Placeholder="Search name, ID, title, or unit..."
+                   Text="{Binding SearchText}"
+                   SearchCommand="{Binding SearchCommand}" />
+
+        <Label Grid.Row="1"
+               Text="{Binding SummaryText}"
+               Style="{StaticResource CaptionLabel}" />
+
+        <RefreshView Grid.Row="2"
+                     IsRefreshing="{Binding IsRefreshing}"
+                     Command="{Binding RefreshCommand}">
+            <CollectionView ItemsSource="{Binding Subordinates}"
+                            SelectionMode="None"
+                            RemainingItemsThreshold="2"
+                            RemainingItemsThresholdReachedCommand="{Binding LoadMoreCommand}">
+                <CollectionView.ItemsLayout>
+                    <LinearItemsLayout Orientation="Vertical" ItemSpacing="10" />
+                </CollectionView.ItemsLayout>
+                <CollectionView.EmptyView>
+                    <Label Text="No direct reports found."
+                           Style="{StaticResource CaptionLabel}"
+                           HorizontalOptions="Center"
+                           Margin="0,24" />
+                </CollectionView.EmptyView>
+                <CollectionView.Footer>
+                    <Grid Padding="0,8,0,16" IsVisible="{Binding IsLoadingMore}">
+                        <ActivityIndicator IsRunning="{Binding IsLoadingMore}"
+                                           HorizontalOptions="Center" />
+                    </Grid>
+                </CollectionView.Footer>
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="models:Subordinate">
+                        <Border Style="{StaticResource Card}">
+                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                                <Border WidthRequest="44"
+                                        HeightRequest="44"
+                                        StrokeShape="RoundRectangle 22"
+                                        StrokeThickness="0"
+                                        BackgroundColor="{StaticResource PrimaryLight}"
+                                        VerticalOptions="Center">
+                                    <Label Text="{Binding Initials}"
+                                           TextColor="{StaticResource Primary}"
+                                           FontAttributes="Bold"
+                                           FontSize="15"
+                                           HorizontalOptions="Center"
+                                           VerticalOptions="Center" />
+                                </Border>
+
+                                <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                                    <Label Text="{Binding FullName}" FontAttributes="Bold" FontSize="15" />
+                                    <Label Text="{Binding Employee}" Style="{StaticResource CaptionLabel}" />
+                                    <Label Text="{Binding Subtitle}" Style="{StaticResource CaptionLabel}" />
+                                    <Label Text="{Binding ContactText}"
+                                           Style="{StaticResource CaptionLabel}"
+                                           IsVisible="{Binding HasContact}" />
+                                </VerticalStackLayout>
+
+                                <Label Grid.Column="2"
+                                       Text="{Binding Status}"
+                                       Style="{StaticResource CaptionLabel}"
+                                       VerticalOptions="Start" />
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </RefreshView>
+    </Grid>
+</ContentPage>

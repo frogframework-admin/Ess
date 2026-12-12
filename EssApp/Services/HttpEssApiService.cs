@@ -73,6 +73,35 @@ public class HttpEssApiService : IEssApiService
         return MapEmployee(me, home, null);
     }
 
+    public async Task<SubordinatesPage> GetSubordinatesAsync(string? search = null, int skip = 0, int take = 10, bool includeInactive = false)
+    {
+        var url = $"api/ess/v1/subordinates?skip={Math.Max(0, skip)}&take={Math.Clamp(take, 1, 100)}";
+        if (!string.IsNullOrWhiteSpace(search))
+            url += $"&search={Uri.EscapeDataString(search.Trim())}";
+        if (includeInactive)
+            url += "&includeInactive=true";
+
+        var res = await SendAsync<FrogSubordinatesResponse>(HttpMethod.Get, url);
+        var items = res.Items.Select(i => new Subordinate
+        {
+            Employee = i.Employee,
+            FullName = i.FullName,
+            PreferredName = i.PreferredName,
+            JobTitle = i.JobTitle,
+            Position = i.Position,
+            OrganizationUnit = i.OrganizationUnit,
+            Company = i.Company,
+            Location = i.Location,
+            Status = i.Status,
+            WorkEmail = i.WorkEmail,
+            Mobile = i.Mobile,
+            ReportsTo = i.ReportsTo,
+            PhotoUrl = i.PhotoUrl
+        }).ToList();
+
+        return new SubordinatesPage(res.Total, res.Skip, res.Take, res.HasMore, items);
+    }
+
     public async Task<byte[]?> GetEmployeePhotoAsync(string? photoUrl)
     {
         if (string.IsNullOrWhiteSpace(photoUrl) || !Uri.TryCreate(_http.BaseAddress, photoUrl, out var photoUri))
@@ -2251,5 +2280,31 @@ public class HttpEssApiService : IEssApiService
         public DateTimeOffset At { get; set; }
         public bool Read { get; set; }
         public string Type { get; set; } = string.Empty;
+    }
+
+    private sealed class FrogSubordinatesResponse
+    {
+        public int Total { get; set; }
+        public int Skip { get; set; }
+        public int Take { get; set; }
+        public bool HasMore { get; set; }
+        public List<FrogSubordinateItem> Items { get; set; } = [];
+    }
+
+    private sealed class FrogSubordinateItem
+    {
+        public string Employee { get; set; } = string.Empty;
+        public string FullName { get; set; } = string.Empty;
+        public string? PreferredName { get; set; }
+        public string? JobTitle { get; set; }
+        public string? Position { get; set; }
+        public string? OrganizationUnit { get; set; }
+        public string? Company { get; set; }
+        public string? Location { get; set; }
+        public string Status { get; set; } = "Active";
+        public string? WorkEmail { get; set; }
+        public string? Mobile { get; set; }
+        public string? ReportsTo { get; set; }
+        public string? PhotoUrl { get; set; }
     }
 }

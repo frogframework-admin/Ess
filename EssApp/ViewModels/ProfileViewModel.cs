@@ -50,6 +50,9 @@ public partial class ProfileViewModel : BaseViewModel
     private Task OpenApprovalsAsync() => Shell.Current.GoToAsync(AppShell.Routes.Approvals);
 
     [RelayCommand]
+    private Task OpenSubordinatesAsync() => Shell.Current.GoToAsync(AppShell.Routes.Subordinates);
+
+    [RelayCommand]
     private Task OpenBiodataAsync() => Shell.Current.GoToAsync(AppShell.Routes.Biodata);
 
     [RelayCommand]

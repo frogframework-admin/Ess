@@ -102,4 +102,7 @@ public interface IEssApiService
     Task MarkAllNotificationsReadAsync();
     Task RegisterDeviceAsync(DeviceRegistration registration);
     Task UnregisterDeviceAsync(string token);
+
+    // Daftar bawahan langsung (paginated)
+    Task<SubordinatesPage> GetSubordinatesAsync(string? search = null, int skip = 0, int take = 10, bool includeInactive = false);
 }

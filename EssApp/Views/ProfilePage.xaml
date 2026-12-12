@@ -110,6 +110,8 @@
                     Command="{Binding OpenClaimsCommand}" />
             <Button Text="Team Approvals" Style="{StaticResource SecondaryButton}"
                     IsVisible="{Binding Employee.IsManager}" Command="{Binding OpenApprovalsCommand}" />
+            <Button Text="Direct Reports" Style="{StaticResource SecondaryButton}"
+                    Command="{Binding OpenSubordinatesCommand}" />
             <Button Text="Notification Settings" Style="{StaticResource SecondaryButton}"
                     Command="{Binding OpenNotificationSettingsCommand}" />
             <Button Text="Log Out" Style="{StaticResource DangerButton}" Command="{Binding LogoutCommand}" />

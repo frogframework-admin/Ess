@@ -180,6 +180,9 @@ public partial class DashboardViewModel : BaseViewModel
     private Task GoToShiftSwapsAsync() => Shell.Current.GoToAsync(AppShell.Routes.ShiftSwaps);
 
     [RelayCommand]
+    private Task GoToSubordinatesAsync() => Shell.Current.GoToAsync(AppShell.Routes.Subordinates);
+
+    [RelayCommand]
     private async Task AcknowledgeAsync(Announcement? announcement)
     {
         if (announcement is null) return;
