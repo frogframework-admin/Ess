@@ -1500,20 +1500,20 @@ public class HttpEssApiService : IEssApiService
 
         var date = DateTime.TryParse(attendance?.Date ?? dateStr, out var d) ? d : DateTime.Today;
         DateTime? checkIn = DateTimeOffset.TryParse(attendance?.CheckIn, out var ci) ? ci.LocalDateTime : null;
-        DateTime? checkOut = DateTimeOffset.TryParse(attendance?.CheckOut, out var co) ? co.LocalDateTime : null;
+        var latestPunchOut = punches?
+            .Where(p => string.Equals(p.Type, "out", StringComparison.OrdinalIgnoreCase))
+            .Select(p => ParsePunchTime(p.LocalTime, p.PunchTime))
+            .Where(time => time.HasValue)
+            .OrderByDescending(time => time)
+            .FirstOrDefault();
+        DateTime? checkOut = latestPunchOut?.LocalDateTime ??
+                             (DateTimeOffset.TryParse(attendance?.CheckOut, out var co) ? co.LocalDateTime : null);
 
         if (checkIn is null && hasPunches)
         {
             var firstIn = punches!.FirstOrDefault(p => string.Equals(p.Type, "in", StringComparison.OrdinalIgnoreCase));
             if (firstIn is not null && DateTimeOffset.TryParse(firstIn.LocalTime ?? firstIn.PunchTime, out var pi))
                 checkIn = pi.LocalDateTime;
-        }
-
-        if (checkOut is null && hasPunches)
-        {
-            var lastOut = punches!.LastOrDefault(p => string.Equals(p.Type, "out", StringComparison.OrdinalIgnoreCase));
-            if (lastOut is not null && DateTimeOffset.TryParse(lastOut.LocalTime ?? lastOut.PunchTime, out var po))
-                checkOut = po.LocalDateTime;
         }
 
         return new AttendanceRecord
@@ -1530,6 +1530,13 @@ public class HttpEssApiService : IEssApiService
             ShiftEnd = shiftEnd,
             Location = punches?.FirstOrDefault()?.Location
         };
+    }
+
+    private static DateTimeOffset? ParsePunchTime(string? localTime, string? punchTime)
+    {
+        if (DateTimeOffset.TryParse(localTime, out var local))
+            return local;
+        return DateTimeOffset.TryParse(punchTime, out var punch) ? punch : null;
     }
 
     private static int StableId(string key) => EssIds.Stable(key);

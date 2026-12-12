@@ -20,18 +20,18 @@ public static class PunchPhoto
 #endif
 
     /// <summary>Null bila pengguna membatalkan. Melempar bila kamera/izin bermasalah.</summary>
-    public static async Task<ReceiptFile?> CaptureAsync()
+    public static async Task<ReceiptFile?> CaptureAsync(string action)
     {
 #if ANDROID || IOS
         var permission = await Permissions.RequestAsync<Permissions.Camera>();
         if (permission != PermissionStatus.Granted)
             throw new PermissionException("Camera access is required to take an attendance photo.");
 
-        var capture = await PunchPhotoCameraPage.CaptureAsync();
+        var capture = await PunchPhotoCameraPage.CaptureAsync(action);
         if (capture is null) return null;
 
         using var buffer = new MemoryStream(
-            CircularFaceCrop.Apply(capture.ImageBytes, capture.FaceCircleRatio));
+            AttendancePhotoCrop.Apply(capture.ImageBytes, capture.FaceGuideAspectRatio));
 #else
         var shot = await MediaPicker.Default.CapturePhotoAsync(new MediaPickerOptions { Title = "Attendance photo" });
         if (shot is null) return null;

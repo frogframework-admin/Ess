@@ -112,7 +112,7 @@ public partial class AttendanceViewModel : BaseViewModel
             !await Dialog.ConfirmAsync("Location unavailable", "Continue clock-in without location data?"))
             return;
 
-        var photo = await CapturePhotoIfRequiredAsync();
+        var photo = await CapturePhotoIfRequiredAsync("Clock In");
         if (photo.Cancelled) return;
 
         TodayRecord = await _api.ClockInAsync(ToRequest(location) with { Photo = photo.File });
@@ -124,11 +124,8 @@ public partial class AttendanceViewModel : BaseViewModel
     [RelayCommand]
     private Task ClockOutAsync() => RunAsync(async () =>
     {
-        if (!await Dialog.ConfirmAsync("Clock-out", "End today's work hours?"))
-            return;
-
         var location = await GetLocationAsync();
-        var photo = await CapturePhotoIfRequiredAsync();
+        var photo = await CapturePhotoIfRequiredAsync("Clock Out");
         if (photo.Cancelled) return;
 
         TodayRecord = await _api.ClockOutAsync(ToRequest(location) with { Photo = photo.File });
@@ -148,7 +145,7 @@ public partial class AttendanceViewModel : BaseViewModel
     /// Bila HR mewajibkan foto, kamera dibuka sebelum absen dikirim; batal berarti absen dibatalkan.
     /// Bila tidak wajib, tidak ada foto yang diminta.
     /// </summary>
-    private async Task<(bool Cancelled, ReceiptFile? File)> CapturePhotoIfRequiredAsync()
+    private async Task<(bool Cancelled, ReceiptFile? File)> CapturePhotoIfRequiredAsync(string action)
     {
         if (!await _api.IsPunchPhotoRequiredAsync()) return (false, null);
 
@@ -160,8 +157,7 @@ public partial class AttendanceViewModel : BaseViewModel
 
         try
         {
-            await Dialog.AlertAsync("Attendance photo", "HR requires a photo when clocking in. Take a photo of your face at the workplace.");
-            var photo = await PunchPhoto.CaptureAsync();
+            var photo = await PunchPhoto.CaptureAsync(action);
             if (photo is null)
             {
                 await Dialog.AlertAsync("Attendance cancelled", "No photo was taken, so attendance was not submitted.");

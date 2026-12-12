@@ -4,43 +4,115 @@
              xmlns:camera="clr-namespace:Camera.MAUI;assembly=Camera.MAUI"
              x:Class="EssApp.Views.PunchPhotoCameraPage"
              Shell.NavBarIsVisible="False"
-             BackgroundColor="Black">
+             BackgroundColor="#101214">
     <Grid x:Name="CameraHost">
         <camera:CameraView x:Name="CameraPreview" />
+        <BoxView Color="#A8101214" InputTransparent="True" />
 
-        <Label Text="Position your face inside the circle"
-               Margin="24,56,24,0"
-               TextColor="White"
-               FontSize="16"
-               FontAttributes="Bold"
-               HorizontalTextAlignment="Center"
-               VerticalOptions="Start" />
+        <Grid Padding="20,28,20,24"
+              RowDefinitions="Auto,*,Auto"
+              RowSpacing="16">
+            <Grid ColumnDefinitions="48,*,48" ColumnSpacing="10">
+                <Button Text="X"
+                        Clicked="OnCancelClicked"
+                        WidthRequest="46"
+                        HeightRequest="46"
+                        CornerRadius="23"
+                        Padding="0"
+                        FontSize="26"
+                        BackgroundColor="#99000000"
+                        TextColor="White" />
+                <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                    <Label x:Name="ActionLabel"
+                           Text="Clock In"
+                           TextColor="White"
+                           FontSize="18"
+                           FontAttributes="Bold"
+                           HorizontalTextAlignment="Center" />
+                    <Label x:Name="DateLabel"
+                           TextColor="White"
+                           Opacity="0.85"
+                           FontSize="12"
+                           HorizontalTextAlignment="Center" />
+                </VerticalStackLayout>
+            </Grid>
 
-        <Ellipse x:Name="FaceGuide"
-                 WidthRequest="280"
-                 HeightRequest="280"
-                 HorizontalOptions="Center"
-                 VerticalOptions="Center"
-                 Stroke="#57E389"
-                 StrokeThickness="4"
-                 Fill="#12000000" />
+            <VerticalStackLayout Grid.Row="1"
+                                 Spacing="20"
+                                 HorizontalOptions="Center"
+                                 VerticalOptions="Center">
+                <Border BackgroundColor="#99000000"
+                        StrokeThickness="0"
+                        StrokeShape="RoundRectangle 18"
+                        Padding="16,8"
+                        HorizontalOptions="Center">
+                    <Label Text="Front camera | Attendance photo"
+                           TextColor="White"
+                           FontSize="12"
+                           HorizontalTextAlignment="Center" />
+                </Border>
 
-        <Grid Margin="24,0,24,28"
-              ColumnDefinitions="*,*"
-              ColumnSpacing="16"
-              VerticalOptions="End">
-            <Button Text="Cancel"
-                    Clicked="OnCancelClicked"
-                    BackgroundColor="#66000000"
-                    TextColor="White" />
-            <Button x:Name="CaptureButton"
-                    Grid.Column="1"
-                    Text="Take photo"
-                    Clicked="OnCaptureClicked"
-                    IsEnabled="False"
-                    BackgroundColor="#57E389"
-                    TextColor="Black"
-                    FontAttributes="Bold" />
+                <GraphicsView x:Name="FaceGuide"
+                              HorizontalOptions="Center"
+                              VerticalOptions="Center" />
+
+                <Label Text="Center your face inside the oval"
+                       TextColor="White"
+                       FontSize="14"
+                       FontAttributes="Bold"
+                       HorizontalTextAlignment="Center" />
+            </VerticalStackLayout>
+
+            <VerticalStackLayout Grid.Row="2" Spacing="12">
+                <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
+                    <Border BackgroundColor="#99000000"
+                            StrokeThickness="0"
+                            StrokeShape="RoundRectangle 16"
+                            Padding="8,7">
+                        <Label Text="Look straight ahead"
+                               TextColor="White"
+                               FontSize="11"
+                               HorizontalTextAlignment="Center" />
+                    </Border>
+                    <Border Grid.Column="1"
+                            BackgroundColor="#99000000"
+                            StrokeThickness="0"
+                            StrokeShape="RoundRectangle 16"
+                            Padding="8,7">
+                        <Label Text="Good lighting"
+                               TextColor="White"
+                               FontSize="11"
+                               HorizontalTextAlignment="Center" />
+                    </Border>
+                    <Border Grid.Column="2"
+                            BackgroundColor="#99000000"
+                            StrokeThickness="0"
+                            StrokeShape="RoundRectangle 16"
+                            Padding="8,7">
+                        <Label Text="No mask"
+                               TextColor="White"
+                               FontSize="11"
+                               HorizontalTextAlignment="Center" />
+                    </Border>
+                </Grid>
+
+                <Button x:Name="CaptureButton"
+                        Text="Clock In Now"
+                        Clicked="OnCaptureClicked"
+                        IsEnabled="False"
+                        HeightRequest="54"
+                        CornerRadius="14"
+                        BackgroundColor="#45D884"
+                        TextColor="#101214"
+                        FontAttributes="Bold"
+                        FontSize="16" />
+                <Button Text="Cancel"
+                        Clicked="OnCancelClicked"
+                        HeightRequest="38"
+                        BackgroundColor="Transparent"
+                        TextColor="White"
+                        FontAttributes="Bold" />
+            </VerticalStackLayout>
         </Grid>
     </Grid>
 </ContentPage>

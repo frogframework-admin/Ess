@@ -1,5 +1,6 @@
 using Camera.MAUI;
 using Microsoft.Maui.ApplicationModel;
+using Microsoft.Maui.Graphics;
 
 namespace EssApp.Views;
 
@@ -9,11 +10,12 @@ public partial class PunchPhotoCameraPage : ContentPage
         new(TaskCreationOptions.RunContinuationsAsynchronously);
     private bool _cameraReady;
     private bool _isFinishing;
-    private float _faceCircleRatio = 0.76f;
+    private const float FaceGuideAspectRatio = 0.78f;
 
     public PunchPhotoCameraPage()
     {
         InitializeComponent();
+        FaceGuide.Drawable = new FaceGuideDrawable();
         CameraPreview.CamerasLoaded += OnCamerasLoaded;
     }
 
@@ -22,10 +24,9 @@ public partial class PunchPhotoCameraPage : ContentPage
         base.OnSizeAllocated(width, height);
         if (width <= 0 || height <= 0) return;
 
-        var diameter = Math.Min(width * 0.76, height * 0.52);
-        FaceGuide.WidthRequest = diameter;
-        FaceGuide.HeightRequest = diameter;
-        _faceCircleRatio = (float)(diameter / Math.Min(width, height));
+        var guideWidth = Math.Min(width * 0.76, height * 0.42 * FaceGuideAspectRatio);
+        FaceGuide.WidthRequest = guideWidth;
+        FaceGuide.HeightRequest = guideWidth / FaceGuideAspectRatio;
     }
 
     protected override bool OnBackButtonPressed()
@@ -34,9 +35,12 @@ public partial class PunchPhotoCameraPage : ContentPage
         return true;
     }
 
-    internal static async Task<PunchPhotoCaptureResult?> CaptureAsync()
+    internal static async Task<PunchPhotoCaptureResult?> CaptureAsync(string action)
     {
         var page = new PunchPhotoCameraPage();
+        page.ActionLabel.Text = action;
+        page.DateLabel.Text = DateTime.Now.ToString("ddd, dd MMM yyyy - HH:mm");
+        page.CaptureButton.Text = $"{action} Now";
         await MainThread.InvokeOnMainThreadAsync(() =>
             Shell.Current.Navigation.PushModalAsync(page));
         return await page._completion.Task;
@@ -52,7 +56,7 @@ public partial class PunchPhotoCameraPage : ContentPage
         }
 
         CameraPreview.Camera = frontCamera;
-        CameraPreview.MirroredImage = true;
+        CameraPreview.MirroredImage = false;
 
         try
         {
@@ -82,7 +86,7 @@ public partial class PunchPhotoCameraPage : ContentPage
 
             using var buffer = new MemoryStream();
             await photo.CopyToAsync(buffer);
-            await FinishAsync(new PunchPhotoCaptureResult(buffer.ToArray(), _faceCircleRatio), null);
+            await FinishAsync(new PunchPhotoCaptureResult(buffer.ToArray(), FaceGuideAspectRatio), null);
         }
         catch (Exception ex)
         {
@@ -117,4 +121,23 @@ public partial class PunchPhotoCameraPage : ContentPage
     }
 }
 
-internal sealed record PunchPhotoCaptureResult(byte[] ImageBytes, float FaceCircleRatio);
+internal sealed record PunchPhotoCaptureResult(byte[] ImageBytes, float FaceGuideAspectRatio);
+
+internal sealed class FaceGuideDrawable : IDrawable
+{
+    public void Draw(ICanvas canvas, RectF dirtyRect)
+    {
+        const float strokeSize = 4;
+        canvas.StrokeSize = strokeSize;
+        var inset = strokeSize / 2;
+        var oval = new RectF(
+            dirtyRect.Left + inset,
+            dirtyRect.Top + inset,
+            dirtyRect.Width - strokeSize,
+            dirtyRect.Height - strokeSize);
+        canvas.FillColor = Color.FromArgb("#18000000");
+        canvas.FillEllipse(oval);
+        canvas.StrokeColor = Color.FromArgb("#57E389");
+        canvas.DrawEllipse(oval);
+    }
+}
