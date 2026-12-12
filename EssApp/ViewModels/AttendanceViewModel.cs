@@ -16,8 +16,7 @@ public partial class AttendanceViewModel : BaseViewModel
     [ObservableProperty] private string currentDate = string.Empty;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(CanClockIn), nameof(CanClockOut), nameof(IsDoneToday),
-                              nameof(ClockInText), nameof(ClockOutText), nameof(TodayStatusText))]
+    [NotifyPropertyChangedFor(nameof(CanClockOut), nameof(ClockInText), nameof(ClockOutText), nameof(TodayStatusText))]
     private AttendanceRecord? todayRecord;
 
     [ObservableProperty]
@@ -29,9 +28,7 @@ public partial class AttendanceViewModel : BaseViewModel
 
     public ObservableCollection<AttendanceRecord> History { get; } = new();
 
-    public bool CanClockIn => TodayRecord?.ClockIn is null;
-    public bool CanClockOut => TodayRecord?.ClockIn is not null && TodayRecord.ClockOut is null;
-    public bool IsDoneToday => TodayRecord?.ClockOut is not null;
+    public bool CanClockOut => TodayRecord?.ClockIn is not null;
     public string ClockInText => TodayRecord?.ClockInText ?? "--:--";
     public string ClockOutText => TodayRecord?.ClockOutText ?? "--:--";
     public string TodayStatusText => TodayRecord?.StatusText ?? "Not clocked in";
@@ -85,7 +82,7 @@ public partial class AttendanceViewModel : BaseViewModel
         foreach (var item in items) History.Add(item);
 
         var present = items.Count(i => i.ClockIn is not null);
-        var late = items.Count(i => i.IsLate);
+        var late = items.Count(i => i.IsLateOrLateOut);
         SummaryText = $"Present {present} days • Late {late} times";
     }
 

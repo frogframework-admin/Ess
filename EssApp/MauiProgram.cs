@@ -3,6 +3,7 @@ using EssApp.Services;
 using EssApp.Services.Push;
 using EssApp.ViewModels;
 using EssApp.Views;
+using Camera.MAUI;
 using Microsoft.Extensions.Logging;
 
 namespace EssApp;
@@ -18,7 +19,8 @@ public static class MauiProgram
         CultureInfo.CurrentUICulture = culture;
 
         var builder = MauiApp.CreateBuilder();
-        builder.UseMauiApp<App>();
+        builder.UseMauiApp<App>()
+            .UseMauiCameraView();
 
 #if DEBUG
         builder.Logging.AddDebug();

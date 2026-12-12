@@ -2,6 +2,7 @@ using Android.App;
 using Android.Content;
 using Android.Content.PM;
 using Android.OS;
+using EssApp.Services;
 using EssApp.Services.Push;
 
 namespace EssApp;
@@ -22,6 +23,12 @@ public class MainActivity : MauiAppCompatActivity
     {
         base.OnNewIntent(intent);
         HandleNotificationIntent(intent);
+    }
+
+    protected override void OnActivityResult(int requestCode, Result resultCode, Intent? data)
+    {
+        base.OnActivityResult(requestCode, resultCode, data);
+        PunchPhotoCapture.HandleActivityResult(requestCode, resultCode);
     }
 
     /// <summary>Aplikasi dibuka dari notifikasi → teruskan data "type"/"refId" ke router.</summary>

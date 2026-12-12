@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:camera="clr-namespace:Camera.MAUI;assembly=Camera.MAUI"
+             x:Class="EssApp.Views.PunchPhotoCameraPage"
+             Shell.NavBarIsVisible="False"
+             BackgroundColor="Black">
+    <Grid x:Name="CameraHost">
+        <camera:CameraView x:Name="CameraPreview" />
+
+        <Label Text="Position your face inside the circle"
+               Margin="24,56,24,0"
+               TextColor="White"
+               FontSize="16"
+               FontAttributes="Bold"
+               HorizontalTextAlignment="Center"
+               VerticalOptions="Start" />
+
+        <Ellipse x:Name="FaceGuide"
+                 WidthRequest="280"
+                 HeightRequest="280"
+                 HorizontalOptions="Center"
+                 VerticalOptions="Center"
+                 Stroke="#57E389"
+                 StrokeThickness="4"
+                 Fill="#12000000" />
+
+        <Grid Margin="24,0,24,28"
+              ColumnDefinitions="*,*"
+              ColumnSpacing="16"
+              VerticalOptions="End">
+            <Button Text="Cancel"
+                    Clicked="OnCancelClicked"
+                    BackgroundColor="#66000000"
+                    TextColor="White" />
+            <Button x:Name="CaptureButton"
+                    Grid.Column="1"
+                    Text="Take photo"
+                    Clicked="OnCaptureClicked"
+                    IsEnabled="False"
+                    BackgroundColor="#57E389"
+                    TextColor="Black"
+                    FontAttributes="Bold" />
+        </Grid>
+    </Grid>
+</ContentPage>

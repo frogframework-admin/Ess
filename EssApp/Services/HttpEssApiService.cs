@@ -983,7 +983,7 @@ public class HttpEssApiService : IEssApiService
         var list = new List<AttendanceRecord>();
         foreach (var day in res.Days)
         {
-            var rec = MapDayAttendance(day.Date, day.Attendance, day.Punches);
+            var rec = MapDayAttendance(day.Date, day.Attendance, day.Punches, day.DayType, day.DayLabel, day.Shift, day.ShiftStart, day.ShiftEnd, includeEmpty: true);
             if (rec is not null)
                 list.Add(rec);
         }
@@ -1486,10 +1486,16 @@ public class HttpEssApiService : IEssApiService
     private static AttendanceRecord? MapDayAttendance(
         string? dateStr,
         FrogAttendanceDto? attendance,
-        List<FrogPunchDto>? punches)
+        List<FrogPunchDto>? punches,
+        string? dayType = null,
+        string? dayLabel = null,
+        string? shiftName = null,
+        string? shiftStart = null,
+        string? shiftEnd = null,
+        bool includeEmpty = false)
     {
         var hasPunches = punches is { Count: > 0 };
-        if (attendance is null && !hasPunches)
+        if (!includeEmpty && attendance is null && !hasPunches)
             return null;
 
         var date = DateTime.TryParse(attendance?.Date ?? dateStr, out var d) ? d : DateTime.Today;
@@ -1516,6 +1522,12 @@ public class HttpEssApiService : IEssApiService
             ClockIn = checkIn,
             ClockOut = checkOut,
             IsLate = (attendance?.LateMinutes ?? 0) > 0,
+            IsLateOut = (attendance?.EarlyOutMinutes ?? 0) > 0,
+            DayType = dayType,
+            DayLabel = dayLabel,
+            ShiftName = shiftName,
+            ShiftStart = shiftStart,
+            ShiftEnd = shiftEnd,
             Location = punches?.FirstOrDefault()?.Location
         };
     }
@@ -1796,6 +1808,11 @@ public class HttpEssApiService : IEssApiService
     private sealed class FrogAttendanceDay
     {
         public string? Date { get; set; }
+        public string? DayType { get; set; }
+        public string? DayLabel { get; set; }
+        public string? Shift { get; set; }
+        public string? ShiftStart { get; set; }
+        public string? ShiftEnd { get; set; }
         public FrogAttendanceDto? Attendance { get; set; }
         public List<FrogPunchDto>? Punches { get; set; }
     }
@@ -1805,7 +1822,8 @@ public class HttpEssApiService : IEssApiService
         public string? Date { get; set; }
         public string? CheckIn { get; set; }
         public string? CheckOut { get; set; }
-        public int? LateMinutes { get; set; }
+        public decimal? LateMinutes { get; set; }
+        public decimal? EarlyOutMinutes { get; set; }
     }
 
     private sealed class FrogPunchDto

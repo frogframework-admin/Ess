@@ -39,14 +39,12 @@
                     </Border>
                 </Grid>
 
-                <Button Text="Clock In" IsVisible="{Binding CanClockIn}"
+                <Button Text="Clock In"
                         Command="{Binding ClockInCommand}"
                         BackgroundColor="White" TextColor="{StaticResource Primary}" />
-                <Button Text="Clock Out" IsVisible="{Binding CanClockOut}"
+                <Button Text="Clock Out" IsEnabled="{Binding CanClockOut}"
                         Command="{Binding ClockOutCommand}"
                         BackgroundColor="White" TextColor="{StaticResource Danger}" />
-                <Label Text="✓ Today's attendance is complete" IsVisible="{Binding IsDoneToday}"
-                       TextColor="White" FontAttributes="Bold" HorizontalOptions="Center" />
                 <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" Color="White" />
             </VerticalStackLayout>
         </Border>
@@ -80,24 +78,41 @@
                     <DataTemplate x:DataType="models:AttendanceRecord">
                         <Border Style="{StaticResource Card}" Padding="14,12">
                             <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="18">
-                                <VerticalStackLayout VerticalOptions="Center">
+                                <VerticalStackLayout VerticalOptions="Center" Spacing="2">
                                     <Label Text="{Binding DayText}" FontAttributes="Bold" />
+                                    <Label Text="{Binding ShiftText}" Style="{StaticResource CaptionLabel}"
+                                           IsVisible="{Binding HasShift}" />
                                     <Label Text="{Binding StatusText}" FontSize="12"
                                            TextColor="{StaticResource Success}">
                                         <Label.Triggers>
-                                            <DataTrigger TargetType="Label" Binding="{Binding IsLate}" Value="True">
-                                                <Setter Property="TextColor" Value="{StaticResource Warning}" />
+                                            <DataTrigger TargetType="Label" Binding="{Binding IsNotClockedIn}" Value="True">
+                                                <Setter Property="TextColor" Value="{StaticResource TextSecondary}" />
+                                            </DataTrigger>
+                                            <DataTrigger TargetType="Label" Binding="{Binding IsLateOrLateOut}" Value="True">
+                                                <Setter Property="TextColor" Value="{StaticResource Danger}" />
                                             </DataTrigger>
                                         </Label.Triggers>
                                     </Label>
                                 </VerticalStackLayout>
                                 <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
                                     <Label Text="In" Style="{StaticResource CaptionLabel}" />
-                                    <Label Text="{Binding ClockInText}" FontAttributes="Bold" />
+                                    <Label Text="{Binding ClockInText}" FontAttributes="Bold">
+                                        <Label.Triggers>
+                                            <DataTrigger TargetType="Label" Binding="{Binding IsLate}" Value="True">
+                                                <Setter Property="TextColor" Value="{StaticResource Danger}" />
+                                            </DataTrigger>
+                                        </Label.Triggers>
+                                    </Label>
                                 </VerticalStackLayout>
                                 <VerticalStackLayout Grid.Column="2" VerticalOptions="Center">
                                     <Label Text="Out" Style="{StaticResource CaptionLabel}" />
-                                    <Label Text="{Binding ClockOutText}" FontAttributes="Bold" />
+                                    <Label Text="{Binding ClockOutText}" FontAttributes="Bold">
+                                        <Label.Triggers>
+                                            <DataTrigger TargetType="Label" Binding="{Binding IsLateOut}" Value="True">
+                                                <Setter Property="TextColor" Value="{StaticResource Danger}" />
+                                            </DataTrigger>
+                                        </Label.Triggers>
+                                    </Label>
                                 </VerticalStackLayout>
                             </Grid>
                         </Border>

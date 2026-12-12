@@ -31,7 +31,7 @@
 		<string>remote-notification</string>
 	</array>
 	<key>NSCameraUsageDescription</key>
-	<string>Kamera digunakan untuk memotret kuitansi klaim reimbursement.</string>
+	<string>Kamera digunakan untuk mengambil foto presensi dan kuitansi klaim reimbursement.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Galeri digunakan untuk memilih foto kuitansi klaim reimbursement.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>

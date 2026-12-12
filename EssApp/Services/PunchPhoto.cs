@@ -1,4 +1,5 @@
 using EssApp.Models;
+using EssApp.Views;
 using Microsoft.Maui.Graphics;
 using Microsoft.Maui.Graphics.Platform;
 
@@ -11,17 +12,34 @@ public static class PunchPhoto
     private static readonly (float Size, float Quality)[] Attempts =
         [(1280, 0.8f), (1024, 0.7f), (800, 0.6f), (640, 0.5f)];
 
-    public static bool IsSupported => MediaPicker.Default.IsCaptureSupported;
+    public static bool IsSupported =>
+#if ANDROID || IOS
+        true;
+#else
+        MediaPicker.Default.IsCaptureSupported;
+#endif
 
     /// <summary>Null bila pengguna membatalkan. Melempar bila kamera/izin bermasalah.</summary>
     public static async Task<ReceiptFile?> CaptureAsync()
     {
+#if ANDROID || IOS
+        var permission = await Permissions.RequestAsync<Permissions.Camera>();
+        if (permission != PermissionStatus.Granted)
+            throw new PermissionException("Camera access is required to take an attendance photo.");
+
+        var capture = await PunchPhotoCameraPage.CaptureAsync();
+        if (capture is null) return null;
+
+        using var buffer = new MemoryStream(
+            CircularFaceCrop.Apply(capture.ImageBytes, capture.FaceCircleRatio));
+#else
         var shot = await MediaPicker.Default.CapturePhotoAsync(new MediaPickerOptions { Title = "Attendance photo" });
         if (shot is null) return null;
 
         await using var stream = await shot.OpenReadAsync();
         using var buffer = new MemoryStream();
         await stream.CopyToAsync(buffer);
+#endif
 
         byte[]? best = null;
         foreach (var (size, quality) in Attempts)
