@@ -842,6 +842,35 @@ public class MockEssApiService : IEssApiService
 
     public Task<bool> IsPunchPhotoRequiredAsync() => Task.FromResult(false);
 
+    // ---------- Wajah (demo: tidak diwajibkan; registrasi langsung aktif agar alurnya bisa dicoba) ----------
+    private FaceTemplate? _faceTemplate;
+    private readonly List<FaceRegistrationItem> _faceRegistrations = new();
+
+    public async Task<FaceStatus> GetFaceStatusAsync()
+    {
+        await SimulateLatency();
+        return new FaceStatus
+        {
+            Required = false,
+            Status = _faceTemplate is not null ? "active" : "none",
+            ActiveRegistration = _faceTemplate?.Registration,
+            Registrations = _faceRegistrations.ToList(),
+        };
+    }
+
+    public Task<FaceTemplate?> GetFaceTemplateAsync() => Task.FromResult(_faceTemplate);
+
+    public async Task<FaceRegistrationItem> RegisterFaceAsync(FaceRegistrationRequest request)
+    {
+        if (!request.Consent) throw new InvalidOperationException("The employee's consent is required to register a face.");
+        await SimulateLatency();
+        var name = $"FACE-DEMO-{_faceRegistrations.Count + 1:000}";
+        _faceTemplate = new FaceTemplate(name, request.ModelName, request.ModelVersion, null, request.Template);
+        var item = new FaceRegistrationItem { Name = name, State = "Active", ModelVersion = request.ModelVersion, Created = DateTimeOffset.Now };
+        _faceRegistrations.Insert(0, item);
+        return item;
+    }
+
     public async Task<AttendanceRecord> ClockInAsync(ClockRequest request)
     {
         if (request.IsMockLocation)

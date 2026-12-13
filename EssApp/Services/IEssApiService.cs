@@ -47,6 +47,12 @@ public interface IEssApiService
     Task<AttendanceRecord> ClockInAsync(ClockRequest request);
     Task<AttendanceRecord> ClockOutAsync(ClockRequest request);
 
+    // Registrasi & pencocokan wajah (FaceRegistration; HR memverifikasi sebelum aktif)
+    Task<FaceStatus> GetFaceStatusAsync();
+    /// <summary>Template aktif untuk dicocokkan di perangkat; null bila belum ada registrasi yang aktif.</summary>
+    Task<FaceTemplate?> GetFaceTemplateAsync();
+    Task<FaceRegistrationItem> RegisterFaceAsync(FaceRegistrationRequest request);
+
     // Jadwal kerja & preferensi shift
     Task<IReadOnlyList<ScheduleDay>> GetScheduleAsync(DateTime month);
     Task<IReadOnlyList<ShiftPreference>> GetShiftPreferencesAsync();

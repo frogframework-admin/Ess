@@ -18,7 +18,7 @@ Diperbarui 10 Des 2026 setelah endpoint klaim, notifikasi, perangkat push, dan p
 
 ## 3. Ada di backend, belum dipakai aplikasi
 
-Yang belum dipakai aplikasi: registrasi wajah (`GET/POST /face…`; butuh SDK pengenalan wajah dan liveness di perangkat), perubahan biodata untuk kolom berbentuk tabel (kontak darurat, tanggungan, rekening bank, dokumen identitas; aplikasi baru mendukung kolom tunggal), dan uang muka (belum ada endpoint ESS). Sudah dipakai: slip gaji (rincian dan PDF), foto absen, jadwal dan preferensi shift, perubahan biodata (kolom tunggal), feedback 360, lembur, koreksi absensi, tukar shift, pengumuman, dan riwayat persetujuan. Yang masih kurang: `project` pada lembur (tidak ada pencarian proyek) dan pencarian rekan untuk tukar shift (kode karyawan diketik manual).
+Yang belum dipakai aplikasi: liveness wajah (skor `liveness` masih dikirim kosong), perubahan biodata untuk kolom berbentuk tabel (kontak darurat, tanggungan, rekening bank, dokumen identitas; aplikasi baru mendukung kolom tunggal), dan uang muka (belum ada endpoint ESS). Sudah dipakai: registrasi dan pencocokan wajah (`GET /face`, `GET /face/template`, `POST /face/registrations`, field `face` pada punch; YuNet + SFace via ONNX Runtime, lihat `EssApp/Resources/Raw/models/README.md`), slip gaji (rincian dan PDF), foto absen, jadwal dan preferensi shift, perubahan biodata (kolom tunggal), feedback 360, lembur, koreksi absensi, tukar shift, pengumuman, dan riwayat persetujuan. Yang masih kurang: `project` pada lembur (tidak ada pencarian proyek) dan pencarian rekan untuk tukar shift (kode karyawan diketik manual).
 
 ## 4. Ketidaksesuaian kecil
 

@@ -30,6 +30,8 @@ public static class MauiProgram
         builder.Services.AddSingleton<SessionStore>();
         builder.Services.AddSingleton<IDialogService, DialogService>();
         builder.Services.AddSingleton<IAuthService, AuthService>();
+        // Pengenalan wajah di perangkat (YuNet + SFace via ONNX Runtime)
+        builder.Services.AddSingleton<EssApp.Services.Face.FaceService>();
 
         // Push notification
         builder.Services.AddSingleton<IPushNotificationService, PushNotificationService>();
@@ -78,6 +80,7 @@ public static class MauiProgram
         builder.Services.AddTransient<NewShiftSwapViewModel>();
         builder.Services.AddTransient<OtherApprovalDetailViewModel>();
         builder.Services.AddTransient<SubordinatesViewModel>();
+        builder.Services.AddTransient<FaceRegistrationViewModel>();
 
         // ---------- Pages ----------
         builder.Services.AddTransient<LoginPage>();
@@ -98,6 +101,7 @@ public static class MauiProgram
         builder.Services.AddTransient<NewOvertimePage>();
         builder.Services.AddTransient<CorrectionListPage>();
         builder.Services.AddTransient<NewCorrectionPage>();
+        builder.Services.AddTransient<FaceRegistrationPage>();
         builder.Services.AddTransient<GoalListPage>();
         builder.Services.AddTransient<GoalDetailPage>();
         builder.Services.AddTransient<GoalCheckInPage>();

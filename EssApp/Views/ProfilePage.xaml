@@ -104,6 +104,8 @@
                 </VerticalStackLayout>
             </Border>
 
+            <Button Text="Face Registration" Style="{StaticResource SecondaryButton}"
+                    Command="{Binding OpenFaceRegistrationCommand}" />
             <Button Text="Personal Data Changes" Style="{StaticResource SecondaryButton}"
                     Command="{Binding OpenBiodataCommand}" />
             <Button Text="Reimbursement Claims" Style="{StaticResource SecondaryButton}"

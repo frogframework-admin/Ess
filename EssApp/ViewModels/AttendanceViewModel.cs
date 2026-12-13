@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using EssApp.Models;
 using EssApp.Services;
+using EssApp.Services.Face;
 using Microsoft.Maui.Devices.Sensors;
 
 namespace EssApp.ViewModels;
@@ -10,6 +11,7 @@ namespace EssApp.ViewModels;
 public partial class AttendanceViewModel : BaseViewModel
 {
     private readonly IEssApiService _api;
+    private readonly FaceService _faces;
     private IDispatcherTimer? _timer;
 
     [ObservableProperty] private string currentTime = string.Empty;
@@ -34,9 +36,10 @@ public partial class AttendanceViewModel : BaseViewModel
     public string TodayStatusText => TodayRecord?.StatusText ?? "Not clocked in";
     public string MonthText => SelectedMonth.ToString("MMMM yyyy");
 
-    public AttendanceViewModel(IEssApiService api, IDialogService dialog) : base(dialog)
+    public AttendanceViewModel(IEssApiService api, FaceService faces, IDialogService dialog) : base(dialog)
     {
         _api = api;
+        _faces = faces;
         UpdateClock();
     }
 
@@ -112,10 +115,10 @@ public partial class AttendanceViewModel : BaseViewModel
             !await Dialog.ConfirmAsync("Location unavailable", "Continue clock-in without location data?"))
             return;
 
-        var photo = await CapturePhotoIfRequiredAsync("Clock In");
-        if (photo.Cancelled) return;
+        var evidence = await CaptureEvidenceAsync("Clock In");
+        if (evidence.Cancelled) return;
 
-        TodayRecord = await _api.ClockInAsync(ToRequest(location) with { Photo = photo.File });
+        TodayRecord = await _api.ClockInAsync(ToRequest(location) with { Photo = evidence.File, Face = evidence.Face });
         await Dialog.AlertAsync("Clock-in successful",
             $"Recorded at {TodayRecord.ClockInText}{(TodayRecord.IsLate ? " (late)" : string.Empty)}.{WarningSuffix(TodayRecord)}");
         await LoadHistoryCoreAsync();
@@ -125,10 +128,10 @@ public partial class AttendanceViewModel : BaseViewModel
     private Task ClockOutAsync() => RunAsync(async () =>
     {
         var location = await GetLocationAsync();
-        var photo = await CapturePhotoIfRequiredAsync("Clock Out");
-        if (photo.Cancelled) return;
+        var evidence = await CaptureEvidenceAsync("Clock Out");
+        if (evidence.Cancelled) return;
 
-        TodayRecord = await _api.ClockOutAsync(ToRequest(location) with { Photo = photo.File });
+        TodayRecord = await _api.ClockOutAsync(ToRequest(location) with { Photo = evidence.File, Face = evidence.Face });
         await Dialog.AlertAsync("Clock-out successful",
             $"Recorded at {TodayRecord.ClockOutText}. Work duration: {TodayRecord.WorkingHoursText}.{WarningSuffix(TodayRecord)}");
         await LoadHistoryCoreAsync();
@@ -142,33 +145,100 @@ public partial class AttendanceViewModel : BaseViewModel
         string.IsNullOrWhiteSpace(record.Warning) ? string.Empty : $"\n\n⚠️ {record.Warning}";
 
     /// <summary>
-    /// Bila HR mewajibkan foto, kamera dibuka sebelum absen dikirim; batal berarti absen dibatalkan.
-    /// Bila tidak wajib, tidak ada foto yang diminta.
+    /// Bila HR mewajibkan foto dan/atau wajah, kamera dibuka sebelum absen dikirim; batal berarti absen dibatalkan.
+    /// Saat wajah diwajibkan, foto selalu ikut diunggah (server mencocokkan ulang wajah dari foto itu) dan wajah
+    /// dicocokkan di perangkat terhadap template yang sudah diverifikasi HR.
     /// </summary>
-    private async Task<(bool Cancelled, ReceiptFile? File)> CapturePhotoIfRequiredAsync(string action)
+    private async Task<(bool Cancelled, ReceiptFile? File, FaceMatch? Face)> CaptureEvidenceAsync(string action)
     {
-        if (!await _api.IsPunchPhotoRequiredAsync()) return (false, null);
+        var photoRequired = await _api.IsPunchPhotoRequiredAsync();
+        FaceStatus? face = null;
+        try
+        {
+            face = await _api.GetFaceStatusAsync();
+        }
+        catch (InvalidOperationException)
+        {
+            // Server lama tanpa endpoint wajah: perlakukan sebagai tidak diwajibkan.
+        }
+        var faceRequired = face?.Required == true;
+        if (!photoRequired && !faceRequired) return (false, null, null);
+
+        FaceTemplate? template = null;
+        if (faceRequired)
+        {
+            template = await _faces.GetTemplateAsync(face);
+            if (template is null)
+            {
+                var register = await Dialog.ConfirmAsync("Face not registered",
+                    face!.IsPending
+                        ? "Your face registration is waiting for HR verification. Attendance will be recorded for HR review."
+                        : "Attendance requires a registered face. Register now? Otherwise attendance is recorded for HR review.",
+                    face.IsPending ? "OK" : "Register now", face.IsPending ? "Cancel" : "Continue");
+                if (face.IsPending && !register) return (true, null, null);
+                if (!face.IsPending && register)
+                {
+                    await Shell.Current.GoToAsync(AppShell.Routes.FaceRegistration);
+                    return (true, null, null);
+                }
+            }
+            else if (await _faces.GetEngineAsync() is null)
+            {
+                template = null; // model belum disertakan di build ini: foto tetap dikirim, server yang mencocokkan
+            }
+            else if (template.ModelVersion != FaceEngine.ModelVersion)
+            {
+                await Dialog.AlertAsync("Register your face again",
+                    "Your registered face was made with another version of the app. Attendance is recorded for HR review; please register your face again from your profile.");
+                template = null;
+            }
+        }
 
         if (!PunchPhoto.IsSupported)
         {
             await Dialog.AlertAsync("Camera unavailable", "Clocking in requires a photo, but the camera is unavailable on this device.");
-            return (true, null);
+            return (true, null, null);
         }
 
-        try
+        for (var attempt = 1; ; attempt++)
         {
-            var photo = await PunchPhoto.CaptureAsync(action);
+            ReceiptFile? photo;
+            try
+            {
+                photo = await PunchPhoto.CaptureAsync(action);
+            }
+            catch (Exception ex) when (ex is PermissionException or FeatureNotSupportedException)
+            {
+                await Dialog.AlertAsync("Camera unavailable", "Allow camera access for this app, then try again.");
+                return (true, null, null);
+            }
             if (photo is null)
             {
                 await Dialog.AlertAsync("Attendance cancelled", "No photo was taken, so attendance was not submitted.");
-                return (true, null);
+                return (true, null, null);
             }
-            return (false, photo);
-        }
-        catch (Exception ex) when (ex is PermissionException or FeatureNotSupportedException)
-        {
-            await Dialog.AlertAsync("Camera unavailable", "Allow camera access for this app, then try again.");
-            return (true, null);
+            if (template is null) return (false, photo, null);
+
+            string problem;
+            try
+            {
+                var match = await _faces.MatchAsync(photo.Data, template);
+                if (match.Score >= face!.MinScore) return (false, photo, match);
+                if (attempt >= 3) return (false, photo, match); // biarkan server memutuskan (ditandai/ditolak)
+                problem = "Your face did not match your registered face clearly enough.";
+            }
+            catch (InvalidOperationException ex)
+            {
+                if (attempt >= 3)
+                {
+                    await Dialog.AlertAsync("Face not recognized", $"{ex.Message}\n\nAttendance was not submitted.");
+                    return (true, null, null);
+                }
+                problem = ex.Message;
+            }
+
+            if (!await Dialog.ConfirmAsync("Face not recognized", $"{problem}\n\nRetake the photo?", "Retake", "Cancel"))
+                return (true, null, null);
         }
     }
 

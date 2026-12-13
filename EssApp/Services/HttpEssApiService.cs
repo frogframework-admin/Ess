@@ -1021,6 +1021,95 @@ public class HttpEssApiService : IEssApiService
 
     private bool? _photoRequired;
 
+    // ---------- Wajah ----------
+    public async Task<FaceStatus> GetFaceStatusAsync()
+    {
+        var res = await SendAsync<FrogFaceStatusResponse>(HttpMethod.Get, "api/ess/v1/face");
+        return new FaceStatus
+        {
+            Required = res.Required,
+            MinScore = res.MinScore ?? 0.8m,
+            Status = string.IsNullOrWhiteSpace(res.Status) ? "none" : res.Status,
+            ActiveRegistration = res.Active?.Name,
+            Registrations = (res.Registrations ?? []).Select(MapFaceRegistration).ToList(),
+        };
+    }
+
+    public async Task<FaceTemplate?> GetFaceTemplateAsync()
+    {
+        // 404 berarti belum ada registrasi aktif; cek status dulu agar tidak menebak dari pesan error.
+        var status = await GetFaceStatusAsync();
+        if (status.ActiveRegistration is null) return null;
+        var res = await SendAsync<FrogFaceTemplateResponse>(HttpMethod.Get, "api/ess/v1/face/template");
+        return res.Template is { Length: > 0 } && !string.IsNullOrEmpty(res.Registration)
+            ? new FaceTemplate(res.Registration, res.ModelName, res.ModelVersion, res.Sha256, res.Template)
+            : null;
+    }
+
+    public async Task<FaceRegistrationItem> RegisterFaceAsync(FaceRegistrationRequest request)
+    {
+        using var response = await SendRawAsync(
+            HttpMethod.Post,
+            "api/ess/v1/face/registrations",
+            contentFactory: () =>
+            {
+                var form = new MultipartFormDataContent();
+                for (var i = 0; i < request.Photos.Count; i++)
+                {
+                    var photo = request.Photos[i];
+                    var bytes = new ByteArrayContent(photo.Data);
+                    bytes.Headers.ContentType = new MediaTypeHeaderValue(photo.ContentType);
+                    form.Add(bytes, $"photo_{i + 1}", photo.FileName);
+                }
+                form.Add(new StringContent(JsonSerializer.Serialize(request.Template)), "template");
+                form.Add(new StringContent(request.ModelName), "modelName");
+                form.Add(new StringContent(request.ModelVersion), "modelVersion");
+                form.Add(new StringContent(request.Consent ? "true" : "false"), "consent");
+                if (request.QualityScore is { } q) form.Add(new StringContent(q.ToString(CultureInfo.InvariantCulture)), "qualityScore");
+                if (request.LivenessScore is { } l) form.Add(new StringContent(l.ToString(CultureInfo.InvariantCulture)), "livenessScore");
+                form.Add(new StringContent(GetOrCreateDeviceId()), "deviceId");
+                form.Add(new StringContent(AppInfo.VersionString), "appVersion");
+                return form;
+            });
+        var created = await response.Content.ReadFromJsonAsync<FrogFaceRegistration>(JsonOptions)
+                      ?? throw new InvalidOperationException("Respons registrasi wajah kosong.");
+        return MapFaceRegistration(created);
+    }
+
+    private static FaceRegistrationItem MapFaceRegistration(FrogFaceRegistration r) => new()
+    {
+        Name = r.Name ?? string.Empty,
+        State = r.State,
+        ModelVersion = r.ModelVersion,
+        Created = r.Created,
+    };
+
+    private sealed class FrogFaceStatusResponse
+    {
+        public bool Required { get; set; }
+        public decimal? MinScore { get; set; }
+        public string? Status { get; set; }
+        public FrogFaceRegistration? Active { get; set; }
+        public List<FrogFaceRegistration>? Registrations { get; set; }
+    }
+
+    private sealed class FrogFaceRegistration
+    {
+        public string? Name { get; set; }
+        public string? State { get; set; }
+        public string? ModelVersion { get; set; }
+        public DateTimeOffset? Created { get; set; }
+    }
+
+    private sealed class FrogFaceTemplateResponse
+    {
+        public string? Registration { get; set; }
+        public string? ModelName { get; set; }
+        public string? ModelVersion { get; set; }
+        public string? Sha256 { get; set; }
+        public double[]? Template { get; set; }
+    }
+
     public async Task<bool> IsPunchPhotoRequiredAsync()
     {
         if (_photoRequired is { } known) return known;
@@ -1050,7 +1139,10 @@ public class HttpEssApiService : IEssApiService
             deviceTime = request.Timestamp.ToString("yyyy-MM-ddTHH:mm:sszzz", CultureInfo.InvariantCulture),
             deviceId = GetOrCreateDeviceId(),
             deviceInfo = $"{DeviceInfo.Manufacturer} {DeviceInfo.Model} / {DeviceInfo.Platform} {DeviceInfo.VersionString}",
-            appVersion = AppInfo.VersionString
+            appVersion = AppInfo.VersionString,
+            face = request.Face is { } face
+                ? new { score = face.Score, registration = face.Registration, modelVersion = face.ModelVersion, liveness = face.Liveness }
+                : null
         };
 
         using var response = await SendRawAsync(HttpMethod.Post, "api/ess/v1/attendance/punches", payload, allow422Punch: true);

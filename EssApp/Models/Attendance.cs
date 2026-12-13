@@ -65,6 +65,7 @@ public class AttendanceRecord
 /// <param name="Photo">Foto bukti absen (JPEG ≤ 1 MB) yang diunggah setelah absen tercatat; null bila tidak ada.</param>
 /// <param name="IsDeviceCompromised">Tebakan ponsel di-root/jailbreak (lihat <c>DeviceIntegrity</c>); sinyal, bukan bukti.</param>
 /// <param name="IsMockLocation">True bila sistem menandai lokasi berasal dari penyedia lokasi palsu (aplikasi GPS palsu).</param>
+/// <param name="Face">Hasil pencocokan wajah di perangkat (null bila HR tidak mewajibkan wajah).</param>
 public record ClockRequest(double? Latitude, double? Longitude, DateTime Timestamp,
                            double? Accuracy = null, bool IsMockLocation = false, bool IsDeviceCompromised = false,
-                           ReceiptFile? Photo = null);
+                           ReceiptFile? Photo = null, FaceMatch? Face = null);

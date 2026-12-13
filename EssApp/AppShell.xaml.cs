@@ -38,6 +38,7 @@ public partial class AppShell : Shell
         public const string NewShiftSwap = "newshiftswap";
         public const string OtherApprovalDetail = "otherapprovaldetail";
         public const string Subordinates = "subordinates";
+        public const string FaceRegistration = "faceregistration";
     }
 
     public AppShell()
@@ -72,5 +73,6 @@ public partial class AppShell : Shell
         Routing.RegisterRoute(Routes.NewShiftSwap, typeof(NewShiftSwapPage));
         Routing.RegisterRoute(Routes.OtherApprovalDetail, typeof(OtherApprovalDetailPage));
         Routing.RegisterRoute(Routes.Subordinates, typeof(SubordinatesPage));
+        Routing.RegisterRoute(Routes.FaceRegistration, typeof(FaceRegistrationPage));
     }
 }

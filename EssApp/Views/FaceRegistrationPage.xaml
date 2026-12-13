@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:EssApp.ViewModels"
+             x:Class="EssApp.Views.FaceRegistrationPage"
+             x:DataType="vm:FaceRegistrationViewModel"
+             Title="Face Registration">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="16">
+
+            <!-- Status -->
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="Status" Style="{StaticResource TitleLabel}" />
+                    <Label Text="{Binding StatusText}" FontAttributes="Bold" />
+                    <Label Text="{Binding IsRequiredText}" Style="{StaticResource CaptionLabel}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Petunjuk -->
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="How it works" Style="{StaticResource TitleLabel}" />
+                    <Label Text="1. Take 3 photos of your face with the front camera." />
+                    <Label Text="2. Use good, even lighting. Remove sunglasses, masks and hats." />
+                    <Label Text="3. HR checks the photos before your face can be used for attendance." />
+                    <Label Text="Your photos are processed on this phone; only the photos and an encrypted face template are sent."
+                           Style="{StaticResource CaptionLabel}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Persetujuan + registrasi -->
+            <Border Style="{StaticResource Card}" IsVisible="{Binding CanRegister}">
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="Consent" Style="{StaticResource TitleLabel}" />
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                        <CheckBox IsChecked="{Binding Consent}" VerticalOptions="Start" />
+                        <Label Grid.Column="1" Text="{Binding ConsentText}" FontSize="13">
+                            <Label.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnConsentTapped" />
+                            </Label.GestureRecognizers>
+                        </Label>
+                    </Grid>
+                    <Button Text="Register My Face" Command="{Binding RegisterCommand}" />
+                    <Label Text="{Binding ProgressText}" Style="{StaticResource CaptionLabel}" HorizontalOptions="Center" />
+                </VerticalStackLayout>
+            </Border>
+
+            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>
