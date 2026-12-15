@@ -93,6 +93,7 @@ public static class MauiProgram
         builder.Services.AddTransient<NewShiftSwapViewModel>();
         builder.Services.AddTransient<OtherApprovalDetailViewModel>();
         builder.Services.AddTransient<SubordinatesViewModel>();
+        builder.Services.AddTransient<AttendanceDetailViewModel>();
         builder.Services.AddTransient<FaceRegistrationViewModel>();
 
         // ---------- Pages ----------
@@ -130,6 +131,7 @@ public static class MauiProgram
         builder.Services.AddTransient<NewShiftSwapPage>();
         builder.Services.AddTransient<OtherApprovalDetailPage>();
         builder.Services.AddTransient<SubordinatesPage>();
+        builder.Services.AddTransient<AttendanceDetailPage>();
 
         return builder.Build();
     }

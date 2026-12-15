@@ -242,6 +242,12 @@ public partial class AttendanceViewModel : BaseViewModel
         }
     }
 
+    [RelayCommand]
+    private Task OpenDetailAsync(AttendanceRecord? record) =>
+        record is null
+            ? Task.CompletedTask
+            : Shell.Current.GoToAsync(AppShell.Routes.AttendanceDetail, new Dictionary<string, object> { ["Record"] = record });
+
     private static ClockRequest ToRequest(Location? location) =>
         new(location?.Latitude, location?.Longitude, DateTime.Now,
             location?.Accuracy, location?.IsFromMockProvider ?? false, DeviceIntegrity.LooksCompromised());

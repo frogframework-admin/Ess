@@ -1646,7 +1646,28 @@ public class HttpEssApiService : IEssApiService
             ShiftName = shiftName,
             ShiftStart = shiftStart,
             ShiftEnd = shiftEnd,
-            Location = punches?.FirstOrDefault()?.Location
+            Location = punches?.FirstOrDefault()?.Location,
+            Punches = punches?
+                .Select(p =>
+                {
+                    var t = ParsePunchTime(p.LocalTime, p.PunchTime)?.LocalDateTime ?? date;
+                    return new AttendancePunchLog
+                    {
+                        Type = string.IsNullOrWhiteSpace(p.Type) ? "in" : p.Type!,
+                        Status = string.IsNullOrWhiteSpace(p.Status) ? "accepted" : p.Status!,
+                        Time = t,
+                        Location = p.Location,
+                        Latitude = p.Latitude.HasValue ? (double)p.Latitude.Value : null,
+                        Longitude = p.Longitude.HasValue ? (double)p.Longitude.Value : null,
+                        AccuracyMeters = p.AccuracyMeters.HasValue ? (double)p.AccuracyMeters.Value : null,
+                        DistanceMeters = p.DistanceMeters.HasValue ? (double)p.DistanceMeters.Value : null,
+                        IsOffline = p.IsOffline,
+                        HasPhoto = p.HasPhoto,
+                        PhotoUrl = p.PhotoUrl
+                    };
+                })
+                .OrderBy(p => p.Time)
+                .ToList() ?? []
         };
     }
 
@@ -1954,9 +1975,17 @@ public class HttpEssApiService : IEssApiService
     private sealed class FrogPunchDto
     {
         public string? Type { get; set; }
+        public string? Status { get; set; }
         public string? PunchTime { get; set; }
         public string? LocalTime { get; set; }
         public string? Location { get; set; }
+        public decimal? Latitude { get; set; }
+        public decimal? Longitude { get; set; }
+        public decimal? AccuracyMeters { get; set; }
+        public decimal? DistanceMeters { get; set; }
+        public bool IsOffline { get; set; }
+        public bool HasPhoto { get; set; }
+        public string? PhotoUrl { get; set; }
     }
 
     private sealed class FrogPunchResponse

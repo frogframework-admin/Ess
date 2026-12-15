@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:EssApp.ViewModels"
+             xmlns:models="clr-namespace:EssApp.Models"
+             xmlns:ctl="clr-namespace:EssApp.Controls"
+             x:Class="EssApp.Views.AttendanceDetailPage"
+             x:DataType="vm:AttendanceDetailViewModel"
+             Title="{Binding SelectedPunchTitle}">
+
+    <ScrollView>
+        <VerticalStackLayout Spacing="16" Padding="0,0,0,24">
+
+            <!-- Peta + pin foto wajah + pill akurasi -->
+            <Grid HeightRequest="260">
+                <WebView x:Name="MapWebView"
+                         IsVisible="{Binding HasCoordinates}" />
+
+                <Border IsVisible="{Binding HasCoordinates, Converter={StaticResource InvertedBool}}"
+                        BackgroundColor="{AppThemeBinding Light={StaticResource PrimaryContainerLight}, Dark={StaticResource PrimaryContainerDark}}"
+                        StrokeThickness="0">
+                    <VerticalStackLayout VerticalOptions="Center" HorizontalOptions="Center" Spacing="6">
+                        <Label Text="{x:Static ctl:Icons.TrackChanges}"
+                               Style="{StaticResource IconLabel}"
+                               FontSize="36" />
+                        <Label Text="Location coordinates not recorded"
+                               Style="{StaticResource CaptionLabel}" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Pin foto wajah di tengah peta -->
+                <Border WidthRequest="64"
+                        HeightRequest="64"
+                        StrokeShape="RoundRectangle 32"
+                        Stroke="White"
+                        StrokeThickness="3"
+                        BackgroundColor="{StaticResource PrimaryContainerLight}"
+                        HorizontalOptions="Center"
+                        VerticalOptions="Center"
+                        InputTransparent="True">
+                    <Border.Shadow>
+                        <Shadow Brush="Black" Opacity="0.22" Offset="0,3" Radius="8" />
+                    </Border.Shadow>
+                    <Grid>
+                        <Label Text="{Binding EmployeeInitials}"
+                               TextColor="{StaticResource Primary}"
+                               FontAttributes="Bold"
+                               FontSize="20"
+                               HorizontalOptions="Center"
+                               VerticalOptions="Center"
+                               IsVisible="{Binding HasNoPinPhoto}" />
+                        <Image Source="{Binding PinPhoto}"
+                               Aspect="AspectFill"
+                               IsVisible="{Binding HasPinPhoto}" />
+                    </Grid>
+                </Border>
+
+                <!-- Pill akurasi lokasi -->
+                <Border HorizontalOptions="Center"
+                        VerticalOptions="End"
+                        Margin="0,0,0,16"
+                        Padding="16,8"
+                        StrokeThickness="0"
+                        StrokeShape="RoundRectangle 20"
+                        BackgroundColor="{AppThemeBinding Light=White, Dark={StaticResource SurfaceDark}}"
+                        InputTransparent="True">
+                    <Border.Shadow>
+                        <Shadow Brush="Black" Opacity="0.16" Offset="0,2" Radius="8" />
+                    </Border.Shadow>
+                    <Label Text="{Binding AccuracyText}"
+                           FontSize="13"
+                           TextColor="{AppThemeBinding Light={StaticResource OnSurfaceLight}, Dark={StaticResource OnSurfaceDark}}" />
+                </Border>
+            </Grid>
+
+            <!-- Ringkasan karyawan, tanggal, shift, dan jam -->
+            <VerticalStackLayout Padding="20,4,20,0" Spacing="14" HorizontalOptions="Fill">
+                <VerticalStackLayout Spacing="4" HorizontalOptions="Center">
+                    <Label Text="{Binding EmployeeName}"
+                           Style="{StaticResource HeadlineTitle}"
+                           HorizontalTextAlignment="Center" />
+                    <Label Text="{Binding DateText}"
+                           Style="{StaticResource CaptionLabel}"
+                           FontSize="14"
+                           HorizontalTextAlignment="Center" />
+                </VerticalStackLayout>
+
+                <VerticalStackLayout Spacing="2" HorizontalOptions="Center" IsVisible="{Binding HasShift}">
+                    <Label Text="Shift" Style="{StaticResource CaptionLabel}" HorizontalTextAlignment="Center" />
+                    <Label Text="{Binding ShiftText}" FontSize="15" HorizontalTextAlignment="Center" />
+                </VerticalStackLayout>
+
+                <Grid ColumnDefinitions="*,*,*" ColumnSpacing="10" Margin="0,4,0,0">
+                    <Border Style="{StaticResource OutlinedCardBorder}" Padding="10,12">
+                        <VerticalStackLayout Spacing="2" HorizontalOptions="Center">
+                            <Label Text="Clock In" Style="{StaticResource CaptionLabel}" HorizontalTextAlignment="Center" />
+                            <Label Text="{Binding ClockInText}" FontSize="18" FontAttributes="Bold" HorizontalTextAlignment="Center" />
+                        </VerticalStackLayout>
+                    </Border>
+                    <Border Grid.Column="1" Style="{StaticResource OutlinedCardBorder}" Padding="10,12">
+                        <VerticalStackLayout Spacing="2" HorizontalOptions="Center">
+                            <Label Text="Clock Out" Style="{StaticResource CaptionLabel}" HorizontalTextAlignment="Center" />
+                            <Label Text="{Binding ClockOutText}" FontSize="18" FontAttributes="Bold" HorizontalTextAlignment="Center" />
+                        </VerticalStackLayout>
+                    </Border>
+                    <Border Grid.Column="2" Style="{StaticResource OutlinedCardBorder}" Padding="10,12">
+                        <VerticalStackLayout Spacing="2" HorizontalOptions="Center">
+                            <Label Text="Hours" Style="{StaticResource CaptionLabel}" HorizontalTextAlignment="Center" />
+                            <Label Text="{Binding WorkingHoursText}" FontSize="18" FontAttributes="Bold" HorizontalTextAlignment="Center" />
+                        </VerticalStackLayout>
+                    </Border>
+                </Grid>
+
+                <!-- Foto wajah saat absen -->
+                <Border Style="{StaticResource CardBorder}" Padding="16">
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="Face Photo" Style="{StaticResource CardTitle}" />
+                        <Border StrokeShape="RoundRectangle 14"
+                                StrokeThickness="0"
+                                HeightRequest="200"
+                                IsVisible="{Binding HasPunchPhoto}"
+                                BackgroundColor="{StaticResource PrimaryContainerLight}">
+                            <Image Source="{Binding PunchPhoto}" Aspect="AspectFill" />
+                        </Border>
+                        <Label Text="No face photo captured for this punch."
+                               Style="{StaticResource CaptionLabel}"
+                               IsVisible="{Binding HasNoPunchPhoto}" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Log absen -->
+                <Border Style="{StaticResource CardBorder}" Padding="16">
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="Attendance Logs" Style="{StaticResource CardTitle}" />
+                        <Label Text="Tap a log entry to focus the map and photo."
+                               Style="{StaticResource CaptionLabel}"
+                               IsVisible="{Binding HasLogs}" />
+
+                        <VerticalStackLayout Spacing="8"
+                                             BindableLayout.ItemsSource="{Binding Punches}"
+                                             IsVisible="{Binding HasLogs}">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="models:AttendancePunchLog">
+                                    <Border Style="{StaticResource OutlinedCardBorder}" Padding="12,10">
+                                        <Border.GestureRecognizers>
+                                            <TapGestureRecognizer
+                                                Command="{Binding Source={RelativeSource AncestorType={x:Type vm:AttendanceDetailViewModel}}, Path=SelectPunchCommand}"
+                                                CommandParameter="{Binding .}" />
+                                        </Border.GestureRecognizers>
+                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                                            <VerticalStackLayout Spacing="2">
+                                                <HorizontalStackLayout Spacing="8">
+                                                    <Label Text="{Binding TypeLabel}" FontAttributes="Bold" />
+                                                    <Label Text="{Binding StatusLabel}" Style="{StaticResource CaptionLabel}" VerticalOptions="Center" />
+                                                </HorizontalStackLayout>
+                                                <Label Text="{Binding MetaText}" Style="{StaticResource CaptionLabel}" />
+                                            </VerticalStackLayout>
+                                            <Label Grid.Column="1"
+                                                   Text="{Binding TimeText}"
+                                                   FontAttributes="Bold"
+                                                   VerticalOptions="Center" />
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+
+                        <Label Text="No punch logs recorded for this date."
+                               Style="{StaticResource CaptionLabel}"
+                               IsVisible="{Binding HasLogs, Converter={StaticResource InvertedBool}}" />
+                    </VerticalStackLayout>
+                </Border>
+            </VerticalStackLayout>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

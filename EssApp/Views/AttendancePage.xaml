@@ -77,6 +77,11 @@
                 <CollectionView.ItemTemplate>
                     <DataTemplate x:DataType="models:AttendanceRecord">
                         <Border Style="{StaticResource Card}" Padding="14,12">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer
+                                    Command="{Binding Source={RelativeSource AncestorType={x:Type vm:AttendanceViewModel}}, Path=OpenDetailCommand}"
+                                    CommandParameter="{Binding .}" />
+                            </Border.GestureRecognizers>
                             <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="18">
                                 <VerticalStackLayout VerticalOptions="Center" Spacing="2">
                                     <Label Text="{Binding DayText}" FontAttributes="Bold" />
