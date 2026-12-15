@@ -86,7 +86,7 @@ public partial class PunchPhotoCameraPage : ContentPage
 
             using var buffer = new MemoryStream();
             await photo.CopyToAsync(buffer);
-            await FinishAsync(new PunchPhotoCaptureResult(buffer.ToArray(), FaceGuideAspectRatio), null);
+            await FinishAsync(new PunchPhotoCaptureResult(buffer.ToArray()), null);
         }
         catch (Exception ex)
         {
@@ -121,7 +121,7 @@ public partial class PunchPhotoCameraPage : ContentPage
     }
 }
 
-internal sealed record PunchPhotoCaptureResult(byte[] ImageBytes, float FaceGuideAspectRatio);
+internal sealed record PunchPhotoCaptureResult(byte[] ImageBytes);
 
 internal sealed class FaceGuideDrawable : IDrawable
 {

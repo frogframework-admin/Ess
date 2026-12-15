@@ -30,8 +30,7 @@ public static class PunchPhoto
         var capture = await PunchPhotoCameraPage.CaptureAsync(action);
         if (capture is null) return null;
 
-        using var buffer = new MemoryStream(
-            AttendancePhotoCrop.Apply(capture.ImageBytes, capture.FaceGuideAspectRatio));
+        using var buffer = new MemoryStream(AttendancePhotoCrop.Apply(capture.ImageBytes));
 #else
         var shot = await MediaPicker.Default.CapturePhotoAsync(new MediaPickerOptions { Title = "Attendance photo" });
         if (shot is null) return null;
