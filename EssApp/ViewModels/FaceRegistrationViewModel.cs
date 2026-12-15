@@ -50,11 +50,6 @@ public partial class FaceRegistrationViewModel : BaseViewModel
     [RelayCommand(CanExecute = nameof(CanStartRegistration))]
     private Task RegisterAsync() => RunAsync(async () =>
     {
-        if (await _faces.GetEngineAsync() is null)
-        {
-            await Dialog.AlertAsync("Not available", "Face recognition is not included in this build of the app. Please update the app.");
-            return;
-        }
         if (Status?.IsActive == true &&
             !await Dialog.ConfirmAsync("Register again?", "Your current registration stays active until HR verifies the new one.", "Continue", "Cancel"))
             return;
@@ -80,6 +75,14 @@ public partial class FaceRegistrationViewModel : BaseViewModel
             {
                 ProgressText = string.Empty;
                 return; // dibatalkan
+            }
+
+            ProgressText = "Preparing face recognition…";
+            if (await _faces.GetEngineAsync() is null)
+            {
+                ProgressText = string.Empty;
+                await Dialog.AlertAsync("Not available", "Face recognition is not included in this build of the app. Please update the app.");
+                return;
             }
 
             var analysis = await _faces.AnalyzeAsync(photo.Data, allowMultipleFaces: false);

@@ -2,9 +2,21 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
                     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
 
+    <!-- ===== Font (Android memakai Roboto bawaan aplikasi; platform lain memakai font sistem) ===== -->
+    <OnPlatform x:Key="BodyFont" x:TypeArguments="x:String">
+        <On Platform="Android" Value="RobotoRegular" />
+    </OnPlatform>
+    <!-- M3 memakai weight Medium (500) untuk judul & label, bukan Bold -->
+    <OnPlatform x:Key="EmphasisFont" x:TypeArguments="x:String">
+        <On Platform="Android" Value="RobotoMedium" />
+    </OnPlatform>
+    <OnPlatform x:Key="EmphasisAttributes" x:TypeArguments="FontAttributes" Default="Bold">
+        <On Platform="Android" Value="None" />
+    </OnPlatform>
+
     <!-- ===== Halaman & Shell ===== -->
     <Style TargetType="ContentPage" ApplyToDerivedTypes="True">
-        <Setter Property="BackgroundColor" Value="{StaticResource PageBackground}" />
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource BackgroundLight}, Dark={StaticResource BackgroundDark}}" />
     </Style>
 
     <Style TargetType="Shell" ApplyToDerivedTypes="True">
@@ -12,55 +24,68 @@
         <Setter Property="Shell.ForegroundColor" Value="White" />
         <Setter Property="Shell.TitleColor" Value="White" />
         <Setter Property="Shell.NavBarHasShadow" Value="False" />
-        <Setter Property="Shell.TabBarBackgroundColor" Value="White" />
+        <Setter Property="Shell.TabBarBackgroundColor" Value="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceDark}}" />
         <Setter Property="Shell.TabBarForegroundColor" Value="{StaticResource Primary}" />
         <Setter Property="Shell.TabBarTitleColor" Value="{StaticResource Primary}" />
         <Setter Property="Shell.TabBarUnselectedColor" Value="{StaticResource Gray400}" />
     </Style>
 
-    <!-- ===== Teks ===== -->
+    <!-- ===== Teks (Material 3 typography, theme-aware) ===== -->
     <Style TargetType="Label">
-        <Setter Property="TextColor" Value="{StaticResource TextPrimary}" />
+        <Setter Property="FontFamily" Value="{StaticResource BodyFont}" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource OnSurfaceLight}, Dark={StaticResource OnSurfaceDark}}" />
         <Setter Property="FontSize" Value="14" />
     </Style>
 
-    <Style x:Key="HeadlineLabel" TargetType="Label">
+    <Style x:Key="HeadlineTitle" TargetType="Label">
         <Setter Property="FontSize" Value="22" />
-        <Setter Property="FontAttributes" Value="Bold" />
-        <Setter Property="TextColor" Value="{StaticResource TextPrimary}" />
+        <Setter Property="FontFamily" Value="{StaticResource EmphasisFont}" />
+        <Setter Property="FontAttributes" Value="{StaticResource EmphasisAttributes}" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource OnSurfaceLight}, Dark={StaticResource OnSurfaceDark}}" />
     </Style>
 
-    <Style x:Key="TitleLabel" TargetType="Label">
+    <Style x:Key="CardTitle" TargetType="Label">
         <Setter Property="FontSize" Value="16" />
-        <Setter Property="FontAttributes" Value="Bold" />
-        <Setter Property="TextColor" Value="{StaticResource TextPrimary}" />
+        <Setter Property="FontFamily" Value="{StaticResource EmphasisFont}" />
+        <Setter Property="FontAttributes" Value="{StaticResource EmphasisAttributes}" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource OnSurfaceLight}, Dark={StaticResource OnSurfaceDark}}" />
     </Style>
 
-    <Style x:Key="CaptionLabel" TargetType="Label">
+    <Style x:Key="MutedCaption" TargetType="Label">
         <Setter Property="FontSize" Value="12" />
-        <Setter Property="TextColor" Value="{StaticResource TextSecondary}" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource OnSurfaceVariantLight}, Dark={StaticResource OnSurfaceVariantDark}}" />
     </Style>
 
-    <Style x:Key="FieldLabel" TargetType="Label">
+    <Style x:Key="InputFieldLabel" TargetType="Label">
         <Setter Property="FontSize" Value="13" />
-        <Setter Property="TextColor" Value="{StaticResource TextSecondary}" />
+        <Setter Property="FontFamily" Value="{StaticResource EmphasisFont}" />
+        <Setter Property="FontAttributes" Value="{StaticResource EmphasisAttributes}" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource OnSurfaceVariantLight}, Dark={StaticResource OnSurfaceVariantDark}}" />
     </Style>
+
+    <!-- Alias lama (dipakai halaman yang sudah ada) -->
+    <Style x:Key="HeadlineLabel" TargetType="Label" BasedOn="{StaticResource HeadlineTitle}" />
+    <Style x:Key="TitleLabel" TargetType="Label" BasedOn="{StaticResource CardTitle}" />
+    <Style x:Key="CaptionLabel" TargetType="Label" BasedOn="{StaticResource MutedCaption}" />
+    <Style x:Key="FieldLabel" TargetType="Label" BasedOn="{StaticResource InputFieldLabel}" />
 
     <Style x:Key="StatValueLabel" TargetType="Label">
         <Setter Property="FontSize" Value="22" />
-        <Setter Property="FontAttributes" Value="Bold" />
+        <Setter Property="FontFamily" Value="{StaticResource EmphasisFont}" />
+        <Setter Property="FontAttributes" Value="{StaticResource EmphasisAttributes}" />
         <Setter Property="TextColor" Value="{StaticResource Primary}" />
     </Style>
 
-    <!-- ===== Tombol ===== -->
+    <!-- ===== Tombol (M3: filled pill, tonal, outlined) ===== -->
     <Style TargetType="Button">
         <Setter Property="BackgroundColor" Value="{StaticResource Primary}" />
         <Setter Property="TextColor" Value="White" />
-        <Setter Property="FontAttributes" Value="Bold" />
+        <Setter Property="FontFamily" Value="{StaticResource EmphasisFont}" />
+        <Setter Property="FontAttributes" Value="{StaticResource EmphasisAttributes}" />
         <Setter Property="FontSize" Value="15" />
-        <Setter Property="CornerRadius" Value="12" />
+        <Setter Property="CornerRadius" Value="24" />
         <Setter Property="HeightRequest" Value="48" />
-        <Setter Property="Padding" Value="16,0" />
+        <Setter Property="Padding" Value="20,0" />
         <Setter Property="VisualStateManager.VisualStateGroups">
             <VisualStateGroupList>
                 <VisualStateGroup x:Name="CommonStates">
@@ -75,45 +100,93 @@
         </Setter>
     </Style>
 
-    <Style x:Key="SecondaryButton" TargetType="Button">
-        <Setter Property="BackgroundColor" Value="{StaticResource PrimaryLight}" />
-        <Setter Property="TextColor" Value="{StaticResource Primary}" />
-        <Setter Property="FontAttributes" Value="Bold" />
-        <Setter Property="CornerRadius" Value="12" />
+    <Style x:Key="TonalButton" TargetType="Button">
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource SecondaryContainerLight}, Dark={StaticResource SecondaryContainerDark}}" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}" />
+        <Setter Property="FontFamily" Value="{StaticResource EmphasisFont}" />
+        <Setter Property="FontAttributes" Value="{StaticResource EmphasisAttributes}" />
+        <Setter Property="CornerRadius" Value="24" />
+        <Setter Property="HeightRequest" Value="48" />
+    </Style>
+
+    <!-- Alias lama -->
+    <Style x:Key="SecondaryButton" TargetType="Button" BasedOn="{StaticResource TonalButton}">
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource PrimaryContainerLight}, Dark={StaticResource PrimaryContainerDark}}" />
+    </Style>
+
+    <Style x:Key="OutlinedButton" TargetType="Button">
+        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}" />
+        <Setter Property="BorderColor" Value="{AppThemeBinding Light={StaticResource OutlineLight}, Dark={StaticResource OutlineDark}}" />
+        <Setter Property="BorderWidth" Value="1" />
+        <Setter Property="FontFamily" Value="{StaticResource EmphasisFont}" />
+        <Setter Property="FontAttributes" Value="{StaticResource EmphasisAttributes}" />
+        <Setter Property="CornerRadius" Value="24" />
         <Setter Property="HeightRequest" Value="48" />
     </Style>
 
     <Style x:Key="DangerButton" TargetType="Button">
         <Setter Property="BackgroundColor" Value="{StaticResource DangerLight}" />
         <Setter Property="TextColor" Value="{StaticResource Danger}" />
-        <Setter Property="FontAttributes" Value="Bold" />
-        <Setter Property="CornerRadius" Value="12" />
+        <Setter Property="FontFamily" Value="{StaticResource EmphasisFont}" />
+        <Setter Property="FontAttributes" Value="{StaticResource EmphasisAttributes}" />
+        <Setter Property="CornerRadius" Value="24" />
         <Setter Property="HeightRequest" Value="48" />
     </Style>
 
     <Style x:Key="TabButton" TargetType="Button">
         <Setter Property="BackgroundColor" Value="Transparent" />
         <Setter Property="TextColor" Value="{StaticResource TextSecondary}" />
-        <Setter Property="FontAttributes" Value="Bold" />
+        <Setter Property="FontFamily" Value="{StaticResource EmphasisFont}" />
+        <Setter Property="FontAttributes" Value="{StaticResource EmphasisAttributes}" />
         <Setter Property="CornerRadius" Value="10" />
         <Setter Property="HeightRequest" Value="40" />
     </Style>
 
     <!-- ===== Kartu, input, badge ===== -->
-    <Style x:Key="Card" TargetType="Border">
-        <Setter Property="BackgroundColor" Value="{StaticResource Surface}" />
-        <Setter Property="Stroke" Value="{StaticResource Gray200}" />
+    <!-- Kartu elevated (M3): permukaan + bayangan halus, tanpa garis tepi.
+         Pakai untuk kartu tunggal/penting (mis. dashboard), bukan untuk item list panjang. -->
+    <Style x:Key="CardBorder" TargetType="Border">
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceDark}}" />
+        <Setter Property="Stroke" Value="Transparent" />
+        <Setter Property="StrokeThickness" Value="0" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 20" />
+        <Setter Property="Padding" Value="16" />
+        <Setter Property="Shadow">
+            <Setter.Value>
+                <Shadow Brush="Black" Opacity="0.10" Offset="0,2" Radius="8" />
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Kartu outlined (M3): garis tepi tipis tanpa bayangan. Ringan untuk item CollectionView. -->
+    <Style x:Key="OutlinedCardBorder" TargetType="Border">
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceDark}}" />
+        <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource OutlineLight}, Dark={StaticResource OutlineDark}}" />
         <Setter Property="StrokeThickness" Value="1" />
-        <Setter Property="StrokeShape" Value="RoundRectangle 14" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 16" />
         <Setter Property="Padding" Value="16" />
     </Style>
 
+    <!-- Kartu tonal (isi sekunder tanpa bayangan) -->
+    <Style x:Key="TonalCardBorder" TargetType="Border">
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource PrimaryContainerLight}, Dark={StaticResource PrimaryContainerDark}}" />
+        <Setter Property="Stroke" Value="Transparent" />
+        <Setter Property="StrokeThickness" Value="0" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 20" />
+        <Setter Property="Padding" Value="16" />
+    </Style>
+
+    <!-- Alias lama: halaman list memakai "Card", jadi dibuat outlined (tanpa bayangan) demi performa scroll -->
+    <Style x:Key="Card" TargetType="Border" BasedOn="{StaticResource OutlinedCardBorder}" />
+
     <Style x:Key="InputBorder" TargetType="Border">
-        <Setter Property="BackgroundColor" Value="{StaticResource Surface}" />
-        <Setter Property="Stroke" Value="{StaticResource Gray300}" />
-        <Setter Property="StrokeThickness" Value="1" />
-        <Setter Property="StrokeShape" Value="RoundRectangle 10" />
-        <Setter Property="Padding" Value="12,0" />
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceDark}}" />
+        <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource OutlineLight}, Dark={StaticResource OutlineDark}}" />
+        <Setter Property="StrokeThickness" Value="1.2" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 14" />
+        <Setter Property="Padding" Value="14,2" />
+        <Setter Property="MinimumHeightRequest" Value="48" />
     </Style>
 
     <Style x:Key="Badge" TargetType="Border">
@@ -124,7 +197,8 @@
     </Style>
 
     <Style TargetType="Entry">
-        <Setter Property="TextColor" Value="{StaticResource TextPrimary}" />
+        <Setter Property="FontFamily" Value="{StaticResource BodyFont}" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource OnSurfaceLight}, Dark={StaticResource OnSurfaceDark}}" />
         <Setter Property="PlaceholderColor" Value="{StaticResource Gray400}" />
         <Setter Property="BackgroundColor" Value="Transparent" />
         <Setter Property="FontSize" Value="15" />
@@ -132,14 +206,16 @@
     </Style>
 
     <Style TargetType="Editor">
-        <Setter Property="TextColor" Value="{StaticResource TextPrimary}" />
+        <Setter Property="FontFamily" Value="{StaticResource BodyFont}" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource OnSurfaceLight}, Dark={StaticResource OnSurfaceDark}}" />
         <Setter Property="PlaceholderColor" Value="{StaticResource Gray400}" />
         <Setter Property="BackgroundColor" Value="Transparent" />
         <Setter Property="FontSize" Value="15" />
     </Style>
 
     <Style TargetType="Picker">
-        <Setter Property="TextColor" Value="{StaticResource TextPrimary}" />
+        <Setter Property="FontFamily" Value="{StaticResource BodyFont}" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource OnSurfaceLight}, Dark={StaticResource OnSurfaceDark}}" />
         <Setter Property="TitleColor" Value="{StaticResource Gray400}" />
         <Setter Property="BackgroundColor" Value="Transparent" />
         <Setter Property="FontSize" Value="15" />
@@ -147,10 +223,47 @@
     </Style>
 
     <Style TargetType="DatePicker">
-        <Setter Property="TextColor" Value="{StaticResource TextPrimary}" />
+        <Setter Property="FontFamily" Value="{StaticResource BodyFont}" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource OnSurfaceLight}, Dark={StaticResource OnSurfaceDark}}" />
         <Setter Property="BackgroundColor" Value="Transparent" />
         <Setter Property="FontSize" Value="15" />
         <Setter Property="MinimumHeightRequest" Value="46" />
+    </Style>
+
+    <Style TargetType="TimePicker">
+        <Setter Property="FontFamily" Value="{StaticResource BodyFont}" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource OnSurfaceLight}, Dark={StaticResource OnSurfaceDark}}" />
+        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="FontSize" Value="15" />
+        <Setter Property="MinimumHeightRequest" Value="46" />
+    </Style>
+
+    <Style TargetType="SearchBar">
+        <Setter Property="FontFamily" Value="{StaticResource BodyFont}" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource OnSurfaceLight}, Dark={StaticResource OnSurfaceDark}}" />
+        <Setter Property="PlaceholderColor" Value="{StaticResource Gray400}" />
+        <Setter Property="CancelButtonColor" Value="{AppThemeBinding Light={StaticResource OnSurfaceVariantLight}, Dark={StaticResource OnSurfaceVariantDark}}" />
+        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="FontSize" Value="15" />
+        <Setter Property="MinimumHeightRequest" Value="44" />
+    </Style>
+
+    <!-- Label kecil Medium untuk tile/menu (M3 label medium) -->
+    <Style x:Key="TileCaption" TargetType="Label">
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="FontFamily" Value="{StaticResource EmphasisFont}" />
+        <Setter Property="FontAttributes" Value="{StaticResource EmphasisAttributes}" />
+        <Setter Property="HorizontalTextAlignment" Value="Center" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource OnSurfaceLight}, Dark={StaticResource OnSurfaceDark}}" />
+    </Style>
+
+    <!-- ===== Ikon (Material Symbols Rounded) ===== -->
+    <Style x:Key="IconLabel" TargetType="Label">
+        <Setter Property="FontFamily" Value="MaterialSymbols" />
+        <Setter Property="FontSize" Value="24" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}" />
+        <Setter Property="HorizontalTextAlignment" Value="Center" />
+        <Setter Property="VerticalTextAlignment" Value="Center" />
     </Style>
 
     <Style TargetType="ActivityIndicator">

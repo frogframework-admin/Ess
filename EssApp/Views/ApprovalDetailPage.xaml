@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:ctl="clr-namespace:EssApp.Controls"
              xmlns:vm="clr-namespace:EssApp.ViewModels"
              xmlns:models="clr-namespace:EssApp.Models"
              x:Class="EssApp.Views.ApprovalDetailPage"
@@ -56,7 +57,7 @@
                 </Border>
 
                 <!-- Balance -->
-                <Border Style="{StaticResource Card}" BackgroundColor="{StaticResource PrimaryLight}"
+                <Border Style="{StaticResource Card}" BackgroundColor="{StaticResource PrimaryContainerLight}"
                         StrokeThickness="0" Padding="14,12">
                     <Border.Triggers>
                         <DataTrigger TargetType="Border" Binding="{Binding IsBalanceInsufficient}" Value="True">
@@ -70,8 +71,14 @@
                 <Border Style="{StaticResource Card}" IsVisible="{Binding HasConflicts}"
                         Stroke="{StaticResource Warning}">
                     <VerticalStackLayout Spacing="10">
-                        <Label Text="⚠ Teammates on leave on the same dates" FontAttributes="Bold"
-                               TextColor="{StaticResource Warning}" />
+                        <Label TextColor="{StaticResource Warning}">
+                            <Label.FormattedText>
+                                <FormattedString>
+                                    <Span Text="{x:Static ctl:Icons.Warning}" FontFamily="MaterialSymbols" FontSize="18" />
+                                    <Span Text="  Teammates on leave on the same dates" FontAttributes="Bold" />
+                                </FormattedString>
+                            </Label.FormattedText>
+                        </Label>
                         <VerticalStackLayout Spacing="8" BindableLayout.ItemsSource="{Binding Conflicts}">
                             <BindableLayout.ItemTemplate>
                                 <DataTemplate x:DataType="models:LeaveRequest">

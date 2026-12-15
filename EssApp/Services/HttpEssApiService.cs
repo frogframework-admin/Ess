@@ -1046,7 +1046,7 @@ public class HttpEssApiService : IEssApiService
             : null;
     }
 
-    public async Task<FaceRegistrationItem> RegisterFaceAsync(FaceRegistrationRequest request)
+    public async Task RegisterFaceAsync(FaceRegistrationRequest request)
     {
         using var response = await SendRawAsync(
             HttpMethod.Post,
@@ -1071,9 +1071,6 @@ public class HttpEssApiService : IEssApiService
                 form.Add(new StringContent(AppInfo.VersionString), "appVersion");
                 return form;
             });
-        var created = await response.Content.ReadFromJsonAsync<FrogFaceRegistration>(JsonOptions)
-                      ?? throw new InvalidOperationException("Respons registrasi wajah kosong.");
-        return MapFaceRegistration(created);
     }
 
     private static FaceRegistrationItem MapFaceRegistration(FrogFaceRegistration r) => new()

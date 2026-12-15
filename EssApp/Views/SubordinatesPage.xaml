@@ -8,9 +8,11 @@
              Title="Direct Reports">
 
     <Grid RowDefinitions="Auto,Auto,*" Padding="16" RowSpacing="10">
-        <SearchBar Placeholder="Search name, ID, title, or unit..."
-                   Text="{Binding SearchText}"
-                   SearchCommand="{Binding SearchCommand}" />
+        <Border Style="{StaticResource InputBorder}" Padding="6,0">
+            <SearchBar Placeholder="Search name, ID, title, or unit..."
+                       Text="{Binding SearchText}"
+                       SearchCommand="{Binding SearchCommand}" />
+        </Border>
 
         <Label Grid.Row="1"
                Text="{Binding SummaryText}"
@@ -46,7 +48,7 @@
                                         HeightRequest="44"
                                         StrokeShape="RoundRectangle 22"
                                         StrokeThickness="0"
-                                        BackgroundColor="{StaticResource PrimaryLight}"
+                                        BackgroundColor="{StaticResource PrimaryContainerLight}"
                                         VerticalOptions="Center">
                                     <Label Text="{Binding Initials}"
                                            TextColor="{StaticResource Primary}"

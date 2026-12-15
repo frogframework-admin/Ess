@@ -26,6 +26,7 @@
 		<MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconfg.svg" Color="#1E40AF" />
 		<MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#1E40AF" BaseSize="128,128" />
 		<MauiImage Include="Resources\Images\*" />
+		<MauiFont Include="Resources\Fonts\*.ttf" />
 		<MauiAsset Include="Resources\Raw\**" Exclude="Resources\Raw\models\README.md" LogicalName="%(RecursiveDir)%(Filename)%(Extension)" />
 	</ItemGroup>
 

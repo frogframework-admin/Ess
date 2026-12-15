@@ -3,6 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:vm="clr-namespace:EssApp.ViewModels"
              xmlns:models="clr-namespace:EssApp.Models"
+             xmlns:ctl="clr-namespace:EssApp.Controls"
              x:Class="EssApp.Views.DashboardPage"
              x:DataType="vm:DashboardViewModel"
              Title="Home"
@@ -10,24 +11,26 @@
 
     <RefreshView IsRefreshing="{Binding IsRefreshing}" Command="{Binding RefreshCommand}">
         <ScrollView>
-            <VerticalStackLayout Spacing="16" Padding="0,0,0,24">
+            <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto"
+                  RowSpacing="16" Padding="0,0,0,28">
 
                 <!-- Header profil -->
-                <Border BackgroundColor="{StaticResource Primary}" StrokeThickness="0"
-                        StrokeShape="RoundRectangle 0,0,28,28" Padding="20,48,20,28">
-                    <Grid ColumnDefinitions="*,Auto,Auto" RowDefinitions="Auto,Auto,Auto" RowSpacing="2" ColumnSpacing="10">
-                        <Label Text="{Binding Greeting}" TextColor="White" Opacity="0.85" />
+                <Border Grid.Row="0" BackgroundColor="{StaticResource Primary}" StrokeThickness="0"
+                        StrokeShape="RoundRectangle 0,0,28,28" Padding="20,52,20,28">
+                    <Grid ColumnDefinitions="*,Auto,Auto" RowDefinitions="Auto,Auto,Auto" RowSpacing="2" ColumnSpacing="12">
+                        <Label Text="{Binding Greeting}" TextColor="White" Opacity="0.85" FontSize="14" />
                         <Label Grid.Row="1" Text="{Binding EmployeeName}" TextColor="White"
-                               FontSize="22" FontAttributes="Bold" />
+                               FontSize="24" FontAttributes="Bold" LineBreakMode="TailTruncation" />
                         <Label Grid.Row="2" Text="{Binding PositionText}" TextColor="White"
-                               Opacity="0.85" FontSize="13" />
+                               Opacity="0.85" FontSize="13" LineBreakMode="TailTruncation" />
+
                         <!-- Lonceng notifikasi -->
-                        <Grid Grid.Column="1" Grid.RowSpan="3" WidthRequest="48" HeightRequest="48" VerticalOptions="Center">
+                        <Grid Grid.Column="1" Grid.RowSpan="3" WidthRequest="46" HeightRequest="46" VerticalOptions="Center">
                             <Grid.GestureRecognizers>
                                 <TapGestureRecognizer Command="{Binding OpenNotificationsCommand}" />
                             </Grid.GestureRecognizers>
-                            <Border BackgroundColor="#33FFFFFF" StrokeThickness="0" StrokeShape="RoundRectangle 24">
-                                <Label Text="🔔" FontSize="20" HorizontalOptions="Center" VerticalOptions="Center" />
+                            <Border BackgroundColor="{StaticResource OnPrimaryOverlay}" StrokeThickness="0" StrokeShape="RoundRectangle 23">
+                                <Label Text="{x:Static ctl:Icons.Notifications}" Style="{StaticResource IconLabel}" TextColor="White" FontSize="24" />
                             </Border>
                             <Border IsVisible="{Binding HasUnread}" BackgroundColor="{StaticResource Danger}"
                                     StrokeThickness="2" Stroke="{StaticResource Primary}" StrokeShape="RoundRectangle 10"
@@ -38,6 +41,7 @@
                             </Border>
                         </Grid>
 
+                        <!-- Avatar -->
                         <Border Grid.Column="2" Grid.RowSpan="3" WidthRequest="52" HeightRequest="52"
                                 StrokeShape="RoundRectangle 26" BackgroundColor="White"
                                 StrokeThickness="0" VerticalOptions="Center">
@@ -58,27 +62,29 @@
                 </Border>
 
                 <!-- Absensi hari ini -->
-                <Border Style="{StaticResource Card}" Margin="16,0">
-                    <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" RowSpacing="2">
-                        <Label Text="Today's Attendance" Style="{StaticResource CaptionLabel}" />
+                <Border Grid.Row="1" Style="{StaticResource CardBorder}" Margin="16,0">
+                    <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" RowSpacing="4" ColumnSpacing="12">
+                        <Label Text="Today's Attendance" Style="{StaticResource MutedCaption}" />
                         <Label Grid.Row="1" Text="{Binding TodayAttendanceText}"
-                               Style="{StaticResource TitleLabel}" />
+                               Style="{StaticResource CardTitle}" VerticalOptions="Center" />
                         <Button Grid.Column="1" Grid.RowSpan="2" Text="Open"
-                                Style="{StaticResource SecondaryButton}"
+                                Style="{StaticResource TonalButton}"
                                 Command="{Binding GoToAttendanceCommand}"
                                 HeightRequest="40" Padding="18,0" VerticalOptions="Center" />
                     </Grid>
                 </Border>
 
                 <!-- Persetujuan tim (khusus atasan) -->
-                <Border Style="{StaticResource Card}" Margin="16,0" IsVisible="{Binding IsManager}"
-                        BackgroundColor="#FFF7ED" Stroke="#FED7AA">
+                <Border Grid.Row="2" Style="{StaticResource CardBorder}" Margin="16,0" IsVisible="{Binding IsManager}"
+                        BackgroundColor="{AppThemeBinding Light={StaticResource WarningContainerLight}, Dark={StaticResource WarningContainerDark}}"
+                        Stroke="{AppThemeBinding Light={StaticResource WarningOutlineLight}, Dark={StaticResource WarningOutlineDark}}"
+                        StrokeThickness="1">
                     <Border.GestureRecognizers>
                         <TapGestureRecognizer Command="{Binding GoToApprovalsCommand}" />
                     </Border.GestureRecognizers>
-                    <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" RowSpacing="2">
-                        <Label Text="Team Approvals (Leave &amp; Claims)" Style="{StaticResource CaptionLabel}" />
-                        <Label Grid.Row="1" Style="{StaticResource TitleLabel}"
+                    <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" RowSpacing="4" ColumnSpacing="12">
+                        <Label Text="Team Approvals (Leave &amp; Claims)" Style="{StaticResource MutedCaption}" />
+                        <Label Grid.Row="1" Style="{StaticResource CardTitle}" VerticalOptions="Center"
                                Text="{Binding PendingApprovalCount, StringFormat='{0} requests awaiting your action'}" />
                         <Button Grid.Column="1" Grid.RowSpan="2" Text="Review" HeightRequest="40"
                                 Padding="18,0" VerticalOptions="Center" BackgroundColor="{StaticResource Warning}"
@@ -87,23 +93,23 @@
                 </Border>
 
                 <!-- Ringkasan cuti -->
-                <Grid ColumnDefinitions="*,*" ColumnSpacing="12" Margin="16,0">
-                    <Border Style="{StaticResource Card}">
+                <Grid Grid.Row="3" ColumnDefinitions="*,*" ColumnSpacing="12" Margin="16,0">
+                    <Border Style="{StaticResource CardBorder}">
                         <Border.GestureRecognizers>
                             <TapGestureRecognizer Command="{Binding GoToLeaveCommand}" />
                         </Border.GestureRecognizers>
-                        <VerticalStackLayout Spacing="4">
-                            <Label Text="Annual Leave Remaining" Style="{StaticResource CaptionLabel}" />
+                        <VerticalStackLayout Spacing="6">
+                            <Label Text="Annual Leave Remaining" Style="{StaticResource MutedCaption}" />
                             <Label Text="{Binding AnnualLeaveRemaining, StringFormat='{0} days'}"
                                    Style="{StaticResource StatValueLabel}" />
                         </VerticalStackLayout>
                     </Border>
-                    <Border Grid.Column="1" Style="{StaticResource Card}">
+                    <Border Grid.Column="1" Style="{StaticResource CardBorder}">
                         <Border.GestureRecognizers>
                             <TapGestureRecognizer Command="{Binding GoToLeaveCommand}" />
                         </Border.GestureRecognizers>
-                        <VerticalStackLayout Spacing="4">
-                            <Label Text="Awaiting Approval" Style="{StaticResource CaptionLabel}" />
+                        <VerticalStackLayout Spacing="6">
+                            <Label Text="Awaiting Approval" Style="{StaticResource MutedCaption}" />
                             <Label Text="{Binding PendingLeaveCount, StringFormat='{0} requests'}"
                                    Style="{StaticResource StatValueLabel}" />
                         </VerticalStackLayout>
@@ -111,86 +117,126 @@
                 </Grid>
 
                 <!-- Slip gaji terakhir -->
-                <Border Style="{StaticResource Card}" Margin="16,0">
+                <Border Grid.Row="4" Style="{StaticResource TonalCardBorder}" Margin="16,0">
                     <Border.GestureRecognizers>
                         <TapGestureRecognizer Command="{Binding GoToPayslipCommand}" />
                     </Border.GestureRecognizers>
-                    <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" RowSpacing="2">
+                    <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" RowSpacing="4">
                         <Label Text="{Binding LatestPayslipPeriod, StringFormat='Net pay {0}'}"
-                               Style="{StaticResource CaptionLabel}" />
+                               Style="{StaticResource MutedCaption}" />
                         <Label Grid.Row="1" Text="{Binding LatestNetPay, Converter={StaticResource MaskedAmount}}"
                                Style="{StaticResource StatValueLabel}" />
-                        <Label Grid.Column="1" Grid.RowSpan="2" Text="›" FontSize="28"
-                               TextColor="{StaticResource Gray400}" VerticalOptions="Center" />
+                        <Label Grid.Column="1" Grid.RowSpan="2" Text="{x:Static ctl:Icons.ChevronRight}"
+                               Style="{StaticResource IconLabel}" />
                     </Grid>
                 </Border>
 
-                <!-- Menu cepat -->
-                <Label Text="Quick Actions" Style="{StaticResource TitleLabel}" Margin="16,8,16,0" />
-                <Grid ColumnDefinitions="*,*,*" ColumnSpacing="10" Margin="16,0">
-                    <Button Text="Request Leave" FontSize="13" Padding="4,0" Command="{Binding RequestLeaveCommand}" />
-                    <Button Grid.Column="1" Text="Expense Claims" FontSize="13" Padding="4,0"
-                            Style="{StaticResource SecondaryButton}"
-                            Command="{Binding GoToClaimsCommand}" />
-                    <Button Grid.Column="2" Text="Payslips" FontSize="13" Padding="4,0"
-                            Style="{StaticResource SecondaryButton}"
-                            Command="{Binding GoToPayslipCommand}" />
-                </Grid>
-                <Grid ColumnDefinitions="*,*" ColumnSpacing="10" Margin="16,0">
-                    <Button Text="Overtime" FontSize="13" Padding="4,0"
-                            Style="{StaticResource SecondaryButton}"
-                            Command="{Binding GoToOvertimeCommand}" />
-                    <Button Grid.Column="1" Text="Attendance Corrections" FontSize="13" Padding="4,0"
-                            Style="{StaticResource SecondaryButton}"
-                            Command="{Binding GoToCorrectionsCommand}" />
-                </Grid>
-                <Grid ColumnDefinitions="*,*" ColumnSpacing="10" Margin="16,0">
-                    <Button Text="Work Schedule" FontSize="13" Padding="4,0"
-                            Style="{StaticResource SecondaryButton}"
-                            Command="{Binding GoToScheduleCommand}" />
-                    <Button Grid.Column="1" Text="Shift Swap" FontSize="13" Padding="4,0"
-                            Style="{StaticResource SecondaryButton}"
-                            Command="{Binding GoToShiftSwapsCommand}" />
-                </Grid>
+                <!-- Menu cepat (grid tile 3 kolom) -->
+                <Label Grid.Row="5" Text="Quick Actions" Style="{StaticResource CardTitle}" Margin="16,0" />
+                <Grid Grid.Row="6" ColumnDefinitions="*,*,*" RowDefinitions="Auto,Auto,Auto,Auto"
+                      ColumnSpacing="10" RowSpacing="10" Margin="16,0">
 
-                <Grid ColumnDefinitions="*,*" ColumnSpacing="10" Margin="16,0">
-                    <Button Text="Goals (OKR)" FontSize="13" Padding="4,0"
-                            Style="{StaticResource SecondaryButton}"
-                            Command="{Binding GoToGoalsCommand}" />
-                    <Button Grid.Column="1" Text="Feedback 360" FontSize="13" Padding="4,0"
-                            Style="{StaticResource SecondaryButton}"
-                            Command="{Binding GoToFeedbackCommand}" />
-                </Grid>
+                    <Border Style="{StaticResource TonalCardBorder}" Padding="10,14">
+                        <Border.GestureRecognizers><TapGestureRecognizer Command="{Binding RequestLeaveCommand}" /></Border.GestureRecognizers>
+                        <VerticalStackLayout Spacing="6">
+                            <Label Text="{x:Static ctl:Icons.BeachAccess}" Style="{StaticResource IconLabel}" FontSize="26" />
+                            <Label Text="Request Leave" Style="{StaticResource TileCaption}" />
+                        </VerticalStackLayout>
+                    </Border>
+                    <Border Grid.Column="1" Style="{StaticResource TonalCardBorder}" Padding="10,14">
+                        <Border.GestureRecognizers><TapGestureRecognizer Command="{Binding GoToClaimsCommand}" /></Border.GestureRecognizers>
+                        <VerticalStackLayout Spacing="6">
+                            <Label Text="{x:Static ctl:Icons.ReceiptLong}" Style="{StaticResource IconLabel}" FontSize="26" />
+                            <Label Text="Expense Claims" Style="{StaticResource TileCaption}" />
+                        </VerticalStackLayout>
+                    </Border>
+                    <Border Grid.Column="2" Style="{StaticResource TonalCardBorder}" Padding="10,14">
+                        <Border.GestureRecognizers><TapGestureRecognizer Command="{Binding GoToPayslipCommand}" /></Border.GestureRecognizers>
+                        <VerticalStackLayout Spacing="6">
+                            <Label Text="{x:Static ctl:Icons.Payments}" Style="{StaticResource IconLabel}" FontSize="26" />
+                            <Label Text="Payslips" Style="{StaticResource TileCaption}" />
+                        </VerticalStackLayout>
+                    </Border>
 
-                <Button Text="Direct Reports" FontSize="13" Margin="16,0"
-                        Style="{StaticResource SecondaryButton}"
-                        Command="{Binding GoToSubordinatesCommand}" />
+                    <Border Grid.Row="1" Style="{StaticResource TonalCardBorder}" Padding="10,14">
+                        <Border.GestureRecognizers><TapGestureRecognizer Command="{Binding GoToOvertimeCommand}" /></Border.GestureRecognizers>
+                        <VerticalStackLayout Spacing="6">
+                            <Label Text="{x:Static ctl:Icons.MoreTime}" Style="{StaticResource IconLabel}" FontSize="26" />
+                            <Label Text="Overtime" Style="{StaticResource TileCaption}" />
+                        </VerticalStackLayout>
+                    </Border>
+                    <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource TonalCardBorder}" Padding="10,14">
+                        <Border.GestureRecognizers><TapGestureRecognizer Command="{Binding GoToCorrectionsCommand}" /></Border.GestureRecognizers>
+                        <VerticalStackLayout Spacing="6">
+                            <Label Text="{x:Static ctl:Icons.EditCalendar}" Style="{StaticResource IconLabel}" FontSize="26" />
+                            <Label Text="Attendance Corrections" Style="{StaticResource TileCaption}" />
+                        </VerticalStackLayout>
+                    </Border>
+                    <Border Grid.Row="1" Grid.Column="2" Style="{StaticResource TonalCardBorder}" Padding="10,14">
+                        <Border.GestureRecognizers><TapGestureRecognizer Command="{Binding GoToScheduleCommand}" /></Border.GestureRecognizers>
+                        <VerticalStackLayout Spacing="6">
+                            <Label Text="{x:Static ctl:Icons.CalendarMonth}" Style="{StaticResource IconLabel}" FontSize="26" />
+                            <Label Text="Work Schedule" Style="{StaticResource TileCaption}" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <Border Grid.Row="2" Style="{StaticResource TonalCardBorder}" Padding="10,14">
+                        <Border.GestureRecognizers><TapGestureRecognizer Command="{Binding GoToShiftSwapsCommand}" /></Border.GestureRecognizers>
+                        <VerticalStackLayout Spacing="6">
+                            <Label Text="{x:Static ctl:Icons.SwapHoriz}" Style="{StaticResource IconLabel}" FontSize="26" />
+                            <Label Text="Shift Swap" Style="{StaticResource TileCaption}" />
+                        </VerticalStackLayout>
+                    </Border>
+                    <Border Grid.Row="2" Grid.Column="1" Style="{StaticResource TonalCardBorder}" Padding="10,14">
+                        <Border.GestureRecognizers><TapGestureRecognizer Command="{Binding GoToGoalsCommand}" /></Border.GestureRecognizers>
+                        <VerticalStackLayout Spacing="6">
+                            <Label Text="{x:Static ctl:Icons.TrackChanges}" Style="{StaticResource IconLabel}" FontSize="26" />
+                            <Label Text="Goals (OKR)" Style="{StaticResource TileCaption}" />
+                        </VerticalStackLayout>
+                    </Border>
+                    <Border Grid.Row="2" Grid.Column="2" Style="{StaticResource TonalCardBorder}" Padding="10,14">
+                        <Border.GestureRecognizers><TapGestureRecognizer Command="{Binding GoToFeedbackCommand}" /></Border.GestureRecognizers>
+                        <VerticalStackLayout Spacing="6">
+                            <Label Text="{x:Static ctl:Icons.Forum}" Style="{StaticResource IconLabel}" FontSize="26" />
+                            <Label Text="Feedback 360" Style="{StaticResource TileCaption}" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <Border Grid.Row="3" Style="{StaticResource TonalCardBorder}" Padding="10,14">
+                        <Border.GestureRecognizers><TapGestureRecognizer Command="{Binding GoToSubordinatesCommand}" /></Border.GestureRecognizers>
+                        <VerticalStackLayout Spacing="6">
+                            <Label Text="{x:Static ctl:Icons.Groups}" Style="{StaticResource IconLabel}" FontSize="26" />
+                            <Label Text="Direct Reports" Style="{StaticResource TileCaption}" />
+                        </VerticalStackLayout>
+                    </Border>
+                </Grid>
 
                 <!-- Pengumuman -->
-                <Label Text="Announcements" Style="{StaticResource TitleLabel}" Margin="16,8,16,0" />
-                <VerticalStackLayout Spacing="12" Margin="16,0"
+                <Label Grid.Row="7" Text="Announcements" Style="{StaticResource CardTitle}" Margin="16,0" />
+                <VerticalStackLayout Grid.Row="8" Spacing="12" Margin="16,0"
                                      BindableLayout.ItemsSource="{Binding Announcements}">
                     <BindableLayout.ItemTemplate>
                         <DataTemplate x:DataType="models:Announcement">
-                            <Border Style="{StaticResource Card}">
-                                <VerticalStackLayout Spacing="4">
-                                    <Label Text="{Binding Title}" FontAttributes="Bold" FontSize="15" />
-                                    <Label Text="{Binding DateText}" Style="{StaticResource CaptionLabel}" />
-                                    <Label Text="{Binding Content}" MaxLines="3"
+                            <Border Style="{StaticResource CardBorder}">
+                                <Grid RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="6">
+                                    <Label Text="{Binding Title}" Style="{StaticResource CardTitle}" FontSize="15" />
+                                    <Label Grid.Row="1" Text="{Binding DateText}" Style="{StaticResource MutedCaption}" />
+                                    <Label Grid.Row="2" Text="{Binding Content}" MaxLines="3"
                                            LineBreakMode="TailTruncation" />
-                                    <Button Text="I've read this" HeightRequest="38" FontSize="13"
+                                    <Button Grid.Row="3" Text="I've read this" HeightRequest="38" FontSize="13"
+                                            Style="{StaticResource TonalButton}"
                                             IsVisible="{Binding CanAcknowledge}"
                                             Command="{Binding Source={RelativeSource AncestorType={x:Type vm:DashboardViewModel}}, Path=AcknowledgeCommand}"
                                             CommandParameter="{Binding .}" />
-                                </VerticalStackLayout>
+                                </Grid>
                             </Border>
                         </DataTemplate>
                     </BindableLayout.ItemTemplate>
                     <BindableLayout.EmptyView>
-                        <Label Text="No announcements yet." Style="{StaticResource CaptionLabel}" />
+                        <Label Text="No announcements yet." Style="{StaticResource MutedCaption}" />
                     </BindableLayout.EmptyView>
                 </VerticalStackLayout>
-            </VerticalStackLayout>
+            </Grid>
         </ScrollView>
     </RefreshView>
 </ContentPage>

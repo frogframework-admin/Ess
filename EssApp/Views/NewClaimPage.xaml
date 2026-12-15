@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:ctl="clr-namespace:EssApp.Controls"
              xmlns:vm="clr-namespace:EssApp.ViewModels"
              x:Class="EssApp.Views.NewClaimPage"
              x:DataType="vm:NewClaimViewModel"
@@ -58,12 +59,27 @@
                         <Label Text="Capture a clear receipt photo (amount, date, and merchant visible). Max 5 MB."
                                Style="{StaticResource CaptionLabel}" HorizontalTextAlignment="Center" />
                         <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
-                            <Button Text="📷 Camera" Style="{StaticResource SecondaryButton}" FontSize="13"
-                                    Padding="4,0" Command="{Binding TakePhotoCommand}" />
-                            <Button Grid.Column="1" Text="🖼 Gallery" Style="{StaticResource SecondaryButton}" FontSize="13"
-                                    Padding="4,0" Command="{Binding PickPhotoCommand}" />
-                            <Button Grid.Column="2" Text="📄 PDF" Style="{StaticResource SecondaryButton}" FontSize="13"
-                                    Padding="4,0" Command="{Binding PickPdfCommand}" />
+                            <Button Text="Camera" Style="{StaticResource SecondaryButton}" FontSize="13"
+                                    Padding="4,0" Command="{Binding TakePhotoCommand}">
+                                <Button.ImageSource>
+                                    <FontImageSource FontFamily="MaterialSymbols" Glyph="{x:Static ctl:Icons.PhotoCamera}" Size="18"
+                                                     Color="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}" />
+                                </Button.ImageSource>
+                            </Button>
+                            <Button Grid.Column="1" Text="Gallery" Style="{StaticResource SecondaryButton}" FontSize="13"
+                                    Padding="4,0" Command="{Binding PickPhotoCommand}">
+                                <Button.ImageSource>
+                                    <FontImageSource FontFamily="MaterialSymbols" Glyph="{x:Static ctl:Icons.Image}" Size="18"
+                                                     Color="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}" />
+                                </Button.ImageSource>
+                            </Button>
+                            <Button Grid.Column="2" Text="PDF" Style="{StaticResource SecondaryButton}" FontSize="13"
+                                    Padding="4,0" Command="{Binding PickPdfCommand}">
+                                <Button.ImageSource>
+                                    <FontImageSource FontFamily="MaterialSymbols" Glyph="{x:Static ctl:Icons.PictureAsPdf}" Size="18"
+                                                     Color="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}" />
+                                </Button.ImageSource>
+                            </Button>
                         </Grid>
                     </VerticalStackLayout>
                 </Border>
@@ -74,7 +90,7 @@
                         <Image Source="{Binding ReceiptPreview}" HeightRequest="260" Aspect="AspectFit"
                                IsVisible="{Binding IsReceiptImage}" />
                         <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10" IsVisible="{Binding IsReceiptPdf}">
-                            <Label Text="📄" FontSize="32" VerticalOptions="Center" />
+                            <Label Text="{x:Static ctl:Icons.PictureAsPdf}" Style="{StaticResource IconLabel}" FontSize="36" />
                             <Label Grid.Column="1" Text="PDF document attached" VerticalOptions="Center" FontAttributes="Bold" />
                         </Grid>
                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">

@@ -20,7 +20,20 @@ public static class MauiProgram
 
         var builder = MauiApp.CreateBuilder();
         builder.UseMauiApp<App>()
-            .UseMauiCameraView();
+            .UseMauiCameraView()
+            .ConfigureFonts(fonts =>
+            {
+                fonts.AddFont("Roboto-Regular.ttf", "RobotoRegular");
+                fonts.AddFont("Roboto-Medium.ttf", "RobotoMedium");
+                fonts.AddFont("MaterialSymbolsRounded.ttf", EssApp.Controls.Icons.FontFamily);
+            });
+
+#if ANDROID
+        // Ripple Material pada Border yang bisa diketuk (lihat Platforms/Android/BorderRipple.cs)
+        BorderRipple.Register();
+        // Hilangkan garis bawah bawaan Android pada Entry, Editor, Picker, DatePicker, TimePicker, SearchBar
+        BorderlessInputs.Register();
+#endif
 
 #if DEBUG
         builder.Logging.AddDebug();

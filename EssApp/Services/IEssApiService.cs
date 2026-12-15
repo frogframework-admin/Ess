@@ -51,7 +51,7 @@ public interface IEssApiService
     Task<FaceStatus> GetFaceStatusAsync();
     /// <summary>Template aktif untuk dicocokkan di perangkat; null bila belum ada registrasi yang aktif.</summary>
     Task<FaceTemplate?> GetFaceTemplateAsync();
-    Task<FaceRegistrationItem> RegisterFaceAsync(FaceRegistrationRequest request);
+    Task RegisterFaceAsync(FaceRegistrationRequest request);
 
     // Jadwal kerja & preferensi shift
     Task<IReadOnlyList<ScheduleDay>> GetScheduleAsync(DateTime month);

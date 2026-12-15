@@ -29,14 +29,15 @@ public class AppNotification
     [JsonIgnore] public bool IsUnread => !IsRead;
 
     [JsonIgnore]
+    // Glyph Material Symbols; tampilkan dengan Style="{StaticResource IconLabel}"
     public string Icon => Type switch
     {
-        NotificationTypes.LeaveDecided => "📅",
-        NotificationTypes.LeaveToApprove => "📝",
-        NotificationTypes.ClaimDecided => "💰",
-        NotificationTypes.ClaimToApprove => "🧾",
-        NotificationTypes.Announcement => "📢",
-        _ => "🔔"
+        NotificationTypes.LeaveDecided => Controls.Icons.Event,
+        NotificationTypes.LeaveToApprove => Controls.Icons.EditNote,
+        NotificationTypes.ClaimDecided => Controls.Icons.Payments,
+        NotificationTypes.ClaimToApprove => Controls.Icons.ReceiptLong,
+        NotificationTypes.Announcement => Controls.Icons.Campaign,
+        _ => Controls.Icons.Notifications
     };
 
     [JsonIgnore]

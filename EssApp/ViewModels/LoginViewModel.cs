@@ -30,10 +30,14 @@ public partial class LoginViewModel : BaseViewModel
         private set
         {
             if (SetProperty(ref _isPasswordHidden, value))
-                OnPropertyChanged(nameof(PasswordVisibilityText));
+            {
+                OnPropertyChanged(nameof(PasswordVisibilityIcon));
+                OnPropertyChanged(nameof(PasswordVisibilityLabel));
+            }
         }
     }
-    public string PasswordVisibilityText => IsPasswordHidden ? "Show" : "Hide";
+    public string PasswordVisibilityIcon => IsPasswordHidden ? "eye.svg" : "eye_off.svg";
+    public string PasswordVisibilityLabel => IsPasswordHidden ? "Show password" : "Hide password";
     public bool IsDemoMode => AppSettings.UseMockApi;
 
     public LoginViewModel(IAuthService auth, NotificationRouter router, IDialogService dialog) : base(dialog)

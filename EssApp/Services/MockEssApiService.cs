@@ -860,7 +860,7 @@ public class MockEssApiService : IEssApiService
 
     public Task<FaceTemplate?> GetFaceTemplateAsync() => Task.FromResult(_faceTemplate);
 
-    public async Task<FaceRegistrationItem> RegisterFaceAsync(FaceRegistrationRequest request)
+    public async Task RegisterFaceAsync(FaceRegistrationRequest request)
     {
         if (!request.Consent) throw new InvalidOperationException("The employee's consent is required to register a face.");
         await SimulateLatency();
@@ -868,7 +868,6 @@ public class MockEssApiService : IEssApiService
         _faceTemplate = new FaceTemplate(name, request.ModelName, request.ModelVersion, null, request.Template);
         var item = new FaceRegistrationItem { Name = name, State = "Active", ModelVersion = request.ModelVersion, Created = DateTimeOffset.Now };
         _faceRegistrations.Insert(0, item);
-        return item;
     }
 
     public async Task<AttendanceRecord> ClockInAsync(ClockRequest request)

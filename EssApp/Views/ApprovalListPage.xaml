@@ -91,7 +91,7 @@
                                 <!-- Avatar -->
                                 <Border Grid.RowSpan="2" WidthRequest="42" HeightRequest="42"
                                         StrokeShape="RoundRectangle 21" StrokeThickness="0"
-                                        BackgroundColor="{StaticResource PrimaryLight}" VerticalOptions="Start">
+                                        BackgroundColor="{StaticResource PrimaryContainerLight}" VerticalOptions="Start">
                                     <Label Text="{Binding EmployeeInitials}" FontAttributes="Bold"
                                            TextColor="{StaticResource Primary}"
                                            HorizontalOptions="Center" VerticalOptions="Center" />
@@ -162,7 +162,7 @@
                                   ColumnSpacing="12" RowSpacing="4">
                                 <Border Grid.RowSpan="2" WidthRequest="42" HeightRequest="42"
                                         StrokeShape="RoundRectangle 21" StrokeThickness="0"
-                                        BackgroundColor="{StaticResource PrimaryLight}" VerticalOptions="Start">
+                                        BackgroundColor="{StaticResource PrimaryContainerLight}" VerticalOptions="Start">
                                     <Label Text="{Binding EmployeeInitials}" FontAttributes="Bold"
                                            TextColor="{StaticResource Primary}"
                                            HorizontalOptions="Center" VerticalOptions="Center" />
@@ -221,7 +221,7 @@
                                   ColumnSpacing="12" RowSpacing="4">
                                 <Border Grid.RowSpan="2" WidthRequest="42" HeightRequest="42"
                                         StrokeShape="RoundRectangle 21" StrokeThickness="0"
-                                        BackgroundColor="{StaticResource PrimaryLight}" VerticalOptions="Start">
+                                        BackgroundColor="{StaticResource PrimaryContainerLight}" VerticalOptions="Start">
                                     <Label Text="{Binding EmployeeInitials}" FontAttributes="Bold"
                                            TextColor="{StaticResource Primary}"
                                            HorizontalOptions="Center" VerticalOptions="Center" />

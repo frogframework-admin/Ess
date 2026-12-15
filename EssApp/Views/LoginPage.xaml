@@ -24,7 +24,8 @@
             </VerticalStackLayout>
 
             <!-- Form -->
-            <Border BackgroundColor="{StaticResource PageBackground}" StrokeThickness="0"
+            <Border BackgroundColor="{AppThemeBinding Light={StaticResource BackgroundLight}, Dark={StaticResource BackgroundDark}}"
+                    StrokeThickness="0"
                     StrokeShape="RoundRectangle 28,28,0,0" Padding="24,32"
                     MinimumHeightRequest="560">
                 <VerticalStackLayout Spacing="18">
