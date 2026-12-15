@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:EssApp.ViewModels"
+             xmlns:ctl="clr-namespace:EssApp.Controls"
+             x:Class="EssApp.Views.RequestPage"
+             x:DataType="vm:RequestViewModel"
+             Title="Request"
+             Shell.NavBarIsVisible="False">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20,28" Spacing="8">
+            <Label Text="Requests" Style="{StaticResource HeadlineTitle}" />
+            <Label Text="Choose a request type to get started." Style="{StaticResource CaptionLabel}" Margin="0,0,0,12" />
+
+            <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="12">
+                <Border Style="{StaticResource TonalCardBorder}" Padding="12" MinimumHeightRequest="104">
+                    <Border.GestureRecognizers><TapGestureRecognizer Command="{Binding RequestLeaveCommand}" /></Border.GestureRecognizers>
+                    <VerticalStackLayout Spacing="8" VerticalOptions="Center">
+                        <Label Text="{x:Static ctl:Icons.BeachAccess}" Style="{StaticResource IconLabel}" FontSize="26" />
+                        <Label Text="Request Leave" Style="{StaticResource TileCaption}" />
+                    </VerticalStackLayout>
+                </Border>
+                <Border Grid.Column="1" Style="{StaticResource TonalCardBorder}" Padding="12" MinimumHeightRequest="104">
+                    <Border.GestureRecognizers><TapGestureRecognizer Command="{Binding ExpenseClaimCommand}" /></Border.GestureRecognizers>
+                    <VerticalStackLayout Spacing="8" VerticalOptions="Center">
+                        <Label Text="{x:Static ctl:Icons.ReceiptLong}" Style="{StaticResource IconLabel}" FontSize="26" />
+                        <Label Text="Expense Claim" Style="{StaticResource TileCaption}" />
+                    </VerticalStackLayout>
+                </Border>
+                <Border Grid.Row="1" Style="{StaticResource TonalCardBorder}" Padding="12" MinimumHeightRequest="104">
+                    <Border.GestureRecognizers><TapGestureRecognizer Command="{Binding OvertimeCommand}" /></Border.GestureRecognizers>
+                    <VerticalStackLayout Spacing="8" VerticalOptions="Center">
+                        <Label Text="{x:Static ctl:Icons.MoreTime}" Style="{StaticResource IconLabel}" FontSize="26" />
+                        <Label Text="Overtime" Style="{StaticResource TileCaption}" />
+                    </VerticalStackLayout>
+                </Border>
+                <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource TonalCardBorder}" Padding="12" MinimumHeightRequest="104">
+                    <Border.GestureRecognizers><TapGestureRecognizer Command="{Binding AttendanceCorrectionsCommand}" /></Border.GestureRecognizers>
+                    <VerticalStackLayout Spacing="8" VerticalOptions="Center">
+                        <Label Text="{x:Static ctl:Icons.EditCalendar}" Style="{StaticResource IconLabel}" FontSize="26" />
+                        <Label Text="Attendance Corrections" Style="{StaticResource TileCaption}" />
+                    </VerticalStackLayout>
+                </Border>
+                <Border Grid.Row="2" Style="{StaticResource TonalCardBorder}" Padding="12" MinimumHeightRequest="104">
+                    <Border.GestureRecognizers><TapGestureRecognizer Command="{Binding ShiftSwapCommand}" /></Border.GestureRecognizers>
+                    <VerticalStackLayout Spacing="8" VerticalOptions="Center">
+                        <Label Text="{x:Static ctl:Icons.SwapHoriz}" Style="{StaticResource IconLabel}" FontSize="26" />
+                        <Label Text="Shift Swap" Style="{StaticResource TileCaption}" />
+                    </VerticalStackLayout>
+                </Border>
+                <Border Grid.Row="2" Grid.Column="1" Style="{StaticResource TonalCardBorder}" Padding="12" MinimumHeightRequest="104">
+                    <Border.GestureRecognizers><TapGestureRecognizer Command="{Binding FaceRegistrationCommand}" /></Border.GestureRecognizers>
+                    <VerticalStackLayout Spacing="8" VerticalOptions="Center">
+                        <Label Text="{x:Static ctl:Icons.PhotoCamera}" Style="{StaticResource IconLabel}" FontSize="26" />
+                        <Label Text="Face Registration" Style="{StaticResource TileCaption}" />
+                    </VerticalStackLayout>
+                </Border>
+            </Grid>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

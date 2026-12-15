@@ -111,4 +111,7 @@ public interface IEssApiService
 
     // Daftar bawahan langsung (paginated)
     Task<SubordinatesPage> GetSubordinatesAsync(string? search = null, int skip = 0, int take = 10, bool includeInactive = false);
+
+    // Daftar karyawan cuti / libur (paginated, default take mengikuti server WhoIsAwayPageSize)
+    Task<WhoIsAwayPage> GetWhoIsAwayAsync(string scope = "today", string? search = null, int skip = 0, int? take = null);
 }

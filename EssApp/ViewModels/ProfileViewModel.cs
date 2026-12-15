@@ -53,6 +53,9 @@ public partial class ProfileViewModel : BaseViewModel
     private Task OpenSubordinatesAsync() => Shell.Current.GoToAsync(AppShell.Routes.Subordinates);
 
     [RelayCommand]
+    private Task OpenWhoIsAwayAsync() => Shell.Current.GoToAsync(AppShell.Routes.WhoIsAway);
+
+    [RelayCommand]
     private Task OpenFaceRegistrationAsync() => Shell.Current.GoToAsync(AppShell.Routes.FaceRegistration);
 
     [RelayCommand]

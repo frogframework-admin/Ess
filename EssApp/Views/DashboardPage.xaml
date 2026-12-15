@@ -131,26 +131,12 @@
                     </Grid>
                 </Border>
 
-                <!-- Menu cepat (grid tile 3 kolom) -->
+                <!-- Menu cepat -->
                 <Label Grid.Row="5" Text="Quick Actions" Style="{StaticResource CardTitle}" Margin="16,0" />
-                <Grid Grid.Row="6" ColumnDefinitions="*,*,*" RowDefinitions="Auto,Auto,Auto,Auto"
+                <Grid Grid.Row="6" ColumnDefinitions="*,*,*" RowDefinitions="Auto,Auto"
                       ColumnSpacing="10" RowSpacing="10" Margin="16,0">
 
                     <Border Style="{StaticResource TonalCardBorder}" Padding="10,14">
-                        <Border.GestureRecognizers><TapGestureRecognizer Command="{Binding RequestLeaveCommand}" /></Border.GestureRecognizers>
-                        <VerticalStackLayout Spacing="6">
-                            <Label Text="{x:Static ctl:Icons.BeachAccess}" Style="{StaticResource IconLabel}" FontSize="26" />
-                            <Label Text="Request Leave" Style="{StaticResource TileCaption}" />
-                        </VerticalStackLayout>
-                    </Border>
-                    <Border Grid.Column="1" Style="{StaticResource TonalCardBorder}" Padding="10,14">
-                        <Border.GestureRecognizers><TapGestureRecognizer Command="{Binding GoToClaimsCommand}" /></Border.GestureRecognizers>
-                        <VerticalStackLayout Spacing="6">
-                            <Label Text="{x:Static ctl:Icons.ReceiptLong}" Style="{StaticResource IconLabel}" FontSize="26" />
-                            <Label Text="Expense Claims" Style="{StaticResource TileCaption}" />
-                        </VerticalStackLayout>
-                    </Border>
-                    <Border Grid.Column="2" Style="{StaticResource TonalCardBorder}" Padding="10,14">
                         <Border.GestureRecognizers><TapGestureRecognizer Command="{Binding GoToPayslipCommand}" /></Border.GestureRecognizers>
                         <VerticalStackLayout Spacing="6">
                             <Label Text="{x:Static ctl:Icons.Payments}" Style="{StaticResource IconLabel}" FontSize="26" />
@@ -158,21 +144,7 @@
                         </VerticalStackLayout>
                     </Border>
 
-                    <Border Grid.Row="1" Style="{StaticResource TonalCardBorder}" Padding="10,14">
-                        <Border.GestureRecognizers><TapGestureRecognizer Command="{Binding GoToOvertimeCommand}" /></Border.GestureRecognizers>
-                        <VerticalStackLayout Spacing="6">
-                            <Label Text="{x:Static ctl:Icons.MoreTime}" Style="{StaticResource IconLabel}" FontSize="26" />
-                            <Label Text="Overtime" Style="{StaticResource TileCaption}" />
-                        </VerticalStackLayout>
-                    </Border>
-                    <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource TonalCardBorder}" Padding="10,14">
-                        <Border.GestureRecognizers><TapGestureRecognizer Command="{Binding GoToCorrectionsCommand}" /></Border.GestureRecognizers>
-                        <VerticalStackLayout Spacing="6">
-                            <Label Text="{x:Static ctl:Icons.EditCalendar}" Style="{StaticResource IconLabel}" FontSize="26" />
-                            <Label Text="Attendance Corrections" Style="{StaticResource TileCaption}" />
-                        </VerticalStackLayout>
-                    </Border>
-                    <Border Grid.Row="1" Grid.Column="2" Style="{StaticResource TonalCardBorder}" Padding="10,14">
+                    <Border Grid.Column="1" Style="{StaticResource TonalCardBorder}" Padding="10,14">
                         <Border.GestureRecognizers><TapGestureRecognizer Command="{Binding GoToScheduleCommand}" /></Border.GestureRecognizers>
                         <VerticalStackLayout Spacing="6">
                             <Label Text="{x:Static ctl:Icons.CalendarMonth}" Style="{StaticResource IconLabel}" FontSize="26" />
@@ -180,21 +152,14 @@
                         </VerticalStackLayout>
                     </Border>
 
-                    <Border Grid.Row="2" Style="{StaticResource TonalCardBorder}" Padding="10,14">
-                        <Border.GestureRecognizers><TapGestureRecognizer Command="{Binding GoToShiftSwapsCommand}" /></Border.GestureRecognizers>
-                        <VerticalStackLayout Spacing="6">
-                            <Label Text="{x:Static ctl:Icons.SwapHoriz}" Style="{StaticResource IconLabel}" FontSize="26" />
-                            <Label Text="Shift Swap" Style="{StaticResource TileCaption}" />
-                        </VerticalStackLayout>
-                    </Border>
-                    <Border Grid.Row="2" Grid.Column="1" Style="{StaticResource TonalCardBorder}" Padding="10,14">
+                    <Border Grid.Column="2" Style="{StaticResource TonalCardBorder}" Padding="10,14">
                         <Border.GestureRecognizers><TapGestureRecognizer Command="{Binding GoToGoalsCommand}" /></Border.GestureRecognizers>
                         <VerticalStackLayout Spacing="6">
                             <Label Text="{x:Static ctl:Icons.TrackChanges}" Style="{StaticResource IconLabel}" FontSize="26" />
                             <Label Text="Goals (OKR)" Style="{StaticResource TileCaption}" />
                         </VerticalStackLayout>
                     </Border>
-                    <Border Grid.Row="2" Grid.Column="2" Style="{StaticResource TonalCardBorder}" Padding="10,14">
+                    <Border Grid.Row="1" Style="{StaticResource TonalCardBorder}" Padding="10,14">
                         <Border.GestureRecognizers><TapGestureRecognizer Command="{Binding GoToFeedbackCommand}" /></Border.GestureRecognizers>
                         <VerticalStackLayout Spacing="6">
                             <Label Text="{x:Static ctl:Icons.Forum}" Style="{StaticResource IconLabel}" FontSize="26" />
@@ -202,11 +167,18 @@
                         </VerticalStackLayout>
                     </Border>
 
-                    <Border Grid.Row="3" Style="{StaticResource TonalCardBorder}" Padding="10,14">
+                    <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource TonalCardBorder}" Padding="10,14">
                         <Border.GestureRecognizers><TapGestureRecognizer Command="{Binding GoToSubordinatesCommand}" /></Border.GestureRecognizers>
                         <VerticalStackLayout Spacing="6">
                             <Label Text="{x:Static ctl:Icons.Groups}" Style="{StaticResource IconLabel}" FontSize="26" />
                             <Label Text="Direct Reports" Style="{StaticResource TileCaption}" />
+                        </VerticalStackLayout>
+                    </Border>
+                    <Border Grid.Row="1" Grid.Column="2" Style="{StaticResource TonalCardBorder}" Padding="10,14">
+                        <Border.GestureRecognizers><TapGestureRecognizer Command="{Binding GoToWhoIsAwayCommand}" /></Border.GestureRecognizers>
+                        <VerticalStackLayout Spacing="6">
+                            <Label Text="{x:Static ctl:Icons.Event}" Style="{StaticResource IconLabel}" FontSize="26" />
+                            <Label Text="Who Is Away" Style="{StaticResource TileCaption}" />
                         </VerticalStackLayout>
                     </Border>
                 </Grid>

@@ -104,8 +104,6 @@
                 </VerticalStackLayout>
             </Border>
 
-            <Button Text="Face Registration" Style="{StaticResource SecondaryButton}"
-                    Command="{Binding OpenFaceRegistrationCommand}" />
             <Button Text="Personal Data Changes" Style="{StaticResource SecondaryButton}"
                     Command="{Binding OpenBiodataCommand}" />
             <Button Text="Reimbursement Claims" Style="{StaticResource SecondaryButton}"
@@ -114,6 +112,8 @@
                     IsVisible="{Binding Employee.IsManager}" Command="{Binding OpenApprovalsCommand}" />
             <Button Text="Direct Reports" Style="{StaticResource SecondaryButton}"
                     Command="{Binding OpenSubordinatesCommand}" />
+            <Button Text="Who Is Away" Style="{StaticResource SecondaryButton}"
+                    Command="{Binding OpenWhoIsAwayCommand}" />
             <Button Text="Notification Settings" Style="{StaticResource SecondaryButton}"
                     Command="{Binding OpenNotificationSettingsCommand}" />
             <Button Text="Log Out" Style="{StaticResource DangerButton}" Command="{Binding LogoutCommand}" />

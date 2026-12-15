@@ -155,8 +155,11 @@ public partial class DashboardViewModel : BaseViewModel
     private Task GoToLeaveAsync() => Shell.Current.GoToAsync(AppShell.Routes.Leave);
 
     [RelayCommand]
-    private Task RequestLeaveAsync() =>
-        Shell.Current.GoToAsync($"{AppShell.Routes.Leave}/{AppShell.Routes.NewLeave}");
+    private async Task RequestLeaveAsync()
+    {
+        await Shell.Current.GoToAsync(AppShell.Routes.Leave);
+        await Shell.Current.GoToAsync(AppShell.Routes.NewLeave);
+    }
 
     [RelayCommand]
     private Task GoToApprovalsAsync() => Shell.Current.GoToAsync(AppShell.Routes.Approvals);
@@ -181,6 +184,9 @@ public partial class DashboardViewModel : BaseViewModel
 
     [RelayCommand]
     private Task GoToSubordinatesAsync() => Shell.Current.GoToAsync(AppShell.Routes.Subordinates);
+
+    [RelayCommand]
+    private Task GoToWhoIsAwayAsync() => Shell.Current.GoToAsync(AppShell.Routes.WhoIsAway);
 
     [RelayCommand]
     private async Task AcknowledgeAsync(Announcement? announcement)

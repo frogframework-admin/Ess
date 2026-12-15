@@ -2,6 +2,7 @@
 <Shell xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
        xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
        xmlns:views="clr-namespace:EssApp.Views"
+       xmlns:ctl="clr-namespace:EssApp.Controls"
        x:Class="EssApp.AppShell"
        Shell.FlyoutBehavior="Disabled">
 
@@ -15,12 +16,24 @@
     <TabBar Route="main">
         <ShellContent Title="Home" Icon="home.png" Route="dashboard"
                       ContentTemplate="{DataTemplate views:DashboardPage}" />
-        <ShellContent Title="Attendance" Icon="clock.png" Route="attendance"
-                      ContentTemplate="{DataTemplate views:AttendancePage}" />
-        <ShellContent Title="Leave" Icon="calendar.png" Route="leave"
-                      ContentTemplate="{DataTemplate views:LeaveListPage}" />
-        <ShellContent Title="Payslip" Icon="wallet.png" Route="payslip"
-                      ContentTemplate="{DataTemplate views:PayslipPage}" />
+        <ShellContent Title="Request" Route="request"
+                      ContentTemplate="{DataTemplate views:RequestPage}">
+            <ShellContent.Icon>
+                <FontImageSource Glyph="{x:Static ctl:Icons.EditNote}"
+                                 FontFamily="{x:Static ctl:Icons.FontFamily}"
+                                 Color="{StaticResource Primary}"
+                                 Size="22" />
+            </ShellContent.Icon>
+        </ShellContent>
+        <ShellContent Title="Inbox" Route="inbox"
+                      ContentTemplate="{DataTemplate views:NotificationsPage}">
+            <ShellContent.Icon>
+                <FontImageSource Glyph="{x:Static ctl:Icons.Notifications}"
+                                 FontFamily="{x:Static ctl:Icons.FontFamily}"
+                                 Color="{StaticResource Primary}"
+                                 Size="22" />
+            </ShellContent.Icon>
+        </ShellContent>
         <ShellContent Title="Profile" Icon="user.png" Route="profile"
                       ContentTemplate="{DataTemplate views:ProfilePage}" />
     </TabBar>

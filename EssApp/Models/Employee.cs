@@ -103,3 +103,46 @@ public class Subordinate
 }
 
 public record SubordinatesPage(int Total, int Skip, int Take, bool HasMore, IReadOnlyList<Subordinate> Items);
+
+public class WhoIsAwayItem
+{
+    public string Employee { get; set; } = string.Empty;
+    public string FullName { get; set; } = string.Empty;
+    public string? Position { get; set; }
+    public string Kind { get; set; } = string.Empty;
+    public string? Detail { get; set; }
+    public string From { get; set; } = string.Empty;
+    public string To { get; set; } = string.Empty;
+    public bool HalfDay { get; set; }
+    public string? PhotoUrl { get; set; }
+
+    [JsonIgnore]
+    public string Initials =>
+        string.Concat(FullName.Split(' ', StringSplitOptions.RemoveEmptyEntries)
+            .Take(2)
+            .Select(p => char.ToUpperInvariant(p[0])));
+
+    [JsonIgnore]
+    public string Subtitle =>
+        string.Join(" • ", new[] { Employee, Position }.Where(s => !string.IsNullOrWhiteSpace(s)));
+
+    [JsonIgnore]
+    public string DetailLine =>
+        string.Join(" • ", new[] { Detail, PeriodText }.Where(s => !string.IsNullOrWhiteSpace(s)));
+
+    [JsonIgnore]
+    public string PeriodText =>
+        string.IsNullOrWhiteSpace(From) ? string.Empty
+        : From == To ? (HalfDay ? $"{From} (Half day)" : From)
+        : $"{From} → {To}";
+}
+
+public record WhoIsAwayPage(
+    string Date,
+    string Scope,
+    bool CompanyWide,
+    int Total,
+    int Skip,
+    int Take,
+    bool HasMore,
+    IReadOnlyList<WhoIsAwayItem> Items);

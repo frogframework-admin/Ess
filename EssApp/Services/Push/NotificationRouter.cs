@@ -79,7 +79,7 @@ public class NotificationRouter
                     break;
 
                 default:
-                    await Shell.Current.GoToAsync($"{home}/{AppShell.Routes.Notifications}");
+                    await Shell.Current.GoToAsync(AppShell.Routes.Notifications);
                     break;
             }
         }

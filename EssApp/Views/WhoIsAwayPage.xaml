@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:EssApp.ViewModels"
+             xmlns:models="clr-namespace:EssApp.Models"
+             x:Class="EssApp.Views.WhoIsAwayPage"
+             x:DataType="vm:WhoIsAwayViewModel"
+             Title="Who Is Away">
+
+    <Grid RowDefinitions="Auto,Auto,Auto,*" Padding="16" RowSpacing="10">
+        <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+            <Button Text="Today"
+                    Command="{Binding SelectScopeCommand}"
+                    CommandParameter="today"
+                    HeightRequest="40"
+                    Style="{StaticResource PrimaryButton}"
+                    IsVisible="{Binding IsTodaySelected}" />
+            <Button Text="Today"
+                    Command="{Binding SelectScopeCommand}"
+                    CommandParameter="today"
+                    HeightRequest="40"
+                    Style="{StaticResource SecondaryButton}"
+                    IsVisible="{Binding IsUpcomingSelected}" />
+
+            <Button Grid.Column="1"
+                    Text="Upcoming"
+                    Command="{Binding SelectScopeCommand}"
+                    CommandParameter="upcoming"
+                    HeightRequest="40"
+                    Style="{StaticResource PrimaryButton}"
+                    IsVisible="{Binding IsUpcomingSelected}" />
+            <Button Grid.Column="1"
+                    Text="Upcoming"
+                    Command="{Binding SelectScopeCommand}"
+                    CommandParameter="upcoming"
+                    HeightRequest="40"
+                    Style="{StaticResource SecondaryButton}"
+                    IsVisible="{Binding IsTodaySelected}" />
+        </Grid>
+
+        <Border Grid.Row="1" Style="{StaticResource InputBorder}" Padding="6,0">
+            <SearchBar Placeholder="Search name, ID, position, or reason..."
+                       Text="{Binding SearchText}"
+                       SearchCommand="{Binding SearchCommand}" />
+        </Border>
+
+        <Label Grid.Row="2"
+               Text="{Binding SummaryText}"
+               Style="{StaticResource CaptionLabel}" />
+
+        <RefreshView Grid.Row="3"
+                     IsRefreshing="{Binding IsRefreshing}"
+                     Command="{Binding RefreshCommand}">
+            <CollectionView ItemsSource="{Binding Items}"
+                            SelectionMode="None"
+                            RemainingItemsThreshold="2"
+                            RemainingItemsThresholdReachedCommand="{Binding LoadMoreCommand}">
+                <CollectionView.ItemsLayout>
+                    <LinearItemsLayout Orientation="Vertical" ItemSpacing="10" />
+                </CollectionView.ItemsLayout>
+                <CollectionView.EmptyView>
+                    <Label Text="No employees away for this selection."
+                           Style="{StaticResource CaptionLabel}"
+                           HorizontalOptions="Center"
+                           Margin="0,24" />
+                </CollectionView.EmptyView>
+                <CollectionView.Footer>
+                    <Grid Padding="0,8,0,16" IsVisible="{Binding IsLoadingMore}">
+                        <ActivityIndicator IsRunning="{Binding IsLoadingMore}"
+                                           HorizontalOptions="Center" />
+                    </Grid>
+                </CollectionView.Footer>
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="models:WhoIsAwayItem">
+                        <Border Style="{StaticResource Card}">
+                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                                <Border WidthRequest="44"
+                                        HeightRequest="44"
+                                        StrokeShape="RoundRectangle 22"
+                                        StrokeThickness="0"
+                                        BackgroundColor="{StaticResource PrimaryContainerLight}"
+                                        VerticalOptions="Center">
+                                    <Label Text="{Binding Initials}"
+                                           TextColor="{StaticResource Primary}"
+                                           FontAttributes="Bold"
+                                           FontSize="15"
+                                           HorizontalOptions="Center"
+                                           VerticalOptions="Center" />
+                                </Border>
+
+                                <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                                    <Label Text="{Binding FullName}" FontAttributes="Bold" FontSize="15" />
+                                    <Label Text="{Binding Subtitle}" Style="{StaticResource CaptionLabel}" />
+                                    <Label Text="{Binding DetailLine}" Style="{StaticResource CaptionLabel}" />
+                                </VerticalStackLayout>
+
+                                <Border Grid.Column="2"
+                                        Padding="8,4"
+                                        StrokeShape="RoundRectangle 12"
+                                        StrokeThickness="0"
+                                        BackgroundColor="{StaticResource PrimaryContainerLight}"
+                                        VerticalOptions="Start">
+                                    <Label Text="{Binding Kind}"
+                                           TextColor="{StaticResource Primary}"
+                                           FontSize="11"
+                                           FontAttributes="Bold" />
+                                </Border>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </RefreshView>
+    </Grid>
+</ContentPage>

@@ -46,10 +46,11 @@
                                 <Entry Text="{Binding Password}" Placeholder="Enter password"
                                        IsPassword="{Binding IsPasswordHidden}" ReturnType="Go"
                                        ReturnCommand="{Binding LoginCommand}" />
-                                <Button Grid.Column="1" Text="{Binding PasswordVisibilityText}"
-                                        Command="{Binding TogglePasswordVisibilityCommand}"
-                                        BackgroundColor="Transparent" TextColor="{StaticResource Primary}"
-                                        Padding="8,0" />
+                                <ImageButton Grid.Column="1" Source="{Binding PasswordVisibilityIcon}"
+                                             Command="{Binding TogglePasswordVisibilityCommand}"
+                                             AutomationProperties.Name="{Binding PasswordVisibilityLabel}"
+                                             BackgroundColor="Transparent" WidthRequest="40" HeightRequest="40"
+                                             Padding="8" />
                             </Grid>
                         </Border>
                     </VerticalStackLayout>

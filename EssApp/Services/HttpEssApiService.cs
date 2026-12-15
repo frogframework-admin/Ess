@@ -102,6 +102,32 @@ public class HttpEssApiService : IEssApiService
         return new SubordinatesPage(res.Total, res.Skip, res.Take, res.HasMore, items);
     }
 
+    public async Task<WhoIsAwayPage> GetWhoIsAwayAsync(string scope = "today", string? search = null, int skip = 0, int? take = null)
+    {
+        var normalizedScope = string.Equals(scope?.Trim(), "upcoming", StringComparison.OrdinalIgnoreCase) ? "upcoming" : "today";
+        var url = $"api/ess/v1/who-is-away?scope={normalizedScope}&skip={Math.Max(0, skip)}";
+        if (take is { } t)
+            url += $"&take={Math.Clamp(t, 1, 100)}";
+        if (!string.IsNullOrWhiteSpace(search))
+            url += $"&search={Uri.EscapeDataString(search.Trim())}";
+
+        var res = await SendAsync<FrogWhoIsAwayResponse>(HttpMethod.Get, url);
+        var items = res.Items.Select(i => new WhoIsAwayItem
+        {
+            Employee = i.Employee,
+            FullName = i.FullName,
+            Position = i.Position,
+            Kind = i.Kind,
+            Detail = i.Detail,
+            From = i.From,
+            To = i.To,
+            HalfDay = i.HalfDay,
+            PhotoUrl = i.PhotoUrl
+        }).ToList();
+
+        return new WhoIsAwayPage(res.Date, res.Scope, res.CompanyWide, res.Total, res.Skip, res.Take, res.HasMore, items);
+    }
+
     public async Task<byte[]?> GetEmployeePhotoAsync(string? photoUrl)
     {
         if (string.IsNullOrWhiteSpace(photoUrl) || !Uri.TryCreate(_http.BaseAddress, photoUrl, out var photoUri))
@@ -2423,6 +2449,31 @@ public class HttpEssApiService : IEssApiService
         public string? WorkEmail { get; set; }
         public string? Mobile { get; set; }
         public string? ReportsTo { get; set; }
+        public string? PhotoUrl { get; set; }
+    }
+
+    private sealed class FrogWhoIsAwayResponse
+    {
+        public string Date { get; set; } = string.Empty;
+        public string Scope { get; set; } = "today";
+        public bool CompanyWide { get; set; }
+        public int Total { get; set; }
+        public int Skip { get; set; }
+        public int Take { get; set; }
+        public bool HasMore { get; set; }
+        public List<FrogWhoIsAwayItem> Items { get; set; } = [];
+    }
+
+    private sealed class FrogWhoIsAwayItem
+    {
+        public string Employee { get; set; } = string.Empty;
+        public string FullName { get; set; } = string.Empty;
+        public string? Position { get; set; }
+        public string Kind { get; set; } = string.Empty;
+        public string? Detail { get; set; }
+        public string From { get; set; } = string.Empty;
+        public string To { get; set; } = string.Empty;
+        public bool HalfDay { get; set; }
         public string? PhotoUrl { get; set; }
     }
 }

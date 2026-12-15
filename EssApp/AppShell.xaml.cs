@@ -8,9 +8,10 @@ public partial class AppShell : Shell
     {
         public const string Login = "//login";
         public const string Dashboard = "//dashboard";
-        public const string Attendance = "//attendance";
-        public const string Leave = "//leave";
-        public const string Payslip = "//payslip";
+        public const string Attendance = "attendance";
+        public const string Leave = "leave";
+        public const string Payslip = "payslip";
+        public const string Request = "//request";
         public const string NewLeave = "newleave";
         public const string PayslipDetail = "payslipdetail";
         public const string Approvals = "approvals";
@@ -18,7 +19,7 @@ public partial class AppShell : Shell
         public const string Claims = "claims";
         public const string NewClaim = "newclaim";
         public const string ClaimDetail = "claimdetail";
-        public const string Notifications = "notifications";
+        public const string Notifications = "//inbox";
         public const string Overtime = "overtime";
         public const string NewOvertime = "newovertime";
         public const string Corrections = "corrections";
@@ -38,6 +39,7 @@ public partial class AppShell : Shell
         public const string NewShiftSwap = "newshiftswap";
         public const string OtherApprovalDetail = "otherapprovaldetail";
         public const string Subordinates = "subordinates";
+        public const string WhoIsAway = "whoisaway";
         public const string FaceRegistration = "faceregistration";
         public const string AttendanceDetail = "attendancedetail";
     }
@@ -47,6 +49,9 @@ public partial class AppShell : Shell
         InitializeComponent();
 
         // Halaman detail (push di atas tab)
+        Routing.RegisterRoute(Routes.Attendance, typeof(AttendancePage));
+        Routing.RegisterRoute(Routes.Leave, typeof(LeaveListPage));
+        Routing.RegisterRoute(Routes.Payslip, typeof(PayslipPage));
         Routing.RegisterRoute(Routes.NewLeave, typeof(LeaveRequestPage));
         Routing.RegisterRoute(Routes.PayslipDetail, typeof(PayslipDetailPage));
         Routing.RegisterRoute(Routes.Approvals, typeof(ApprovalListPage));
@@ -54,7 +59,6 @@ public partial class AppShell : Shell
         Routing.RegisterRoute(Routes.Claims, typeof(ClaimListPage));
         Routing.RegisterRoute(Routes.NewClaim, typeof(NewClaimPage));
         Routing.RegisterRoute(Routes.ClaimDetail, typeof(ClaimDetailPage));
-        Routing.RegisterRoute(Routes.Notifications, typeof(NotificationsPage));
         Routing.RegisterRoute(Routes.Overtime, typeof(OvertimeListPage));
         Routing.RegisterRoute(Routes.NewOvertime, typeof(NewOvertimePage));
         Routing.RegisterRoute(Routes.Corrections, typeof(CorrectionListPage));
@@ -74,6 +78,7 @@ public partial class AppShell : Shell
         Routing.RegisterRoute(Routes.NewShiftSwap, typeof(NewShiftSwapPage));
         Routing.RegisterRoute(Routes.OtherApprovalDetail, typeof(OtherApprovalDetailPage));
         Routing.RegisterRoute(Routes.Subordinates, typeof(SubordinatesPage));
+        Routing.RegisterRoute(Routes.WhoIsAway, typeof(WhoIsAwayPage));
         Routing.RegisterRoute(Routes.FaceRegistration, typeof(FaceRegistrationPage));
         Routing.RegisterRoute(Routes.AttendanceDetail, typeof(AttendanceDetailPage));
     }

@@ -1460,6 +1460,54 @@ public class MockEssApiService : IEssApiService
         return new SubordinatesPage(filtered.Count, skip, take, skip + items.Count < filtered.Count, items);
     }
 
+    public async Task<WhoIsAwayPage> GetWhoIsAwayAsync(string scope = "today", string? search = null, int skip = 0, int? take = null)
+    {
+        await Task.Delay(200);
+        skip = Math.Max(0, skip);
+        var pageSize = Math.Clamp(take ?? 5, 1, 100);
+        var today = DateOnly.FromDateTime(DateTime.Today);
+        var normalizedScope = string.Equals(scope?.Trim(), "upcoming", StringComparison.OrdinalIgnoreCase) ? "upcoming" : "today";
+
+        var source = normalizedScope == "upcoming"
+            ? Enumerable.Range(1, 7).Select(i => new WhoIsAwayItem
+            {
+                Employee = $"EMP-{i + 20:D4}",
+                FullName = $"Karyawan Cuti Mendatang {i:D2}",
+                Position = i % 2 == 0 ? "QA Engineer" : "Product Designer",
+                Kind = "Time off",
+                Detail = "Annual Leave",
+                From = today.AddDays(i).ToString("yyyy-MM-dd"),
+                To = today.AddDays(i + 1).ToString("yyyy-MM-dd"),
+                HalfDay = false
+            })
+            : Enumerable.Range(1, 9).Select(i => new WhoIsAwayItem
+            {
+                Employee = $"EMP-{i + 10:D4}",
+                FullName = $"Karyawan Libur {i:D2}",
+                Position = i % 2 == 0 ? "Backend Engineer" : "Operations Staff",
+                Kind = i <= 4 ? "Time off" : "Day off",
+                Detail = i <= 4 ? "Annual Leave" : "Weekly off",
+                From = today.ToString("yyyy-MM-dd"),
+                To = today.ToString("yyyy-MM-dd"),
+                HalfDay = i == 2
+            });
+
+        var q = search?.Trim();
+        if (!string.IsNullOrEmpty(q))
+        {
+            source = source.Where(a =>
+                a.Employee.Contains(q, StringComparison.OrdinalIgnoreCase) ||
+                a.FullName.Contains(q, StringComparison.OrdinalIgnoreCase) ||
+                (a.Position?.Contains(q, StringComparison.OrdinalIgnoreCase) ?? false) ||
+                a.Kind.Contains(q, StringComparison.OrdinalIgnoreCase) ||
+                (a.Detail?.Contains(q, StringComparison.OrdinalIgnoreCase) ?? false));
+        }
+
+        var filtered = source.ToList();
+        var items = filtered.Skip(skip).Take(pageSize).ToList();
+        return new WhoIsAwayPage(today.ToString("yyyy-MM-dd"), normalizedScope, true, filtered.Count, skip, pageSize, skip + items.Count < filtered.Count, items);
+    }
+
     private static string FormatLocation(ClockRequest request) =>
         request.Latitude is { } lat && request.Longitude is { } lon
             ? $"{lat:F5}, {lon:F5}"
