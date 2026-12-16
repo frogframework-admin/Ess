@@ -622,6 +622,7 @@ public class HttpEssApiService : IEssApiService
         {
             Id = id,
             Doctype = item.Doctype,
+            DocName = item.Name,
             TypeName = OtherTypeNames.TryGetValue(item.Doctype, out var label) ? label : item.Doctype,
             EmployeeName = item.EmployeeName ?? item.Employee ?? string.Empty,
             Title = item.Title ?? item.Name,
@@ -1343,9 +1344,12 @@ public class HttpEssApiService : IEssApiService
     }
 
     // ---------- Notifikasi & perangkat ----------
-    public async Task<IReadOnlyList<AppNotification>> GetNotificationsAsync()
+    public async Task<IReadOnlyList<AppNotification>> GetNotificationsAsync(bool includeArchived = false)
     {
-        var res = await SendAsync<FrogNotificationsResponse>(HttpMethod.Get, "api/ess/v1/notifications?take=100");
+        var path = includeArchived
+            ? "api/ess/v1/notifications?includeArchived=true&take=100"
+            : "api/ess/v1/notifications?take=100";
+        var res = await SendAsync<FrogNotificationsResponse>(HttpMethod.Get, path);
         return res.Items.Select(MapNotification).ToList();
     }
 
@@ -1361,6 +1365,22 @@ public class HttpEssApiService : IEssApiService
             return; // daftar belum dimuat di sesi ini; badge akan dihitung ulang dari server
 
         await SendAsync(HttpMethod.Post, $"api/ess/v1/notifications/{id}/read");
+    }
+
+    public async Task ArchiveNotificationAsync(int notificationId)
+    {
+        if (!_notificationGuidById.TryGetValue(notificationId, out var id))
+            return;
+
+        await SendAsync(HttpMethod.Post, $"api/ess/v1/notifications/{id}/archive");
+    }
+
+    public async Task UnarchiveNotificationAsync(int notificationId)
+    {
+        if (!_notificationGuidById.TryGetValue(notificationId, out var id))
+            return;
+
+        await SendAsync(HttpMethod.Post, $"api/ess/v1/notifications/{id}/unarchive");
     }
 
     public Task MarkAllNotificationsReadAsync() =>
@@ -1380,6 +1400,39 @@ public class HttpEssApiService : IEssApiService
 
     public Task UnregisterDeviceAsync(string token) =>
         SendAsync(HttpMethod.Delete, $"api/ess/v1/devices/{Uri.EscapeDataString(token)}");
+
+    // ---------- Complete document sheet (Inbox / Approvals) ----------
+    public Task<DocumentSheet> GetDocumentSheetAsync(string docType, string docName) =>
+        SendAsync<DocumentSheet>(
+            HttpMethod.Get,
+            $"api/ess/v1/documents/{Uri.EscapeDataString(docType)}/{Uri.EscapeDataString(docName)}/sheet");
+
+    public Task<DocumentSheet> RunDocumentActionAsync(string docType, string docName, string action, string? comment) =>
+        SendAsync<DocumentSheet>(
+            HttpMethod.Post,
+            $"api/ess/v1/documents/{Uri.EscapeDataString(docType)}/{Uri.EscapeDataString(docName)}/action",
+            new { action, comment });
+
+    public async Task<string> DownloadFileToCacheAsync(string relativeUrl, string fileName)
+    {
+        if (string.IsNullOrWhiteSpace(relativeUrl))
+            throw new InvalidOperationException("Attachment URL is missing.");
+
+        using var response = await SendRawAsync(HttpMethod.Get, relativeUrl.TrimStart('/'));
+        var bytes = await response.Content.ReadAsByteArrayAsync();
+        var safeName = string.IsNullOrWhiteSpace(fileName) ? "attachment" : Path.GetFileName(fileName);
+        if (!Path.HasExtension(safeName))
+        {
+            var ct = response.Content.Headers.ContentType?.MediaType ?? string.Empty;
+            safeName += ct.Contains("pdf", StringComparison.OrdinalIgnoreCase) ? ".pdf"
+                : ct.Contains("png", StringComparison.OrdinalIgnoreCase) ? ".png"
+                : ct.Contains("jpeg", StringComparison.OrdinalIgnoreCase) || ct.Contains("jpg", StringComparison.OrdinalIgnoreCase) ? ".jpg"
+                : "";
+        }
+        var path = Path.Combine(FileSystem.CacheDirectory, $"ess-{Guid.NewGuid():N}-{safeName}");
+        await File.WriteAllBytesAsync(path, bytes);
+        return path;
+    }
 
     // ---------- Helper ----------
     private async Task<Employee> FetchProfileWithTokenAsync(string token, string username)
@@ -1874,10 +1927,17 @@ public class HttpEssApiService : IEssApiService
                 _ => NotificationTypes.General // "approval" (jenis permintaan lain) dan "info"
             },
             RefId = n.DocName, // nama dokumen; NotificationRouter mengubahnya menjadi Id (EssIds.FromRef)
+            DocType = n.DocType,
+            DocName = n.DocName,
             Title = n.Subject,
             Body = n.Body,
             CreatedAt = n.At.LocalDateTime,
-            IsRead = n.Read
+            IsRead = n.Read,
+            ActionRequired = n.ActionRequired,
+            IsArchived = n.Archived,
+            SenderName = n.SenderName ?? string.Empty,
+            SenderInitials = n.SenderInitials ?? string.Empty,
+            SenderPhotoUrl = n.SenderPhotoUrl
         };
     }
 
@@ -2420,10 +2480,17 @@ public class HttpEssApiService : IEssApiService
         public Guid Id { get; set; }
         public string Subject { get; set; } = string.Empty;
         public string Body { get; set; } = string.Empty;
+        public string? DocType { get; set; }
         public string? DocName { get; set; }
         public DateTimeOffset At { get; set; }
         public bool Read { get; set; }
         public string Type { get; set; } = string.Empty;
+        public bool ActionRequired { get; set; }
+        public bool Archived { get; set; }
+        public DateTimeOffset? ArchivedAt { get; set; }
+        public string? SenderName { get; set; }
+        public string? SenderInitials { get; set; }
+        public string? SenderPhotoUrl { get; set; }
     }
 
     private sealed class FrogSubordinatesResponse

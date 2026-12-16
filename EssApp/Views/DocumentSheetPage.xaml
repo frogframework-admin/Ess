@@ -1,0 +1,267 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:ctl="clr-namespace:EssApp.Controls"
+             xmlns:vm="clr-namespace:EssApp.ViewModels"
+             xmlns:models="clr-namespace:EssApp.Models"
+             x:Class="EssApp.Views.DocumentSheetPage"
+             x:DataType="vm:DocumentSheetViewModel"
+             Title="{Binding PageTitle}">
+
+    <Grid>
+        <ScrollView>
+            <VerticalStackLayout Padding="16" Spacing="14" IsVisible="{Binding HasSheet}">
+
+                <!-- Notification context callout (when opened from Inbox Notifications) -->
+                <Border Style="{StaticResource Card}"
+                        IsVisible="{Binding HasNotificationContext}"
+                        BackgroundColor="{AppThemeBinding Light={StaticResource PrimaryContainerLight}, Dark={StaticResource PrimaryContainerDark}}"
+                        StrokeThickness="0" Padding="14,10">
+                    <VerticalStackLayout Spacing="2">
+                        <Label Text="{Binding NotificationTitle}" FontSize="13" FontAttributes="Bold" />
+                        <Label Text="{Binding NotificationBody}" Style="{StaticResource CaptionLabel}" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Document Identity Header -->
+                <Border Style="{StaticResource Card}">
+                    <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="10" RowSpacing="2">
+                        <Label Text="{Binding Sheet.DocTypeTitle}" Style="{StaticResource CaptionLabel}" TextTransform="Uppercase" />
+                        <Border Grid.Column="1" Style="{StaticResource Badge}" VerticalOptions="Start"
+                                BackgroundColor="{AppThemeBinding Light={StaticResource PrimaryContainerLight}, Dark={StaticResource PrimaryContainerDark}}">
+                            <Label Text="{Binding Sheet.State}" FontSize="12" FontAttributes="Bold"
+                                   TextColor="{StaticResource Primary}" />
+                        </Border>
+                        <Label Grid.Row="1" Text="{Binding Sheet.Name}" FontSize="18" FontAttributes="Bold" />
+                        <Label Grid.Row="1" Grid.Column="1" Text="{Binding Sheet.Amount}" FontSize="16" FontAttributes="Bold"
+                               HorizontalTextAlignment="End" IsVisible="{Binding Sheet.HasAmount}" />
+                        <Label Grid.Row="2" Grid.ColumnSpan="2" Text="{Binding Sheet.Party}" FontAttributes="Bold"
+                               IsVisible="{Binding Sheet.HasParty}" />
+                        <Label Grid.Row="3" Grid.ColumnSpan="2" Text="{Binding Sheet.ModifiedText}" Style="{StaticResource CaptionLabel}" />
+                    </Grid>
+                </Border>
+
+                <!-- Workflow Progress & Waiting-On Approvers -->
+                <Border Style="{StaticResource Card}" IsVisible="{Binding Sheet.HasWorkflow}">
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="Approval Progress" Style="{StaticResource TitleLabel}" FontSize="15" />
+
+                        <VerticalStackLayout Spacing="6" IsVisible="{Binding Sheet.Workflow.HasSteps}"
+                                             BindableLayout.ItemsSource="{Binding Sheet.Workflow.Steps}">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="models:DocumentSheetStep">
+                                    <Grid ColumnDefinitions="24,*" ColumnSpacing="8">
+                                        <Label Text="{Binding Symbol}" FontSize="14" FontAttributes="Bold"
+                                               HorizontalTextAlignment="Center" VerticalTextAlignment="Center">
+                                            <Label.Triggers>
+                                                <DataTrigger TargetType="Label" Binding="{Binding IsDone}" Value="True">
+                                                    <Setter Property="TextColor" Value="{StaticResource Success}" />
+                                                </DataTrigger>
+                                                <DataTrigger TargetType="Label" Binding="{Binding IsActive}" Value="True">
+                                                    <Setter Property="TextColor" Value="{StaticResource Primary}" />
+                                                </DataTrigger>
+                                                <DataTrigger TargetType="Label" Binding="{Binding IsNegative}" Value="True">
+                                                    <Setter Property="TextColor" Value="{StaticResource Danger}" />
+                                                </DataTrigger>
+                                            </Label.Triggers>
+                                        </Label>
+                                        <Label Grid.Column="1" Text="{Binding State}" VerticalTextAlignment="Center">
+                                            <Label.Triggers>
+                                                <DataTrigger TargetType="Label" Binding="{Binding IsActive}" Value="True">
+                                                    <Setter Property="FontAttributes" Value="Bold" />
+                                                    <Setter Property="TextColor" Value="{StaticResource Primary}" />
+                                                </DataTrigger>
+                                                <DataTrigger TargetType="Label" Binding="{Binding IsNegative}" Value="True">
+                                                    <Setter Property="FontAttributes" Value="Bold" />
+                                                    <Setter Property="TextColor" Value="{StaticResource Danger}" />
+                                                </DataTrigger>
+                                            </Label.Triggers>
+                                        </Label>
+                                    </Grid>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+
+                        <VerticalStackLayout Spacing="4" IsVisible="{Binding Sheet.Workflow.HasWaitingOn}">
+                            <Label Text="Waiting for approval from:" Style="{StaticResource CaptionLabel}" />
+                            <VerticalStackLayout Spacing="4" BindableLayout.ItemsSource="{Binding Sheet.Workflow.WaitingOn}">
+                                <BindableLayout.ItemTemplate>
+                                    <DataTemplate x:DataType="models:DocumentSheetApprover">
+                                        <Border Padding="10,5" StrokeThickness="0" StrokeShape="RoundRectangle 8"
+                                                BackgroundColor="{AppThemeBinding Light={StaticResource PrimaryContainerLight}, Dark={StaticResource PrimaryContainerDark}}">
+                                            <Label Text="{Binding Label}" FontSize="13" FontAttributes="Bold"
+                                                   TextColor="{StaticResource Primary}" />
+                                        </Border>
+                                    </DataTemplate>
+                                </BindableLayout.ItemTemplate>
+                            </VerticalStackLayout>
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- All Stacked Form Sections (Paper/Letter Style, including empty fields & child tables) -->
+                <VerticalStackLayout Spacing="12" BindableLayout.ItemsSource="{Binding Sheet.Sections}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="models:DocumentSheetSection">
+                            <Border Style="{StaticResource Card}">
+                                <VerticalStackLayout Spacing="12">
+                                    <Label Text="{Binding Title}" Style="{StaticResource TitleLabel}" FontSize="15"
+                                           IsVisible="{Binding HasTitle}" />
+
+                                    <!-- Scalar & File Fields -->
+                                    <VerticalStackLayout Spacing="10" IsVisible="{Binding HasFields}"
+                                                         BindableLayout.ItemsSource="{Binding Fields}">
+                                        <BindableLayout.ItemTemplate>
+                                            <DataTemplate x:DataType="models:DocumentSheetField">
+                                                <VerticalStackLayout Spacing="3">
+                                                    <HorizontalStackLayout Spacing="6">
+                                                        <Label Text="{Binding Label}" Style="{StaticResource FieldLabel}" />
+                                                        <Border Padding="6,1" StrokeThickness="0" StrokeShape="RoundRectangle 6"
+                                                                IsVisible="{Binding HasBadge}"
+                                                                BackgroundColor="{AppThemeBinding Light={StaticResource PrimaryContainerLight}, Dark={StaticResource PrimaryContainerDark}}">
+                                                            <Label Text="{Binding Badge}" FontSize="10" TextColor="{StaticResource Primary}" />
+                                                        </Border>
+                                                    </HorizontalStackLayout>
+
+                                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                                        <Border Padding="10,8" StrokeThickness="0" StrokeShape="RoundRectangle 8"
+                                                                BackgroundColor="{AppThemeBinding Light={StaticResource BackgroundLight}, Dark={StaticResource BackgroundDark}}">
+                                                            <Label Text="{Binding Value}" FontSize="14" />
+                                                        </Border>
+                                                        <Button Grid.Column="1" Text="View" Style="{StaticResource SecondaryButton}"
+                                                                HeightRequest="36" Padding="12,0"
+                                                                IsVisible="{Binding HasFile}"
+                                                                Command="{Binding Source={RelativeSource AncestorType={x:Type vm:DocumentSheetViewModel}}, Path=OpenFieldFileCommand}"
+                                                                CommandParameter="{Binding .}" />
+                                                    </Grid>
+                                                </VerticalStackLayout>
+                                            </DataTemplate>
+                                        </BindableLayout.ItemTemplate>
+                                    </VerticalStackLayout>
+
+                                    <!-- Child Tables (Line-Item Cards with Per-Row Receipt/File Preview) -->
+                                    <VerticalStackLayout Spacing="10" IsVisible="{Binding HasTables}"
+                                                         BindableLayout.ItemsSource="{Binding Tables}">
+                                        <BindableLayout.ItemTemplate>
+                                            <DataTemplate x:DataType="models:DocumentSheetTable">
+                                                <VerticalStackLayout Spacing="8">
+                                                    <Label Text="{Binding Label}" Style="{StaticResource FieldLabel}" FontAttributes="Bold" />
+                                                    <Label Text="No rows." Style="{StaticResource CaptionLabel}" IsVisible="{Binding IsEmpty}" />
+
+                                                    <VerticalStackLayout Spacing="8" IsVisible="{Binding HasRows}"
+                                                                         BindableLayout.ItemsSource="{Binding Rows}">
+                                                        <BindableLayout.ItemTemplate>
+                                                            <DataTemplate x:DataType="models:DocumentSheetRow">
+                                                                <Border Padding="12,10" StrokeShape="RoundRectangle 10"
+                                                                        Stroke="{AppThemeBinding Light={StaticResource OutlineLight}, Dark={StaticResource OutlineDark}}"
+                                                                        BackgroundColor="{AppThemeBinding Light={StaticResource BackgroundLight}, Dark={StaticResource BackgroundDark}}">
+                                                                    <VerticalStackLayout Spacing="6">
+                                                                        <Label Text="{Binding Header}" FontSize="12" FontAttributes="Bold"
+                                                                               TextColor="{StaticResource Primary}" />
+                                                                        <VerticalStackLayout Spacing="5" BindableLayout.ItemsSource="{Binding Cells}">
+                                                                            <BindableLayout.ItemTemplate>
+                                                                                <DataTemplate x:DataType="models:DocumentSheetCell">
+                                                                                    <Grid ColumnDefinitions="115,*,Auto" ColumnSpacing="8">
+                                                                                        <Label Text="{Binding Label}" Style="{StaticResource CaptionLabel}" VerticalTextAlignment="Center" />
+                                                                                        <Label Grid.Column="1" Text="{Binding Value}" FontSize="13" VerticalTextAlignment="Center" />
+                                                                                        <Button Grid.Column="2" Text="View" Style="{StaticResource SecondaryButton}"
+                                                                                                HeightRequest="30" FontSize="12" Padding="10,0"
+                                                                                                IsVisible="{Binding HasFile}"
+                                                                                                Command="{Binding Source={RelativeSource AncestorType={x:Type vm:DocumentSheetViewModel}}, Path=OpenCellFileCommand}"
+                                                                                                CommandParameter="{Binding .}" />
+                                                                                    </Grid>
+                                                                                </DataTemplate>
+                                                                            </BindableLayout.ItemTemplate>
+                                                                        </VerticalStackLayout>
+                                                                    </VerticalStackLayout>
+                                                                </Border>
+                                                            </DataTemplate>
+                                                        </BindableLayout.ItemTemplate>
+                                                    </VerticalStackLayout>
+                                                </VerticalStackLayout>
+                                            </DataTemplate>
+                                        </BindableLayout.ItemTemplate>
+                                    </VerticalStackLayout>
+                                </VerticalStackLayout>
+                            </Border>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+
+                <!-- Document-Level Attachments -->
+                <Border Style="{StaticResource Card}" IsVisible="{Binding Sheet.HasAttachments}">
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Document Attachments" Style="{StaticResource TitleLabel}" FontSize="15" />
+                        <VerticalStackLayout Spacing="8" BindableLayout.ItemsSource="{Binding Sheet.Attachments}">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="models:DocumentSheetAttachment">
+                                    <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="10">
+                                        <Label Text="{Binding FileName}" FontAttributes="Bold" LineBreakMode="MiddleTruncation" />
+                                        <Label Grid.Row="1" Text="{Binding MetaText}" Style="{StaticResource CaptionLabel}" />
+                                        <Button Grid.Column="1" Grid.RowSpan="2" Text="Open" Style="{StaticResource SecondaryButton}"
+                                                HeightRequest="34" Padding="12,0" VerticalOptions="Center"
+                                                Command="{Binding Source={RelativeSource AncestorType={x:Type vm:DocumentSheetViewModel}}, Path=OpenAttachmentCommand}"
+                                                CommandParameter="{Binding .}" />
+                                    </Grid>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Approval & Comment History -->
+                <Border Style="{StaticResource Card}" IsVisible="{Binding Sheet.HasTimeline}">
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Approval &amp; Comment History" Style="{StaticResource TitleLabel}" FontSize="15" />
+                        <VerticalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding Sheet.Timeline}">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="models:DocumentSheetTimelineItem">
+                                    <VerticalStackLayout Spacing="2">
+                                        <Label Text="{Binding HeaderText}" FontSize="13" FontAttributes="Bold" />
+                                        <Label Text="{Binding TimeText}" Style="{StaticResource CaptionLabel}" />
+                                        <Label Text="{Binding Text}" FontSize="13" IsVisible="{Binding HasText}" />
+                                    </VerticalStackLayout>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Workflow Decision Bar (when user has available actions) -->
+                <Border Style="{StaticResource Card}" IsVisible="{Binding Sheet.HasActions}">
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="Decision Note" Style="{StaticResource FieldLabel}" />
+                        <Border Style="{StaticResource InputBorder}" Padding="10,4">
+                            <Editor Text="{Binding Note}" Placeholder="Write a note (required when rejecting)"
+                                    HeightRequest="88" MaxLength="500" />
+                        </Border>
+                        <VerticalStackLayout Spacing="8" BindableLayout.ItemsSource="{Binding Sheet.Actions}">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="models:DocumentSheetAction">
+                                    <Button Text="{Binding Action}"
+                                            Command="{Binding Source={RelativeSource AncestorType={x:Type vm:DocumentSheetViewModel}}, Path=ExecuteActionCommand}"
+                                            CommandParameter="{Binding .}">
+                                        <Button.Triggers>
+                                            <DataTrigger TargetType="Button" Binding="{Binding IsPositive}" Value="True">
+                                                <Setter Property="BackgroundColor" Value="{StaticResource Success}" />
+                                                <Setter Property="TextColor" Value="White" />
+                                            </DataTrigger>
+                                            <DataTrigger TargetType="Button" Binding="{Binding IsNegative}" Value="True">
+                                                <Setter Property="BackgroundColor" Value="{StaticResource Danger}" />
+                                                <Setter Property="TextColor" Value="White" />
+                                            </DataTrigger>
+                                        </Button.Triggers>
+                                    </Button>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+                </Border>
+
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}"
+                           HorizontalOptions="Center" VerticalOptions="Center" />
+    </Grid>
+</ContentPage>

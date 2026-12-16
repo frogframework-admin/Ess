@@ -148,6 +148,7 @@ public class OtherApproval
 {
     public int Id { get; set; }
     public string Doctype { get; set; } = string.Empty;
+    public string DocName { get; set; } = string.Empty;
     public string TypeName { get; set; } = string.Empty;
     public string EmployeeName { get; set; } = string.Empty;
     public string Title { get; set; } = string.Empty;

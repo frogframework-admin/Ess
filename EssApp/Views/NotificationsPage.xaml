@@ -6,17 +6,57 @@
              xmlns:models="clr-namespace:EssApp.Models"
              x:Class="EssApp.Views.NotificationsPage"
              x:DataType="vm:NotificationsViewModel"
-             Title="Notifications">
+             Title="Inbox">
 
     <ContentPage.ToolbarItems>
         <ToolbarItem Text="Mark all read" Command="{Binding MarkAllReadCommand}" />
     </ContentPage.ToolbarItems>
 
     <RefreshView IsRefreshing="{Binding IsRefreshing}" Command="{Binding RefreshCommand}">
-        <CollectionView ItemsSource="{Binding Items}" SelectionMode="None" Margin="16,8">
+        <CollectionView ItemsSource="{Binding Items}" SelectionMode="None" Margin="12,8">
             <CollectionView.Header>
-                <Label Text="{Binding UnreadCount, StringFormat='{0} unread'}" Style="{StaticResource CaptionLabel}"
-                       IsVisible="{Binding HasUnread}" Margin="0,4,0,8" />
+                <VerticalStackLayout Spacing="12" Margin="0,4,0,8">
+                    <Label Text="Inbox" Style="{StaticResource HeadlineTitle}" />
+                    <ScrollView Orientation="Horizontal" HorizontalScrollBarVisibility="Never">
+                    <HorizontalStackLayout Spacing="6">
+                        <Button Text="{Binding ActionRequiredCount, StringFormat='Action required ({0})'}"
+                                Command="{Binding ShowActionRequiredCommand}"
+                                BackgroundColor="Transparent" TextColor="{StaticResource Gray600}"
+                                FontSize="12" HeightRequest="40" Padding="12,0" CornerRadius="20">
+                            <Button.Triggers>
+                                <DataTrigger TargetType="Button" Binding="{Binding SelectedTab}" Value="Action required">
+                                    <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource PrimaryContainerLight}, Dark={StaticResource PrimaryContainerDark}}" />
+                                    <Setter Property="TextColor" Value="{StaticResource Primary}" />
+                                </DataTrigger>
+                            </Button.Triggers>
+                        </Button>
+                        <Button Text="{Binding NotificationCount, StringFormat='Notification ({0})'}"
+                                Command="{Binding ShowNotificationsCommand}"
+                                BackgroundColor="Transparent" TextColor="{StaticResource Gray600}"
+                                FontSize="12" HeightRequest="40" Padding="12,0" CornerRadius="20">
+                            <Button.Triggers>
+                                <DataTrigger TargetType="Button" Binding="{Binding SelectedTab}" Value="Notification">
+                                    <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource PrimaryContainerLight}, Dark={StaticResource PrimaryContainerDark}}" />
+                                    <Setter Property="TextColor" Value="{StaticResource Primary}" />
+                                </DataTrigger>
+                            </Button.Triggers>
+                        </Button>
+                        <Button Text="{Binding ArchiveCount, StringFormat='Archive ({0})'}"
+                                Command="{Binding ShowArchiveCommand}"
+                                BackgroundColor="Transparent" TextColor="{StaticResource Gray600}"
+                                FontSize="12" HeightRequest="40" Padding="12,0" CornerRadius="20">
+                            <Button.Triggers>
+                                <DataTrigger TargetType="Button" Binding="{Binding SelectedTab}" Value="Archive">
+                                    <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource PrimaryContainerLight}, Dark={StaticResource PrimaryContainerDark}}" />
+                                    <Setter Property="TextColor" Value="{StaticResource Primary}" />
+                                </DataTrigger>
+                            </Button.Triggers>
+                        </Button>
+                    </HorizontalStackLayout>
+                    </ScrollView>
+                    <Label Text="{Binding UnreadCount, StringFormat='{0} unread'}" Style="{StaticResource CaptionLabel}"
+                           IsVisible="{Binding HasUnread}" />
+                </VerticalStackLayout>
             </CollectionView.Header>
             <CollectionView.ItemsLayout>
                 <LinearItemsLayout Orientation="Vertical" ItemSpacing="8" />
@@ -24,16 +64,15 @@
             <CollectionView.EmptyView>
                 <VerticalStackLayout HorizontalOptions="Center" Margin="0,48" Spacing="8">
                     <Label Text="{x:Static ctl:Icons.NotificationsOff}" Style="{StaticResource IconLabel}" FontSize="48" HorizontalOptions="Center" />
-                    <Label Text="No notifications yet." Style="{StaticResource CaptionLabel}" HorizontalOptions="Center" />
+                    <Label Text="No messages in this folder." Style="{StaticResource CaptionLabel}" HorizontalOptions="Center" />
                 </VerticalStackLayout>
             </CollectionView.EmptyView>
             <CollectionView.ItemTemplate>
-                <DataTemplate x:DataType="models:AppNotification">
-                    <Border Style="{StaticResource Card}" Padding="14,12">
+                <DataTemplate x:DataType="models:InboxItem">
+                    <Border Style="{StaticResource Card}" Padding="12,10">
                         <Border.Triggers>
                             <DataTrigger TargetType="Border" Binding="{Binding IsUnread}" Value="True">
                                 <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource PrimaryContainerLight}, Dark={StaticResource PrimaryContainerDark}}" />
-                                <Setter Property="Stroke" Value="Transparent" />
                             </DataTrigger>
                         </Border.Triggers>
                         <Border.GestureRecognizers>
@@ -41,26 +80,49 @@
                                 Command="{Binding Source={RelativeSource AncestorType={x:Type vm:NotificationsViewModel}}, Path=OpenCommand}"
                                 CommandParameter="{Binding .}" />
                         </Border.GestureRecognizers>
-                        <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="2">
-                            <Border Grid.RowSpan="3" WidthRequest="40" HeightRequest="40" StrokeThickness="0"
-                                    StrokeShape="RoundRectangle 20" BackgroundColor="{AppThemeBinding Light={StaticResource PrimaryContainerLight}, Dark={StaticResource PrimaryContainerDark}}"
-                                    VerticalOptions="Start">
-                                <Label Text="{Binding Icon}" Style="{StaticResource IconLabel}" FontSize="22" />
+                        <Grid ColumnDefinitions="48,*,Auto" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="10" RowSpacing="3">
+                            <Border Grid.RowSpan="3" WidthRequest="44" HeightRequest="44" StrokeThickness="0"
+                                    BackgroundColor="{Binding AvatarColor}"
+                                    StrokeShape="RoundRectangle 22" VerticalOptions="Start">
+                                <Grid>
+                                    <Label Text="{Binding SenderInitials}"
+                                           TextColor="White" FontSize="14" FontAttributes="Bold"
+                                           HorizontalOptions="Center" VerticalOptions="Center"
+                                           IsVisible="{Binding HasNoAvatarPhoto}" />
+                                    <Image Source="{Binding AvatarSource}" Aspect="AspectFill"
+                                           IsVisible="{Binding HasAvatarPhoto}" />
+                                </Grid>
                             </Border>
-                            <Label Grid.Column="1" Text="{Binding Title}" FontSize="15">
+                            <Label Grid.Column="1" Text="{Binding SenderName}" FontSize="14" LineBreakMode="TailTruncation">
                                 <Label.Triggers>
                                     <DataTrigger TargetType="Label" Binding="{Binding IsUnread}" Value="True">
                                         <Setter Property="FontAttributes" Value="Bold" />
                                     </DataTrigger>
                                 </Label.Triggers>
                             </Label>
-                            <Ellipse Grid.Column="2" WidthRequest="10" HeightRequest="10"
-                                     Fill="{StaticResource Primary}" VerticalOptions="Center"
-                                     IsVisible="{Binding IsUnread}" />
-                            <Label Grid.Column="1" Grid.ColumnSpan="2" Grid.Row="1" Text="{Binding Body}"
-                                   TextColor="{StaticResource Gray600}" />
-                            <Label Grid.Column="1" Grid.Row="2" Text="{Binding TimeAgoText}"
-                                   Style="{StaticResource CaptionLabel}" Margin="0,2,0,0" />
+                            <Label Grid.Column="2" Text="{Binding Notification.TimeAgoText}"
+                                   Style="{StaticResource CaptionLabel}" FontSize="11" VerticalOptions="Center" />
+                            <Label Grid.Column="1" Grid.ColumnSpan="2" Grid.Row="1" Text="{Binding Notification.Title}"
+                                   FontSize="13" LineBreakMode="TailTruncation" MaxLines="1">
+                                <Label.Triggers>
+                                    <DataTrigger TargetType="Label" Binding="{Binding IsUnread}" Value="True">
+                                        <Setter Property="FontAttributes" Value="Bold" />
+                                    </DataTrigger>
+                                </Label.Triggers>
+                            </Label>
+                            <Label Grid.Column="1" Grid.ColumnSpan="2" Grid.Row="2" Text="{Binding Summary}"
+                                   TextColor="{StaticResource Gray600}" FontSize="12" LineBreakMode="TailTruncation" MaxLines="2" />
+                            <Button Grid.Column="1" Grid.ColumnSpan="2" Grid.Row="3" HorizontalOptions="End"
+                                    Text="Archive" Command="{Binding Source={RelativeSource AncestorType={x:Type vm:NotificationsViewModel}}, Path=ToggleArchiveCommand}"
+                                    CommandParameter="{Binding .}" BackgroundColor="Transparent"
+                                    TextColor="{StaticResource Primary}" FontSize="12" HeightRequest="30"
+                                    Padding="8,0" CornerRadius="15">
+                                <Button.Triggers>
+                                    <DataTrigger TargetType="Button" Binding="{Binding IsArchived}" Value="True">
+                                        <Setter Property="Text" Value="Restore" />
+                                    </DataTrigger>
+                                </Button.Triggers>
+                            </Button>
                         </Grid>
                     </Border>
                 </DataTemplate>

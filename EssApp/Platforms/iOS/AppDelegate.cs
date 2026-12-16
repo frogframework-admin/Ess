@@ -20,14 +20,16 @@ public class AppDelegate : MauiUIApplicationDelegate
         return base.FinishedLaunching(application, launchOptions!);
     }
 
-    // Catatan: jangan panggil base pada dua method di bawah (method opsional protokol iOS).
-    public override void RegisteredForRemoteNotifications(UIApplication application, NSData deviceToken)
+    // Optional iOS UIApplicationDelegate protocol methods exported via ObjC selector.
+    [Export("application:didRegisterForRemoteNotificationsWithDeviceToken:")]
+    public void RegisteredForRemoteNotifications(UIApplication application, NSData deviceToken)
     {
         var token = Convert.ToHexString(deviceToken.ToArray()).ToLowerInvariant();
         PushNotificationHub.OnTokenRefreshed(token);
     }
 
-    public override void FailedToRegisterForRemoteNotifications(UIApplication application, NSError error) =>
+    [Export("application:didFailToRegisterForRemoteNotificationsWithError:")]
+    public void FailedToRegisterForRemoteNotifications(UIApplication application, NSError error) =>
         PushNotificationHub.OnRegistrationFailed(error.LocalizedDescription);
 }
 

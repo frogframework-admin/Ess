@@ -102,15 +102,22 @@ public interface IEssApiService
     Task AnswerShiftSwapAsync(int id, string answer, string? comment);
 
     // Notifikasi in-app & registrasi perangkat push
-    Task<IReadOnlyList<AppNotification>> GetNotificationsAsync();
+    Task<IReadOnlyList<AppNotification>> GetNotificationsAsync(bool includeArchived = false);
     Task<int> GetUnreadNotificationCountAsync();
     Task MarkNotificationReadAsync(int notificationId);
+    Task ArchiveNotificationAsync(int notificationId);
+    Task UnarchiveNotificationAsync(int notificationId);
     Task MarkAllNotificationsReadAsync();
     Task RegisterDeviceAsync(DeviceRegistration registration);
     Task UnregisterDeviceAsync(string token);
 
     // Daftar bawahan langsung (paginated)
     Task<SubordinatesPage> GetSubordinatesAsync(string? search = null, int skip = 0, int take = 10, bool includeInactive = false);
+
+    // Complete read-only document sheet (Inbox / Approvals) & file preview download
+    Task<DocumentSheet> GetDocumentSheetAsync(string docType, string docName);
+    Task<DocumentSheet> RunDocumentActionAsync(string docType, string docName, string action, string? comment);
+    Task<string> DownloadFileToCacheAsync(string relativeUrl, string fileName);
 
     // Daftar karyawan cuti / libur (paginated, default take mengikuti server WhoIsAwayPageSize)
     Task<WhoIsAwayPage> GetWhoIsAwayAsync(string scope = "today", string? search = null, int skip = 0, int? take = null);

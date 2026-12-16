@@ -21,10 +21,17 @@ public class AppNotification
     public int Id { get; set; }
     public string Type { get; set; } = NotificationTypes.General;
     public string? RefId { get; set; }
+    public string? DocType { get; set; }
+    public string? DocName { get; set; }
     public string Title { get; set; } = string.Empty;
     public string Body { get; set; } = string.Empty;
     public DateTime CreatedAt { get; set; }
     public bool IsRead { get; set; }
+    public bool ActionRequired { get; set; }
+    public bool IsArchived { get; set; }
+    public string SenderName { get; set; } = string.Empty;
+    public string SenderInitials { get; set; } = string.Empty;
+    public string? SenderPhotoUrl { get; set; }
 
     [JsonIgnore] public bool IsUnread => !IsRead;
 

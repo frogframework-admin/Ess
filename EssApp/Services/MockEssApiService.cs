@@ -968,11 +968,11 @@ public class MockEssApiService : IEssApiService
     }
 
     // ================= Notifikasi & perangkat =================
-    public async Task<IReadOnlyList<AppNotification>> GetNotificationsAsync()
+    public async Task<IReadOnlyList<AppNotification>> GetNotificationsAsync(bool includeArchived = false)
     {
         await SimulateLatency();
         var myId = Me.Id;
-        return _notifications.Where(n => n.EmployeeId == myId)
+        return _notifications.Where(n => n.EmployeeId == myId && (includeArchived || !n.Notification.IsArchived))
                              .Select(n => n.Notification)
                              .OrderByDescending(n => n.CreatedAt)
                              .ToList();
@@ -982,7 +982,7 @@ public class MockEssApiService : IEssApiService
     {
         await Task.Delay(150);
         var myId = Me.Id;
-        return _notifications.Count(n => n.EmployeeId == myId && !n.Notification.IsRead);
+        return _notifications.Count(n => n.EmployeeId == myId && !n.Notification.IsArchived && !n.Notification.IsRead);
     }
 
     public async Task MarkNotificationReadAsync(int notificationId)
@@ -993,11 +993,32 @@ public class MockEssApiService : IEssApiService
         if (item.Notification is not null) item.Notification.IsRead = true;
     }
 
+    public async Task ArchiveNotificationAsync(int notificationId)
+    {
+        await Task.Delay(100);
+        var myId = Me.Id;
+        var item = _notifications.FirstOrDefault(n => n.EmployeeId == myId && n.Notification.Id == notificationId);
+        if (item.Notification is not null)
+        {
+            item.Notification.IsArchived = true;
+            item.Notification.IsRead = true;
+        }
+    }
+
+    public async Task UnarchiveNotificationAsync(int notificationId)
+    {
+        await Task.Delay(100);
+        var myId = Me.Id;
+        var item = _notifications.FirstOrDefault(n => n.EmployeeId == myId && n.Notification.Id == notificationId);
+        if (item.Notification is not null)
+            item.Notification.IsArchived = false;
+    }
+
     public async Task MarkAllNotificationsReadAsync()
     {
         await SimulateLatency();
         var myId = Me.Id;
-        foreach (var (_, n) in _notifications.Where(n => n.EmployeeId == myId)) n.IsRead = true;
+        foreach (var (_, n) in _notifications.Where(n => n.EmployeeId == myId && !n.Notification.IsArchived)) n.IsRead = true;
     }
 
     public async Task RegisterDeviceAsync(DeviceRegistration registration)
@@ -1020,6 +1041,14 @@ public class MockEssApiService : IEssApiService
     private void Notify(int employeeId, string type, int refId, string title, string body, DateTime? at = null,
                         bool isRead = false)
     {
+        var sender = title.Contains("HR", StringComparison.OrdinalIgnoreCase) ? "HR Department"
+            : type is NotificationTypes.LeaveToApprove or NotificationTypes.ClaimToApprove ? "Team Member"
+            : "FrogFrame System";
+        var parts = sender.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        var initials = parts.Length >= 2
+            ? string.Concat(parts[0][0], parts[^1][0]).ToUpperInvariant()
+            : sender[..Math.Min(2, sender.Length)].ToUpperInvariant();
+
         _notifications.Add((employeeId, new AppNotification
         {
             Id = _nextNotificationId++,
@@ -1028,7 +1057,10 @@ public class MockEssApiService : IEssApiService
             Title = title,
             Body = body,
             CreatedAt = at ?? DateTime.Now,
-            IsRead = isRead
+            IsRead = isRead,
+            ActionRequired = type is NotificationTypes.LeaveToApprove or NotificationTypes.ClaimToApprove,
+            SenderName = sender,
+            SenderInitials = initials
         }));
     }
 
@@ -1507,6 +1539,40 @@ public class MockEssApiService : IEssApiService
         var items = filtered.Skip(skip).Take(pageSize).ToList();
         return new WhoIsAwayPage(today.ToString("yyyy-MM-dd"), normalizedScope, true, filtered.Count, skip, pageSize, skip + items.Count < filtered.Count, items);
     }
+
+    public async Task<DocumentSheet> GetDocumentSheetAsync(string docType, string docName)
+    {
+        await SimulateLatency();
+        return new DocumentSheet
+        {
+            DocType = docType,
+            DocTypeTitle = docType,
+            Name = docName,
+            State = "Pending Approval",
+            DocStatus = 1,
+            Tone = "pending",
+            Party = Me.FullName,
+            Modified = DateTimeOffset.Now,
+            Sections =
+            [
+                new DocumentSheetSection
+                {
+                    Title = "Details",
+                    Fields =
+                    [
+                        new DocumentSheetField { Name = "name", Label = "Document", Value = docName },
+                        new DocumentSheetField { Name = "employee", Label = "Employee", Value = Me.FullName },
+                    ],
+                },
+            ],
+        };
+    }
+
+    public Task<DocumentSheet> RunDocumentActionAsync(string docType, string docName, string action, string? comment) =>
+        GetDocumentSheetAsync(docType, docName);
+
+    public Task<string> DownloadFileToCacheAsync(string relativeUrl, string fileName) =>
+        throw new InvalidOperationException("File preview requires a live server connection.");
 
     private static string FormatLocation(ClockRequest request) =>
         request.Latitude is { } lat && request.Longitude is { } lon

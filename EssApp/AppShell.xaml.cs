@@ -42,6 +42,7 @@ public partial class AppShell : Shell
         public const string WhoIsAway = "whoisaway";
         public const string FaceRegistration = "faceregistration";
         public const string AttendanceDetail = "attendancedetail";
+        public const string DocumentSheet = "documentsheet";
     }
 
     public AppShell()
@@ -81,5 +82,6 @@ public partial class AppShell : Shell
         Routing.RegisterRoute(Routes.WhoIsAway, typeof(WhoIsAwayPage));
         Routing.RegisterRoute(Routes.FaceRegistration, typeof(FaceRegistrationPage));
         Routing.RegisterRoute(Routes.AttendanceDetail, typeof(AttendanceDetailPage));
+        Routing.RegisterRoute(Routes.DocumentSheet, typeof(DocumentSheetPage));
     }
 }

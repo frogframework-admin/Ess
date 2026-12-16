@@ -137,8 +137,14 @@ public partial class ApprovalListViewModel : BaseViewModel, IQueryAttributable
     private Task OpenOtherDetailAsync(OtherApproval? item) =>
         item is null
             ? Task.CompletedTask
-            : Shell.Current.GoToAsync(AppShell.Routes.OtherApprovalDetail,
-                new Dictionary<string, object> { ["Id"] = item.Id });
+            : !string.IsNullOrWhiteSpace(item.DocName)
+                ? Shell.Current.GoToAsync(AppShell.Routes.DocumentSheet, new Dictionary<string, object>
+                {
+                    ["DocType"] = item.Doctype,
+                    ["DocName"] = item.DocName,
+                })
+                : Shell.Current.GoToAsync(AppShell.Routes.OtherApprovalDetail,
+                    new Dictionary<string, object> { ["Id"] = item.Id });
 
     [RelayCommand]
     private async Task QuickApproveOtherAsync(OtherApproval? item)
