@@ -21,7 +21,7 @@
             <ShellContent.Icon>
                 <FontImageSource Glyph="{x:Static ctl:Icons.EditNote}"
                                  FontFamily="{x:Static ctl:Icons.FontFamily}"
-                                 Color="{StaticResource Primary}"
+                                 Color="#1E40AF"
                                  Size="22" />
             </ShellContent.Icon>
         </ShellContent>
@@ -30,7 +30,7 @@
             <ShellContent.Icon>
                 <FontImageSource Glyph="{x:Static ctl:Icons.Notifications}"
                                  FontFamily="{x:Static ctl:Icons.FontFamily}"
-                                 Color="{StaticResource Primary}"
+                                 Color="#1E40AF"
                                  Size="22" />
             </ShellContent.Icon>
         </ShellContent>

@@ -13,7 +13,6 @@
                     Command="{Binding SelectScopeCommand}"
                     CommandParameter="today"
                     HeightRequest="40"
-                    Style="{StaticResource PrimaryButton}"
                     IsVisible="{Binding IsTodaySelected}" />
             <Button Text="Today"
                     Command="{Binding SelectScopeCommand}"
@@ -27,7 +26,6 @@
                     Command="{Binding SelectScopeCommand}"
                     CommandParameter="upcoming"
                     HeightRequest="40"
-                    Style="{StaticResource PrimaryButton}"
                     IsVisible="{Binding IsUpcomingSelected}" />
             <Button Grid.Column="1"
                     Text="Upcoming"
