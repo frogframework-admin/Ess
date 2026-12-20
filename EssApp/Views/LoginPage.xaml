@@ -2,74 +2,264 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:vm="clr-namespace:EssApp.ViewModels"
+             xmlns:ctl="clr-namespace:EssApp.Controls"
              x:Class="EssApp.Views.LoginPage"
              x:DataType="vm:LoginViewModel"
              Shell.NavBarIsVisible="False"
-             BackgroundColor="{StaticResource Primary}">
+             BackgroundColor="#172554">
 
-    <ScrollView>
-        <VerticalStackLayout>
-            <!-- Header -->
-            <VerticalStackLayout Padding="28,72,28,40" Spacing="6">
-                <Border WidthRequest="64" HeightRequest="64" HorizontalOptions="Start"
-                        BackgroundColor="White" StrokeThickness="0" StrokeShape="RoundRectangle 18">
-                    <Label Text="ESS" FontSize="20" FontAttributes="Bold"
-                           TextColor="{StaticResource Primary}"
-                           HorizontalOptions="Center" VerticalOptions="Center" />
+    <Grid RowDefinitions="Auto,*">
+
+        <!-- Header dengan subtle gradient & aksen geometris tipis -->
+        <Grid Grid.Row="0" Padding="24,48,24,28">
+            <Grid.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                    <GradientStop Color="#172554" Offset="0.0" />
+                    <GradientStop Color="#1E3A8A" Offset="0.55" />
+                    <GradientStop Color="#1D4ED8" Offset="1.0" />
+                </LinearGradientBrush>
+            </Grid.Background>
+
+            <Ellipse WidthRequest="220" HeightRequest="220"
+                     Fill="#FFFFFF" Opacity="0.05"
+                     HorizontalOptions="End" VerticalOptions="Start"
+                     TranslationX="70" TranslationY="-80"
+                     InputTransparent="True" />
+            <Ellipse WidthRequest="140" HeightRequest="140"
+                     Fill="#FFFFFF" Opacity="0.04"
+                     HorizontalOptions="End" VerticalOptions="End"
+                     TranslationX="30" TranslationY="40"
+                     InputTransparent="True" />
+
+            <VerticalStackLayout Spacing="16">
+                <!-- Frosted Brand Badge -->
+                <Border HorizontalOptions="Start"
+                        Padding="12,8"
+                        BackgroundColor="#1FFFFFFF"
+                        Stroke="#33FFFFFF"
+                        StrokeThickness="1"
+                        StrokeShape="RoundRectangle 12">
+                    <HorizontalStackLayout Spacing="8" VerticalOptions="Center">
+                        <Image Source="ess_mark.svg"
+                               WidthRequest="20" HeightRequest="20"
+                               VerticalOptions="Center" />
+                        <Label Text="ESS"
+                               FontFamily="{StaticResource EmphasisFont}"
+                               FontAttributes="{StaticResource EmphasisAttributes}"
+                               FontSize="15"
+                               CharacterSpacing="1.2"
+                               TextColor="White"
+                               VerticalTextAlignment="Center" />
+                    </HorizontalStackLayout>
                 </Border>
-                <Label Text="Employee Self Service" FontSize="26" FontAttributes="Bold"
-                       TextColor="White" Margin="0,16,0,0" />
-                <Label Text="Manage your attendance, leave, and payslips in one app."
-                       TextColor="White" Opacity="0.85" />
+
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="Employee Self Service"
+                           FontFamily="{StaticResource EmphasisFont}"
+                           FontAttributes="{StaticResource EmphasisAttributes}"
+                           FontSize="26"
+                           TextColor="White" />
+                    <Label Text="Manage your attendance, leave, and payslips in one app."
+                           FontFamily="{StaticResource BodyFont}"
+                           FontSize="14"
+                           LineHeight="1.35"
+                           TextColor="#DBEAFE" />
+                </VerticalStackLayout>
             </VerticalStackLayout>
+        </Grid>
 
-            <!-- Form -->
-            <Border BackgroundColor="{AppThemeBinding Light={StaticResource BackgroundLight}, Dark={StaticResource BackgroundDark}}"
-                    StrokeThickness="0"
-                    StrokeShape="RoundRectangle 28,28,0,0" Padding="24,32"
-                    MinimumHeightRequest="560">
-                <VerticalStackLayout Spacing="18">
-                    <Label Text="Sign in to your account" Style="{StaticResource HeadlineLabel}" />
+        <!-- Form Sheet -->
+        <Border Grid.Row="1"
+                BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceDark}}"
+                StrokeThickness="0"
+                StrokeShape="RoundRectangle 28,28,0,0">
 
-                    <VerticalStackLayout Spacing="6">
-                        <Label Text="Employee ID / Email" Style="{StaticResource FieldLabel}" />
-                        <Border Style="{StaticResource InputBorder}">
-                            <Entry Text="{Binding Username}" Placeholder="e.g. EMP001"
-                                   Keyboard="Email" ReturnType="Next" IsSpellCheckEnabled="False" />
-                        </Border>
-                    </VerticalStackLayout>
+            <Grid RowDefinitions="*,Auto">
+                <ScrollView Grid.Row="0" VerticalScrollBarVisibility="Never">
+                    <VerticalStackLayout Padding="24,28,24,20" Spacing="18">
 
-                    <VerticalStackLayout Spacing="6">
-                        <Label Text="Password" Style="{StaticResource FieldLabel}" />
-                        <Border Style="{StaticResource InputBorder}">
-                            <Grid ColumnDefinitions="*,Auto">
-                                <Entry Text="{Binding Password}" Placeholder="Enter password"
-                                       IsPassword="{Binding IsPasswordHidden}" ReturnType="Go"
-                                       ReturnCommand="{Binding LoginCommand}" />
-                                <ImageButton Grid.Column="1" Source="{Binding PasswordVisibilityIcon}"
-                                             Command="{Binding TogglePasswordVisibilityCommand}"
-                                             AutomationProperties.Name="{Binding PasswordVisibilityLabel}"
-                                             BackgroundColor="Transparent" WidthRequest="40" HeightRequest="40"
-                                             Padding="8" />
+                        <VerticalStackLayout Spacing="4" Margin="0,0,0,4">
+                            <Label Text="Sign in to your account"
+                                   Style="{StaticResource HeadlineTitle}"
+                                   FontSize="21" />
+                            <Label Text="Use your registered employee credentials"
+                                   Style="{StaticResource MutedCaption}"
+                                   FontSize="13" />
+                        </VerticalStackLayout>
+
+                        <!-- Inline Error Banner -->
+                        <Border IsVisible="{Binding HasError}"
+                                BackgroundColor="{AppThemeBinding Light=#FEF2F2, Dark=#3B1518}"
+                                Stroke="{AppThemeBinding Light=#FECACA, Dark=#7F1D1D}"
+                                StrokeThickness="1"
+                                StrokeShape="RoundRectangle 12"
+                                Padding="12,10">
+                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                                <Label Grid.Column="0"
+                                       Text="{x:Static ctl:Icons.Warning}"
+                                       FontFamily="MaterialSymbols"
+                                       FontSize="18"
+                                       TextColor="{StaticResource Danger}"
+                                       VerticalTextAlignment="Center" />
+                                <Label Grid.Column="1"
+                                       Text="{Binding ErrorMessage}"
+                                       FontSize="13"
+                                       TextColor="{AppThemeBinding Light=#991B1B, Dark=#FCA5A5}"
+                                       VerticalTextAlignment="Center" />
                             </Grid>
                         </Border>
+
+                        <!-- Employee ID / Email -->
+                        <VerticalStackLayout Spacing="6">
+                            <Label Text="Employee ID / Email" Style="{StaticResource FieldLabel}" />
+                            <Border x:Name="UsernameBorder"
+                                    HeightRequest="50"
+                                    Padding="14,0"
+                                    BackgroundColor="{AppThemeBinding Light=#F8FAFC, Dark=#0F172A}"
+                                    Stroke="{AppThemeBinding Light=#E2E8F0, Dark=#334155}"
+                                    StrokeThickness="1"
+                                    StrokeShape="RoundRectangle 12">
+                                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                                    <Image Grid.Column="0"
+                                           Source="user_muted.svg"
+                                           WidthRequest="18" HeightRequest="18"
+                                           VerticalOptions="Center" />
+                                    <Entry x:Name="UsernameEntry"
+                                           Grid.Column="1"
+                                           Text="{Binding Username}"
+                                           Placeholder="e.g. EMP001"
+                                           Keyboard="Email"
+                                           ReturnType="Next"
+                                           IsSpellCheckEnabled="False"
+                                           ClearButtonVisibility="WhileEditing"
+                                           VerticalOptions="Center"
+                                           Focused="OnUsernameFocused"
+                                           Unfocused="OnUsernameUnfocused"
+                                           Completed="OnUsernameCompleted" />
+                                </Grid>
+                            </Border>
+                        </VerticalStackLayout>
+
+                        <!-- Password -->
+                        <VerticalStackLayout Spacing="6">
+                            <Label Text="Password" Style="{StaticResource FieldLabel}" />
+                            <Border x:Name="PasswordBorder"
+                                    HeightRequest="50"
+                                    Padding="14,0,4,0"
+                                    BackgroundColor="{AppThemeBinding Light=#F8FAFC, Dark=#0F172A}"
+                                    Stroke="{AppThemeBinding Light=#E2E8F0, Dark=#334155}"
+                                    StrokeThickness="1"
+                                    StrokeShape="RoundRectangle 12">
+                                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                                    <Image Grid.Column="0"
+                                           Source="lock_muted.svg"
+                                           WidthRequest="18" HeightRequest="18"
+                                           VerticalOptions="Center" />
+                                    <Entry x:Name="PasswordEntry"
+                                           Grid.Column="1"
+                                           Text="{Binding Password}"
+                                           Placeholder="Enter password"
+                                           IsPassword="{Binding IsPasswordHidden}"
+                                           ReturnType="Go"
+                                           ReturnCommand="{Binding LoginCommand}"
+                                           VerticalOptions="Center"
+                                           Focused="OnPasswordFocused"
+                                           Unfocused="OnPasswordUnfocused" />
+                                    <ImageButton Grid.Column="2"
+                                                 Source="{Binding PasswordVisibilityIcon}"
+                                                 Command="{Binding TogglePasswordVisibilityCommand}"
+                                                 AutomationProperties.Name="{Binding PasswordVisibilityLabel}"
+                                                 BackgroundColor="Transparent"
+                                                 WidthRequest="40" HeightRequest="40"
+                                                 Padding="10" />
+                                </Grid>
+                            </Border>
+
+                            <Label Text="Forgot password?"
+                                   FontFamily="{StaticResource EmphasisFont}"
+                                   FontAttributes="{StaticResource EmphasisAttributes}"
+                                   FontSize="13"
+                                   TextColor="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}"
+                                   HorizontalOptions="End"
+                                   Margin="0,4,0,0">
+                                <Label.GestureRecognizers>
+                                    <TapGestureRecognizer Tapped="OnForgotPasswordTapped" />
+                                </Label.GestureRecognizers>
+                            </Label>
+                        </VerticalStackLayout>
+
+                        <!-- Primary Button dengan Inline Loading State + Native Ripple -->
+                        <Border Margin="0,4,0,0"
+                                HeightRequest="50"
+                                StrokeThickness="0"
+                                StrokeShape="RoundRectangle 12"
+                                BackgroundColor="{StaticResource Primary}"
+                                IsEnabled="{Binding IsNotBusy}">
+                            <Border.Triggers>
+                                <DataTrigger TargetType="Border" Binding="{Binding IsBusy}" Value="True">
+                                    <Setter Property="Opacity" Value="0.75" />
+                                </DataTrigger>
+                            </Border.Triggers>
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding LoginCommand}" />
+                            </Border.GestureRecognizers>
+
+                            <HorizontalStackLayout HorizontalOptions="Center"
+                                                   VerticalOptions="Center"
+                                                   Spacing="10">
+                                <ActivityIndicator IsVisible="{Binding IsBusy}"
+                                                   IsRunning="{Binding IsBusy}"
+                                                   Color="White"
+                                                   WidthRequest="18" HeightRequest="18"
+                                                   VerticalOptions="Center" />
+                                <Label Text="Sign In"
+                                       FontFamily="{StaticResource EmphasisFont}"
+                                       FontAttributes="{StaticResource EmphasisAttributes}"
+                                       FontSize="15"
+                                       TextColor="White"
+                                       VerticalTextAlignment="Center">
+                                    <Label.Triggers>
+                                        <DataTrigger TargetType="Label" Binding="{Binding IsBusy}" Value="True">
+                                            <Setter Property="Text" Value="Signing in..." />
+                                        </DataTrigger>
+                                    </Label.Triggers>
+                                </Label>
+                            </HorizontalStackLayout>
+                        </Border>
+
+                        <!-- Demo Mode Info Box -->
+                        <Border IsVisible="{Binding IsDemoMode}"
+                                BackgroundColor="{AppThemeBinding Light=#F8FAFC, Dark=#0F172A}"
+                                Stroke="{AppThemeBinding Light=#E2E8F0, Dark=#334155}"
+                                StrokeThickness="1"
+                                StrokeShape="RoundRectangle 12"
+                                Padding="14,10"
+                                Margin="0,4,0,0">
+                            <VerticalStackLayout Spacing="2">
+                                <Label Text="Demo mode (password: password)"
+                                       Style="{StaticResource CaptionLabel}"
+                                       HorizontalOptions="Center"
+                                       FontFamily="{StaticResource EmphasisFont}"
+                                       FontAttributes="{StaticResource EmphasisAttributes}" />
+                                <Label Text="Employee: EMP001 • Manager: MGR001"
+                                       Style="{StaticResource CaptionLabel}"
+                                       HorizontalOptions="Center" />
+                            </VerticalStackLayout>
+                        </Border>
+
                     </VerticalStackLayout>
+                </ScrollView>
 
-                    <Label Text="{Binding ErrorMessage}" TextColor="{StaticResource Danger}"
-                           IsVisible="{Binding HasError}" />
-
-                    <Button Text="Sign In" Command="{Binding LoginCommand}" />
-
-                    <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
-
-                    <VerticalStackLayout IsVisible="{Binding IsDemoMode}" Spacing="2">
-                        <Label Text="Demo mode (password: password)" Style="{StaticResource CaptionLabel}"
-                               HorizontalOptions="Center" FontAttributes="Bold" />
-                        <Label Text="Employee: EMP001 • Manager: MGR001" Style="{StaticResource CaptionLabel}"
-                               HorizontalOptions="Center" />
-                    </VerticalStackLayout>
+                <!-- Footer Versi Aplikasi -->
+                <VerticalStackLayout Grid.Row="1"
+                                     Padding="24,8,24,18"
+                                     HorizontalOptions="Center">
+                    <Label x:Name="VersionLabel"
+                           Text="ESS Mobile • v1.0.0"
+                           Style="{StaticResource MutedCaption}"
+                           HorizontalTextAlignment="Center" />
                 </VerticalStackLayout>
-            </Border>
-        </VerticalStackLayout>
-    </ScrollView>
+            </Grid>
+        </Border>
+    </Grid>
 </ContentPage>

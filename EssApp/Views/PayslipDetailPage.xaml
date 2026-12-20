@@ -105,12 +105,9 @@
                 </VerticalStackLayout>
             </Border>
 
-            <Button Text="Download / Share PDF" Command="{Binding OpenPdfCommand}"
+            <Button Text="Download PDF" Command="{Binding OpenPdfCommand}"
                     IsVisible="{Binding Payslip.HasPdf}" />
             <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
-
-            <Button Text="Share Summary" Style="{StaticResource SecondaryButton}"
-                    Command="{Binding ShareCommand}" />
 
             <Label Text="This payslip is generated electronically and is valid without a signature."
                    Style="{StaticResource CaptionLabel}" HorizontalTextAlignment="Center" />

@@ -13,6 +13,7 @@ public static class MauiProgram
     public static MauiApp CreateMauiApp()
     {
         var culture = new CultureInfo("en-US");
+        culture.NumberFormat = (NumberFormatInfo)CultureInfo.GetCultureInfo("id-ID").NumberFormat.Clone();
         CultureInfo.DefaultThreadCurrentCulture = culture;
         CultureInfo.DefaultThreadCurrentUICulture = culture;
         CultureInfo.CurrentCulture = culture;

@@ -10,6 +10,7 @@ public partial class ProfileViewModel : BaseViewModel
 {
     private readonly IEssApiService _api;
     private readonly IAuthService _auth;
+    private string? _loadedPhotoUrl;
 
     [ObservableProperty]
     private Employee? employee;
@@ -40,10 +41,14 @@ public partial class ProfileViewModel : BaseViewModel
     public Task LoadAsync() => RunAsync(async () =>
     {
         Employee = await _api.GetProfileAsync();
-        EmployeePhoto = null;
+        if (string.Equals(_loadedPhotoUrl, Employee.PhotoUrl, StringComparison.Ordinal) && EmployeePhoto is not null)
+            return;
+
         var data = await _api.GetEmployeePhotoAsync(Employee.PhotoUrl);
-        if (data is { Length: > 0 })
-            EmployeePhoto = ImageSource.FromStream(() => new MemoryStream(data));
+        _loadedPhotoUrl = Employee.PhotoUrl;
+        EmployeePhoto = data is { Length: > 0 }
+            ? ImageSource.FromStream(() => new MemoryStream(data))
+            : null;
     });
 
     [RelayCommand]

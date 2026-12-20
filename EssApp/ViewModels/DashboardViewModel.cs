@@ -11,21 +11,33 @@ public partial class DashboardViewModel : BaseViewModel
 {
     private readonly IEssApiService _api;
     private readonly IAuthService _auth;
+    private string? _loadedPhotoUrl;
 
     [ObservableProperty] private string greeting = string.Empty;
+    [ObservableProperty] private string todayDateText = DateTime.Today.ToString("ddd, dd MMM yyyy");
     [ObservableProperty] private string employeeName = string.Empty;
     [ObservableProperty] private string positionText = string.Empty;
     [ObservableProperty] private string initials = string.Empty;
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasEmployeePhoto), nameof(HasNoEmployeePhoto))]
     private ImageSource? employeePhoto;
-    [ObservableProperty] private string todayAttendanceText = "-";
+
+    [ObservableProperty] private string todayAttendanceText = "Checking status...";
+    [ObservableProperty] private string todayAttendanceBadgeText = "Pending";
+    [ObservableProperty] private string todayAttendanceState = "None"; // None | Active | Late | Completed
+    [ObservableProperty] private string todayAttendanceActionText = "Clock In";
+
     [ObservableProperty] private int annualLeaveRemaining;
     [ObservableProperty] private int pendingLeaveCount;
     [ObservableProperty] private decimal latestNetPay;
-    [ObservableProperty] private string latestPayslipPeriod = "-";
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(LatestPayslipHeader))]
+    private string latestPayslipPeriod = "-";
+
     [ObservableProperty] private bool isManager;
-    [ObservableProperty] private int pendingApprovalCount;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(PendingApprovalText))]
+    private int pendingApprovalCount;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasUnread), nameof(UnreadBadgeText))]
@@ -36,6 +48,18 @@ public partial class DashboardViewModel : BaseViewModel
     public bool HasNoEmployeePhoto => EmployeePhoto is null;
     public string UnreadBadgeText => UnreadCount > 9 ? "9+" : UnreadCount.ToString();
 
+    public string LatestPayslipHeader =>
+        string.IsNullOrWhiteSpace(LatestPayslipPeriod) || LatestPayslipPeriod == "-"
+            ? "Latest Net Pay"
+            : $"Net pay • {LatestPayslipPeriod}";
+
+    public string PendingApprovalText => PendingApprovalCount switch
+    {
+        0 => "All caught up • 0 pending",
+        1 => "1 request awaiting your action",
+        _ => $"{PendingApprovalCount} requests awaiting your action"
+    };
+
     public ObservableCollection<Announcement> Announcements { get; } = new();
 
     public DashboardViewModel(IEssApiService api, IAuthService auth, NotificationRouter router,
@@ -43,6 +67,7 @@ public partial class DashboardViewModel : BaseViewModel
     {
         _api = api;
         _auth = auth;
+        Greeting = BuildGreeting();
         ApplyEmployee(_auth.CurrentEmployee);
 
         // Push masuk saat aplikasi terbuka / notifikasi dibaca → perbarui badge
@@ -69,6 +94,7 @@ public partial class DashboardViewModel : BaseViewModel
     private async Task LoadCoreAsync()
     {
         Greeting = BuildGreeting();
+        TodayDateText = DateTime.Today.ToString("ddd, dd MMM yyyy");
 
         var profileTask = _api.GetProfileAsync();
         var todayTask = _api.GetTodayAttendanceAsync();
@@ -87,12 +113,7 @@ public partial class DashboardViewModel : BaseViewModel
         _auth.UpdateCachedEmployee(employee);
 
         var today = todayTask.Result;
-        TodayAttendanceText = today switch
-        {
-            null => "Not clocked in",
-            { ClockOut: not null } => $"Completed • {today.ClockInText} – {today.ClockOutText}",
-            _ => $"Clocked in at {today.ClockInText}{(today.IsLate ? " (late)" : string.Empty)}"
-        };
+        ApplyTodayAttendance(today);
 
         AnnualLeaveRemaining = balanceTask.Result.FirstOrDefault(b => b.Type == LeaveType.Annual)?.Remaining ?? 0;
         PendingLeaveCount = leavesTask.Result.Count(l => l.Status == LeaveStatus.Pending);
@@ -123,6 +144,38 @@ public partial class DashboardViewModel : BaseViewModel
         }
     }
 
+    private void ApplyTodayAttendance(AttendanceRecord? today)
+    {
+        if (today is null || today.ClockIn is null)
+        {
+            TodayAttendanceText = "Not clocked in yet";
+            TodayAttendanceBadgeText = "Not Clocked In";
+            TodayAttendanceState = "None";
+            TodayAttendanceActionText = "Clock In";
+        }
+        else if (today.ClockOut is not null)
+        {
+            TodayAttendanceText = $"{today.ClockInText} – {today.ClockOutText}";
+            TodayAttendanceBadgeText = "Completed";
+            TodayAttendanceState = "Completed";
+            TodayAttendanceActionText = "Details";
+        }
+        else if (today.IsLate)
+        {
+            TodayAttendanceText = $"Clocked in at {today.ClockInText}";
+            TodayAttendanceBadgeText = "Late";
+            TodayAttendanceState = "Late";
+            TodayAttendanceActionText = "Clock Out";
+        }
+        else
+        {
+            TodayAttendanceText = $"Clocked in at {today.ClockInText}";
+            TodayAttendanceBadgeText = "On Time";
+            TodayAttendanceState = "Active";
+            TodayAttendanceActionText = "Clock Out";
+        }
+    }
+
     private void ApplyEmployee(Employee? employee)
     {
         if (employee is null) return;
@@ -134,10 +187,14 @@ public partial class DashboardViewModel : BaseViewModel
 
     private async Task LoadEmployeePhotoAsync(Employee employee)
     {
-        EmployeePhoto = null;
+        if (string.Equals(_loadedPhotoUrl, employee.PhotoUrl, StringComparison.Ordinal) && EmployeePhoto is not null)
+            return;
+
         var data = await _api.GetEmployeePhotoAsync(employee.PhotoUrl);
-        if (data is { Length: > 0 })
-            EmployeePhoto = ImageSource.FromStream(() => new MemoryStream(data));
+        _loadedPhotoUrl = employee.PhotoUrl;
+        EmployeePhoto = data is { Length: > 0 }
+            ? ImageSource.FromStream(() => new MemoryStream(data))
+            : null;
     }
 
     private static string BuildGreeting() => DateTime.Now.Hour switch
@@ -166,6 +223,9 @@ public partial class DashboardViewModel : BaseViewModel
 
     [RelayCommand]
     private Task OpenNotificationsAsync() => Shell.Current.GoToAsync(AppShell.Routes.Notifications);
+
+    [RelayCommand]
+    private Task GoToProfileAsync() => Shell.Current.GoToAsync("//profile");
 
     [RelayCommand]
     private Task GoToClaimsAsync() => Shell.Current.GoToAsync(AppShell.Routes.Claims);

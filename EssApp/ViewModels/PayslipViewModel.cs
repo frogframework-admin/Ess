@@ -86,36 +86,50 @@ public partial class PayslipDetailViewModel : BaseViewModel, IQueryAttributable
     private Task OpenPdfAsync() => RunAsync(async () =>
     {
         if (Payslip is not { } payslip) return;
-        var path = await _api.DownloadPayslipPdfAsync(payslip);
-        await Share.Default.RequestAsync(new ShareFileRequest
-        {
-            Title = $"Payslip {payslip.PeriodText}",
-            File = new ShareFile(path, "application/pdf")
-        });
+        var cachePath = await _api.DownloadPayslipPdfAsync(payslip);
+        var fileName = Path.GetFileName(cachePath);
+        var savedLocation = await SavePdfToDownloadsAsync(cachePath, fileName);
+        await Dialog.AlertAsync("Downloaded", $"Payslip PDF saved to {savedLocation}.");
     });
 
-    [RelayCommand]
-    private async Task ShareAsync()
+    private static async Task<string> SavePdfToDownloadsAsync(string sourcePath, string fileName)
     {
-        if (Payslip is null) return;
-
-        var sb = new StringBuilder();
-        sb.AppendLine($"Payslip {Payslip.PeriodText}");
-        sb.AppendLine();
-        sb.AppendLine("EARNINGS");
-        foreach (var i in Payslip.Earnings) sb.AppendLine($"  {i.Name}: {i.Amount:C0}");
-        sb.AppendLine($"Total Earnings: {Payslip.GrossPay:C0}");
-        sb.AppendLine();
-        sb.AppendLine("DEDUCTIONS");
-        foreach (var i in Payslip.Deductions) sb.AppendLine($"  {i.Name}: {i.Amount:C0}");
-        sb.AppendLine($"Total Deductions: {Payslip.TotalDeductions:C0}");
-        sb.AppendLine();
-        sb.AppendLine($"NET PAY: {Payslip.NetPay:C0}");
-
-        await Share.Default.RequestAsync(new ShareTextRequest
+#if ANDROID
+        if (OperatingSystem.IsAndroidVersionAtLeast(29))
         {
-            Title = $"Payslip {Payslip.PeriodText}",
-            Text = sb.ToString()
-        });
+            var resolver = Android.App.Application.Context.ContentResolver!;
+            var values = new Android.Content.ContentValues();
+            values.Put(Android.Provider.MediaStore.IMediaColumns.DisplayName, fileName);
+            values.Put(Android.Provider.MediaStore.IMediaColumns.MimeType, "application/pdf");
+            values.Put(Android.Provider.MediaStore.IMediaColumns.RelativePath, Android.OS.Environment.DirectoryDownloads);
+
+            var uri = resolver.Insert(Android.Provider.MediaStore.Downloads.ExternalContentUri, values)
+                ?? throw new InvalidOperationException("Unable to create file in Downloads.");
+            using var dest = resolver.OpenOutputStream(uri)
+                ?? throw new InvalidOperationException("Unable to open Downloads output stream.");
+            using var src = File.OpenRead(sourcePath);
+            await src.CopyToAsync(dest);
+            return $"Downloads/{fileName}";
+        }
+        else
+        {
+            var downloads = Android.OS.Environment.GetExternalStoragePublicDirectory(Android.OS.Environment.DirectoryDownloads)?.AbsolutePath
+                ?? FileSystem.AppDataDirectory;
+            Directory.CreateDirectory(downloads);
+            var destPath = Path.Combine(downloads, fileName);
+            File.Copy(sourcePath, destPath, overwrite: true);
+            return $"Downloads/{fileName}";
+        }
+#elif WINDOWS
+        var downloads = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads");
+        Directory.CreateDirectory(downloads);
+        var destPath = Path.Combine(downloads, fileName);
+        File.Copy(sourcePath, destPath, overwrite: true);
+        return destPath;
+#else
+        var destPath = Path.Combine(FileSystem.AppDataDirectory, fileName);
+        File.Copy(sourcePath, destPath, overwrite: true);
+        return destPath;
+#endif
     }
 }

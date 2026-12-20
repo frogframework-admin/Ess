@@ -3,6 +3,8 @@ using System.Globalization;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
+using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using EssApp.Models;
@@ -32,6 +34,8 @@ public class HttpEssApiService : IEssApiService
     private readonly ConcurrentDictionary<int, bool> _claimIsApproval = new();
     private readonly ConcurrentDictionary<int, Guid> _notificationGuidById = new();
     private readonly ConcurrentDictionary<int, (byte[] Data, string ContentType)> _receiptCache = new();
+    private readonly ConcurrentDictionary<string, byte[]> _photoCache = new(StringComparer.Ordinal);
+    private static readonly TimeSpan PhotoCacheTtl = TimeSpan.FromHours(24);
 
     public HttpEssApiService(SessionStore session)
     {
@@ -141,6 +145,20 @@ public class HttpEssApiService : IEssApiService
         var relativeUrl = photoUri.GetComponents(UriComponents.PathAndQuery, UriFormat.UriEscaped);
         if (string.IsNullOrEmpty(relativeUrl)) return null;
 
+        if (_photoCache.TryGetValue(relativeUrl, out var cached))
+            return cached;
+
+        var cacheFile = GetPhotoCachePath(relativeUrl);
+        if (File.Exists(cacheFile) && File.GetLastWriteTimeUtc(cacheFile) > DateTime.UtcNow - PhotoCacheTtl)
+        {
+            var diskBytes = await File.ReadAllBytesAsync(cacheFile);
+            if (diskBytes.Length > 0)
+            {
+                _photoCache[relativeUrl] = diskBytes;
+                return diskBytes;
+            }
+        }
+
         try
         {
             using var response = await SendRawAsync(HttpMethod.Get, relativeUrl);
@@ -151,12 +169,30 @@ public class HttpEssApiService : IEssApiService
                 return null;
 
             var data = await response.Content.ReadAsByteArrayAsync();
-            return data.Length == 0 ? null : data;
+            if (data.Length == 0) return null;
+
+            _photoCache[relativeUrl] = data;
+            try
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(cacheFile)!);
+                await File.WriteAllBytesAsync(cacheFile, data);
+            }
+            catch (IOException)
+            {
+                // Ignore disk cache write failures; in-memory cache still holds the photo.
+            }
+            return data;
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or InvalidOperationException)
         {
             return null;
         }
+    }
+
+    private static string GetPhotoCachePath(string relativeUrl)
+    {
+        var hash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(relativeUrl)));
+        return Path.Combine(FileSystem.CacheDirectory, "photo-cache", $"{hash}.bin");
     }
 
     public async Task<Employee> UpdateProfileAsync(UpdateProfileRequest request)

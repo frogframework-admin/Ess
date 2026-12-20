@@ -41,10 +41,10 @@
 
                 <Button Text="Clock In"
                         Command="{Binding ClockInCommand}"
-                        BackgroundColor="White" TextColor="{StaticResource Primary}" />
+                        BackgroundColor="{StaticResource Danger}" TextColor="White" />
                 <Button Text="Clock Out" IsEnabled="{Binding CanClockOut}"
                         Command="{Binding ClockOutCommand}"
-                        BackgroundColor="White" TextColor="{StaticResource Danger}" />
+                        BackgroundColor="{StaticResource Danger}" TextColor="White" />
                 <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" Color="White" />
             </VerticalStackLayout>
         </Border>

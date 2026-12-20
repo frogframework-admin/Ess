@@ -22,7 +22,7 @@
                 <FontImageSource Glyph="{x:Static ctl:Icons.EditNote}"
                                  FontFamily="{x:Static ctl:Icons.FontFamily}"
                                  Color="#1E40AF"
-                                 Size="22" />
+                                 Size="24" />
             </ShellContent.Icon>
         </ShellContent>
         <ShellContent Title="Inbox" Route="inbox"
@@ -31,7 +31,7 @@
                 <FontImageSource Glyph="{x:Static ctl:Icons.Notifications}"
                                  FontFamily="{x:Static ctl:Icons.FontFamily}"
                                  Color="#1E40AF"
-                                 Size="22" />
+                                 Size="24" />
             </ShellContent.Icon>
         </ShellContent>
         <ShellContent Title="Profile" Icon="user.png" Route="profile"
