@@ -1,59 +1,59 @@
 # ESS Mobile (EssApp)
 
-Aplikasi **Employee Self Service (ESS)** lintas platform untuk **Android**, **iOS**, dan **Windows** yang dibangun dengan **.NET 10 MAUI** dan pola arsitektur **MVVM** (`CommunityToolkit.Mvvm`). Aplikasi ini dirancang untuk terhubung dengan backend **FrogFramework** ([frogframe](https://github.com/frogframework-admin/frogframe)) melalui API **ESS v1** (`/api/auth/*` dan `/api/ess/v1/*`), serta mendukung mode *mock* untuk pengembangan atau demo tanpa server.
+A cross-platform **Employee Self Service (ESS)** application for **Android**, **iOS**, and **Windows**, built with **.NET 10 MAUI** and the **MVVM** pattern (`CommunityToolkit.Mvvm`). The app is designed to connect to the **FrogFramework** ([frogframe](https://github.com/frogframework-admin/frogframe)) backend via the **ESS v1** API (`/api/auth/*` and `/api/ess/v1/*`), and also includes an in-memory mock mode for server-free development and demos.
 
 ---
 
-## Fitur Utama
+## Key Features
 
-- **Autentikasi & Sesi**: Login menggunakan ID/email karyawan dan kata sandi, penyimpanan token aman di `SecureStorage`, serta rotasi *refresh token* otomatis.
-- **Beranda & Pengumuman**: Ringkasan status absensi hari ini, sisa cuti, pengajuan tertunda, gaji bersih terakhir, serta pengumuman perusahaan (termasuk konfirmasi baca).
-- **Absensi & Anti-Fraud**:
-  - *Clock in / clock out* berbasis GPS beserta indikator akurasi, deteksi *mock GPS*, dan estimasi *root/jailbreak*.
-  - Foto bukti absensi (kompresi otomatis) saat kebijakan `ess_require_photo` aktif.
-  - Pengenalan wajah di perangkat (*on-device*) menggunakan model ONNX (**YuNet** + **SFace**).
-  - Pengajuan koreksi absensi beserta lampiran foto/PDF.
-- **Cuti, Lembur & Jadwal Kerja**:
-  - Cek saldo cuti, riwayat, pengajuan, dan pembatalan cuti.
-  - Pengajuan lembur dan daftar rekan tim yang sedang cuti (*Who Is Away*).
-  - Jadwal kerja bulanan, preferensi shift, serta tukar shift antar karyawan.
-- **Klaim Biaya**: Pengajuan klaim beserta unggah bukti/struk, pelacakan status, dan pembatalan.
-- **Slip Gaji**: Daftar slip gaji, rincian komponen, serta unduh/bagikan PDF.
-- **Kinerja & Profil**:
-  - **Goals (OKR)**: Pantau target pribadi, tim, dan perusahaan serta lakukan *check-in* *key results*.
-  - **360 Feedback**: Pengisian evaluasi sebagai penilai (simpan draf & kirim) dan lihat hasil pribadi.
-  - **Biodata & Registrasi Wajah**: Pengajuan perubahan data pribadi dan pendaftaran wajah.
-- **Persetujuan Tim (Atasan)**: Meninjau dan menyetujui/menolak pengajuan cuti, klaim biaya, lembur, koreksi absensi, dan tukar shift, lengkap dengan riwayat persetujuan.
-- **Notifikasi**: Pusat notifikasi dalam aplikasi dan dukungan *push notification* (**FCM** untuk Android, **APNs** untuk iOS).
+- **Authentication & Session Management**: Sign in with employee ID or work email and password, secure token storage via `SecureStorage`, and automatic refresh token rotation.
+- **Home & Announcements**: Overview of today's attendance status, remaining leave balance, pending requests, latest net pay, and company announcements (including read acknowledgments).
+- **Attendance & Anti-Fraud**:
+  - GPS-based clock in / clock out with accuracy, mock-GPS indicator, and root/jailbreak estimation signals.
+  - Attendance photo capture (automatically compressed) when the `ess_require_photo` policy is enabled.
+  - On-device face recognition using ONNX models (**YuNet** + **SFace**).
+  - Attendance correction requests with photo/PDF attachments.
+- **Leave, Overtime & Work Schedule**:
+  - Leave balances, history, requests, and withdrawals.
+  - Overtime requests and a **Who Is Away** view for team visibility.
+  - Monthly work schedules, shift preferences, and peer-to-peer shift swaps.
+- **Expense Claims**: Submit claims with receipt uploads, track status, and withdraw pending requests.
+- **Payslips**: Browse payslips, view itemized details, and download or share PDFs.
+- **Performance & Profile**:
+  - **Goals (OKR)**: View personal, team, and company goals and submit key result check-ins.
+  - **360 Feedback**: Complete evaluations as a reviewer (save draft & submit) and view personal results.
+  - **Personal Data & Face Registration**: Submit biodata change requests and register facial templates.
+- **Team Approvals (Manager)**: Review and approve/reject leave requests, expense claims, overtime, attendance corrections, and shift swaps, with approval history.
+- **Notifications**: In-app notification center and push notifications (**FCM** for Android, **APNs** for iOS).
 
 ---
 
-## Teknologi
+## Tech Stack
 
 - **Framework**: .NET 10 MAUI (Android, iOS, Windows)
-- **Pola Arsitektur**: MVVM (`CommunityToolkit.Mvvm`)
-- **UI & Grafis**: XAML (*compiled bindings*), `SkiaSharp`
-- **Kamera & AI**: `Camera.MAUI`, `Microsoft.ML.OnnxRuntime` (YuNet & SFace)
-- **Push Notification**: `Xamarin.Firebase.Messaging` (Android), APNs (iOS)
+- **Architecture**: MVVM (`CommunityToolkit.Mvvm`)
+- **UI & Graphics**: XAML (compiled bindings), `SkiaSharp`
+- **Camera & On-Device AI**: `Camera.MAUI`, `Microsoft.ML.OnnxRuntime` (YuNet & SFace)
+- **Push Notifications**: `Xamarin.Firebase.Messaging` (Android), APNs (iOS)
 
 ---
 
-## Prasyarat
+## Prerequisites
 
 - [.NET 10 SDK](https://dotnet.microsoft.com/download)
-- Workload MAUI:
+- MAUI workload:
   ```bash
   dotnet workload install maui
   ```
-- Android SDK (untuk target Android) atau Xcode di macOS (untuk target iOS).
+- Android SDK (for Android targets) or Xcode on macOS (for iOS targets).
 
 ---
 
-## Menjalankan Aplikasi
+## Getting Started
 
-### 1. (Opsional) Unduh Model Pengenalan Wajah
+### 1. (Optional) Download Face Recognition Models
 
-Jika ingin mengaktifkan pengenalan wajah *on-device*, unduh model ONNX (YuNet & SFace) ke `EssApp/Resources/Raw/models/`:
+To enable on-device face recognition, download the ONNX models (YuNet & SFace) into `EssApp/Resources/Raw/models/`:
 
 ```powershell
 # Windows (PowerShell)
@@ -65,28 +65,28 @@ Jika ingin mengaktifkan pengenalan wajah *on-device*, unduh model ONNX (YuNet & 
 ./scripts/download-face-models.sh
 ```
 
-> Tanpa file model ini, aplikasi tetap berjalan normal; foto absensi dikirim ke server tanpa skor wajah lokal.
+> Without these model files, the app still runs normally; attendance photos are sent to the server without local face-matching scores.
 
-### 2. Jalankan via .NET CLI
+### 2. Run via .NET CLI
 
 ```bash
 cd EssApp
-dotnet build -t:Run -f net10.0-android                 # Android emulator / perangkat
-dotnet build -t:Run -f net10.0-ios                     # iOS (di macOS)
+dotnet build -t:Run -f net10.0-android                 # Android emulator / device
+dotnet build -t:Run -f net10.0-ios                     # iOS (on macOS)
 dotnet build -t:Run -f net10.0-windows10.0.19041.0     # Windows
 ```
 
-Atau buka `EssApp/EssApp.csproj` di Visual Studio, pilih target platform, lalu jalankan (`F5`).
+Alternatively, open `EssApp/EssApp.csproj` in Visual Studio, select a target platform, and press `F5`.
 
-### 3. Deploy Cepat ke Perangkat Android (`deploy-android.ps1`)
+### 3. Quick Deploy to Android (`deploy-android.ps1`)
 
-Dari root repositori, tersedia skrip PowerShell untuk membangun, menginstal APK, melakukan *port reverse* ADB (`5080`), dan langsung menjalankan aplikasi di perangkat Android yang terhubung via USB debugging:
+From the repository root, use the PowerShell helper script to build, install the APK, forward ADB port `5080`, and launch the app on a USB-connected Android device:
 
 ```powershell
 ./deploy-android.ps1
 ```
 
-Opsi tambahan:
+Additional options:
 
 ```powershell
 ./deploy-android.ps1 -CleanInstall
@@ -96,63 +96,63 @@ Opsi tambahan:
 
 ---
 
-## Konfigurasi (`EssApp/AppSettings.cs`)
+## Configuration (`EssApp/AppSettings.cs`)
 
-| Pengaturan | Keterangan |
+| Setting | Description |
 |---|---|
-| `UseMockApi` | `true` = mode demo dengan data contoh di memori; `false` = terhubung ke backend FrogFrame |
-| `ApiBaseUrl` | Base URL backend REST API ESS (harus diakhiri `/`, contoh `http://192.168.x.x:5080/`) |
-| `WorkStartTime` | Jam masuk kerja sebagai acuan status terlambat pada mode *mock* |
+| `UseMockApi` | `true` = in-memory demo mode with sample data; `false` = connect to the FrogFrame backend |
+| `ApiBaseUrl` | Base URL for the ESS REST API (must end with `/`, e.g., `http://192.168.x.x:5080/`) |
+| `WorkStartTime` | Work start time used to flag late clock-ins in mock mode |
 
-> **Catatan**: Nilai default `ApiBaseUrl` ditujukan untuk pengembangan lokal. Sebelum rilis produksi, ganti ke URL **HTTPS** dan matikan `usesCleartextTraffic` pada `AndroidManifest.xml`.
+> **Note**: The default `ApiBaseUrl` is intended for local development. Before releasing to production, switch to **HTTPS** and disable `usesCleartextTraffic` in `AndroidManifest.xml`.
 
-### Akun Demo (Mode Mock)
+### Demo Accounts (Mock Mode)
 
-Jika `UseMockApi => true`, semua akun menggunakan kata sandi `password`:
+When `UseMockApi => true`, all demo accounts use the password `password`:
 
-| ID Karyawan | Nama | Peran |
+| Employee ID | Name | Role |
 |---|---|---|
-| `MGR001` | Siti Rahmawati | Atasan (memiliki akses menu Persetujuan Tim) |
-| `EMP001` | Budi Santoso | Karyawan |
-| `EMP002` | Dewi Lestari | Karyawan (contoh cuti bentrok dengan `EMP001`) |
-| `EMP003` | Andi Pratama | Karyawan |
+| `MGR001` | Siti Rahmawati | Manager (has access to Team Approvals) |
+| `EMP001` | Budi Santoso | Employee |
+| `EMP002` | Dewi Lestari | Employee (overlapping leave example with `EMP001`) |
+| `EMP003` | Andi Pratama | Employee |
 
 ---
 
-## Struktur Repositori
+## Repository Structure
 
 ```text
 EssApp/
-├── deploy-android.ps1            # Skrip build, install, & launch APK via ADB
+├── deploy-android.ps1            # Build, install, & launch APK via ADB
 ├── docs/
-│   └── backend-endpoint-gap.md   # Catatan status integrasi endpoint ESS v1 ↔ FrogFrame
+│   └── backend-endpoint-gap.md   # ESS v1 <-> FrogFrame endpoint integration status
 ├── scripts/
-│   ├── download-face-models.ps1  # Pengunduh model ONNX (Windows)
-│   └── download-face-models.sh   # Pengunduh model ONNX (Linux/macOS)
-├── tools/                        # Utilitas pendukung (font builder, dll.)
-└── EssApp/                       # Proyek utama .NET MAUI
-    ├── AppSettings.cs            # Konfigurasi mode mock/HTTP & base URL
-    ├── MauiProgram.cs            # Registrasi Dependency Injection
-    ├── AppShell.xaml             # Routing halaman & TabBar
-    ├── Models/                   # Model data aplikasi
-    ├── Services/                 # Layanan API (Mock & HTTP), Auth, Push, Face
-    ├── ViewModels/               # ViewModel MVVM
-    ├── Views/                    # Halaman XAML
+│   ├── download-face-models.ps1  # ONNX model downloader (Windows)
+│   └── download-face-models.sh   # ONNX model downloader (Linux/macOS)
+├── tools/                        # Supporting utilities (e.g., font builder)
+└── EssApp/                       # Main .NET MAUI project
+    ├── AppSettings.cs            # Mock/HTTP mode & base URL configuration
+    ├── MauiProgram.cs            # Dependency Injection registration
+    ├── AppShell.xaml             # Page routing & TabBar
+    ├── Models/                   # Application data models
+    ├── Services/                 # API services (Mock & HTTP), Auth, Push, Face
+    ├── ViewModels/               # MVVM ViewModels
+    ├── Views/                    # XAML pages
     ├── Converters/               # Value converters
-    ├── Resources/                # Ikon, font, gambar, style, & aset ONNX
-    └── Platforms/                # Konfigurasi spesifik Android, iOS, & Windows
+    ├── Resources/                # Icons, fonts, images, styles, & ONNX assets
+    └── Platforms/                # Android, iOS, & Windows platform code
 ```
 
 ---
 
-## Dokumentasi Lanjutan
+## Further Documentation
 
-- Detail pemetaan endpoint API, manajemen sesi/token, dan panduan setup Push Notification (FCM & APNs): [`EssApp/README.md`](EssApp/README.md)
-- Status kesenjangan endpoint antara aplikasi dan backend FrogFrame: [`docs/backend-endpoint-gap.md`](docs/backend-endpoint-gap.md)
-- Informasi lisensi dan persyaratan model pengenalan wajah ONNX: [`EssApp/Resources/Raw/models/README.md`](EssApp/Resources/Raw/models/README.md)
+- Detailed API endpoint mapping, session/token management, and Push Notification setup (FCM & APNs): [`EssApp/README.md`](EssApp/README.md)
+- Endpoint gap status between the app and the FrogFrame backend: [`docs/backend-endpoint-gap.md`](docs/backend-endpoint-gap.md)
+- License and requirements for the ONNX face recognition models: [`EssApp/Resources/Raw/models/README.md`](EssApp/Resources/Raw/models/README.md)
 
 ---
 
-## Lisensi
+## License
 
-Proyek ini dilisensikan di bawah **GNU Affero General Public License v3.0 (AGPL-3.0)**. Lihat berkas [`LICENSE`](LICENSE) untuk detail lengkap.
+This project is licensed under the **GNU Affero General Public License v3.0 (AGPL-3.0)**. See [`LICENSE`](LICENSE) for full details.
