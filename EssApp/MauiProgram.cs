@@ -99,6 +99,7 @@ public static class MauiProgram
         builder.Services.AddTransient<FaceRegistrationViewModel>();
         builder.Services.AddTransient<RequestViewModel>();
         builder.Services.AddTransient<DocumentSheetViewModel>();
+        builder.Services.AddTransient<AnnouncementDetailViewModel>();
 
         // ---------- Pages ----------
         builder.Services.AddTransient<LoginPage>();
@@ -139,6 +140,7 @@ public static class MauiProgram
         builder.Services.AddTransient<AttendanceDetailPage>();
         builder.Services.AddTransient<RequestPage>();
         builder.Services.AddTransient<DocumentSheetPage>();
+        builder.Services.AddTransient<AnnouncementDetailPage>();
 
         return builder.Build();
     }

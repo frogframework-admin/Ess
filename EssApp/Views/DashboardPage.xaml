@@ -13,106 +13,113 @@
         <ScrollView VerticalScrollBarVisibility="Never">
             <VerticalStackLayout Spacing="16" Padding="0,0,0,28">
 
-                <!-- 1. HEADER PROFIL (selaras gradien LoginPage) -->
-                <Border StrokeThickness="0"
-                        StrokeShape="RoundRectangle 0,0,22,22"
-                        Padding="0">
-                    <Grid Padding="20,26,20,30">
-                        <Grid.Background>
-                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                <GradientStop Color="#172554" Offset="0.0" />
-                                <GradientStop Color="#1E3A8A" Offset="0.55" />
-                                <GradientStop Color="#1D4ED8" Offset="1.0" />
-                            </LinearGradientBrush>
-                        </Grid.Background>
+                <!-- 1 & 2. HEADER PROFIL + HERO CARD: TODAY'S ATTENDANCE (Grid overlap tanpa negative margin) -->
+                <Grid RowDefinitions="Auto,28,Auto">
+                    <!-- Latar biru membentang di Row 0 dan Row 1 (28dp di belakang kartu Today's Attendance) -->
+                    <Border Grid.Row="0" Grid.RowSpan="2"
+                            StrokeThickness="0"
+                            StrokeShape="RoundRectangle 0,0,22,22"
+                            Padding="0">
+                        <Grid>
+                            <Grid.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="#172554" Offset="0.0" />
+                                    <GradientStop Color="#1E3A8A" Offset="0.55" />
+                                    <GradientStop Color="#1D4ED8" Offset="1.0" />
+                                </LinearGradientBrush>
+                            </Grid.Background>
 
-                        <!-- Aksen geometris tipis -->
-                        <Ellipse WidthRequest="210" HeightRequest="210"
-                                 Fill="#FFFFFF" Opacity="0.05"
-                                 HorizontalOptions="End" VerticalOptions="Start"
-                                 TranslationX="70" TranslationY="-75"
-                                 InputTransparent="True" />
-                        <Ellipse WidthRequest="120" HeightRequest="120"
-                                 Fill="#FFFFFF" Opacity="0.04"
-                                 HorizontalOptions="End" VerticalOptions="End"
-                                 TranslationX="25" TranslationY="35"
-                                 InputTransparent="True" />
+                            <!-- Aksen geometris tipis -->
+                            <Ellipse WidthRequest="210" HeightRequest="210"
+                                     Fill="#FFFFFF" Opacity="0.05"
+                                     HorizontalOptions="End" VerticalOptions="Start"
+                                     TranslationX="70" TranslationY="-75"
+                                     InputTransparent="True" />
+                            <Ellipse WidthRequest="120" HeightRequest="120"
+                                     Fill="#FFFFFF" Opacity="0.04"
+                                     HorizontalOptions="End" VerticalOptions="End"
+                                     TranslationX="25" TranslationY="35"
+                                     InputTransparent="True" />
+                        </Grid>
+                    </Border>
 
-                        <Grid ColumnDefinitions="*,Auto,Auto" RowDefinitions="Auto,Auto,Auto"
-                              RowSpacing="0" ColumnSpacing="10">
-                            <Label Text="{Binding Greeting}"
-                                   TextColor="#DBEAFE" FontSize="12" />
-                            <Label Grid.Row="1" Text="{Binding EmployeeName}"
-                                   TextColor="White" FontSize="20"
-                                   FontFamily="{StaticResource EmphasisFont}"
-                                   FontAttributes="{StaticResource EmphasisAttributes}"
-                                   LineBreakMode="TailTruncation" />
-                            <Label Grid.Row="2" Text="{Binding PositionText}"
-                                   TextColor="#BFDBFE" FontSize="12"
-                                   LineBreakMode="TailTruncation" />
-
-                            <!-- Lonceng notifikasi -->
-                            <Grid Grid.Column="1" Grid.RowSpan="3"
-                                  WidthRequest="44" HeightRequest="44"
-                                  VerticalOptions="Center">
-                                <Grid.GestureRecognizers>
-                                    <TapGestureRecognizer Command="{Binding OpenNotificationsCommand}" />
-                                </Grid.GestureRecognizers>
-                                <Border BackgroundColor="#1FFFFFFF"
-                                        Stroke="#33FFFFFF" StrokeThickness="1"
-                                        StrokeShape="RoundRectangle 22">
-                                    <Label Text="{x:Static ctl:Icons.Notifications}"
-                                           Style="{StaticResource IconLabel}"
-                                           TextColor="White" FontSize="22" />
-                                </Border>
-                                <Border IsVisible="{Binding HasUnread}"
-                                        BackgroundColor="{StaticResource Danger}"
-                                        StrokeThickness="2" Stroke="#1E3A8A"
-                                        StrokeShape="RoundRectangle 10"
-                                        MinimumWidthRequest="20" HeightRequest="20" Padding="5,0"
-                                        HorizontalOptions="End" VerticalOptions="Start" Margin="0,-4,-4,0">
-                                    <Label Text="{Binding UnreadBadgeText}"
-                                           TextColor="White" FontSize="10"
-                                           FontFamily="{StaticResource EmphasisFont}"
-                                           FontAttributes="{StaticResource EmphasisAttributes}"
-                                           HorizontalOptions="Center" VerticalOptions="Center" />
-                                </Border>
+                    <!-- Konten Profil di Row 0 (Padding bawah 16 = sama dengan jarak antar div) -->
+                    <Grid Grid.Row="0"
+                          Padding="20,18,20,16"
+                          ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto,Auto"
+                          RowSpacing="0" ColumnSpacing="12">
+                        <!-- Avatar (kiri nama & jabatan, ketuk untuk ke Profile) -->
+                        <Border Grid.Column="0" Grid.RowSpan="3"
+                                WidthRequest="48" HeightRequest="48"
+                                StrokeShape="RoundRectangle 24"
+                                BackgroundColor="White"
+                                Stroke="#4DFFFFFF" StrokeThickness="2"
+                                VerticalOptions="Center">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding GoToProfileCommand}" />
+                            </Border.GestureRecognizers>
+                            <Grid>
+                                <Label Text="{Binding Initials}"
+                                       TextColor="{StaticResource Primary}"
+                                       FontFamily="{StaticResource EmphasisFont}"
+                                       FontAttributes="{StaticResource EmphasisAttributes}"
+                                       FontSize="16"
+                                       HorizontalOptions="Center" VerticalOptions="Center"
+                                       IsVisible="{Binding HasNoEmployeePhoto}" />
+                                <Image Source="{Binding EmployeePhoto}"
+                                       WidthRequest="44" HeightRequest="44"
+                                       Aspect="AspectFill" IsVisible="{Binding HasEmployeePhoto}">
+                                    <Image.Clip>
+                                        <EllipseGeometry Center="22,22" RadiusX="22" RadiusY="22" />
+                                    </Image.Clip>
+                                </Image>
                             </Grid>
+                        </Border>
 
-                            <!-- Avatar (ketuk untuk ke Profile) -->
-                            <Border Grid.Column="2" Grid.RowSpan="3"
-                                    WidthRequest="48" HeightRequest="48"
-                                    StrokeShape="RoundRectangle 24"
-                                    BackgroundColor="White"
-                                    Stroke="#4DFFFFFF" StrokeThickness="2"
-                                    VerticalOptions="Center">
-                                <Border.GestureRecognizers>
-                                    <TapGestureRecognizer Command="{Binding GoToProfileCommand}" />
-                                </Border.GestureRecognizers>
-                                <Grid>
-                                    <Label Text="{Binding Initials}"
-                                           TextColor="{StaticResource Primary}"
-                                           FontFamily="{StaticResource EmphasisFont}"
-                                           FontAttributes="{StaticResource EmphasisAttributes}"
-                                           FontSize="16"
-                                           HorizontalOptions="Center" VerticalOptions="Center"
-                                           IsVisible="{Binding HasNoEmployeePhoto}" />
-                                    <Image Source="{Binding EmployeePhoto}"
-                                           WidthRequest="44" HeightRequest="44"
-                                           Aspect="AspectFill" IsVisible="{Binding HasEmployeePhoto}">
-                                        <Image.Clip>
-                                            <EllipseGeometry Center="22,22" RadiusX="22" RadiusY="22" />
-                                        </Image.Clip>
-                                    </Image>
-                                </Grid>
+                        <Label Grid.Column="1" Text="{Binding Greeting}"
+                               TextColor="#DBEAFE" FontSize="12" />
+                        <Label Grid.Column="1" Grid.Row="1" Text="{Binding EmployeeName}"
+                               TextColor="White" FontSize="20"
+                               FontFamily="{StaticResource EmphasisFont}"
+                               FontAttributes="{StaticResource EmphasisAttributes}"
+                               LineBreakMode="TailTruncation" />
+                        <Label Grid.Column="1" Grid.Row="2" Text="{Binding PositionText}"
+                               TextColor="#BFDBFE" FontSize="12"
+                               LineBreakMode="TailTruncation" />
+
+                        <!-- Lonceng notifikasi (paling kanan) -->
+                        <Grid Grid.Column="2" Grid.RowSpan="3"
+                              WidthRequest="44" HeightRequest="44"
+                              VerticalOptions="Center">
+                            <Grid.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding OpenNotificationsCommand}" />
+                            </Grid.GestureRecognizers>
+                            <Border BackgroundColor="#1FFFFFFF"
+                                    Stroke="#33FFFFFF" StrokeThickness="1"
+                                    StrokeShape="RoundRectangle 22">
+                                <Label Text="{x:Static ctl:Icons.Notifications}"
+                                       Style="{StaticResource IconLabel}"
+                                       TextColor="White" FontSize="22" />
+                            </Border>
+                            <Border IsVisible="{Binding HasUnread}"
+                                    BackgroundColor="{StaticResource Danger}"
+                                    StrokeThickness="2" Stroke="#1E3A8A"
+                                    StrokeShape="RoundRectangle 10"
+                                    MinimumWidthRequest="20" HeightRequest="20" Padding="5,0"
+                                    HorizontalOptions="End" VerticalOptions="Start" Margin="0,-4,-4,0">
+                                <Label Text="{Binding UnreadBadgeText}"
+                                       TextColor="White" FontSize="10"
+                                       FontFamily="{StaticResource EmphasisFont}"
+                                       FontAttributes="{StaticResource EmphasisAttributes}"
+                                       HorizontalOptions="Center" VerticalOptions="Center" />
                             </Border>
                         </Grid>
                     </Grid>
-                </Border>
 
-                <!-- 2. HERO CARD: TODAY'S ATTENDANCE (overlap ke header) -->
-                <Border Style="{StaticResource CardBorder}"
-                        Margin="16,-36,16,0"
+                    <!-- Hero Card: Today's Attendance di Row 1–2 (jarak 16dp di bawah jabatan, overlap 28dp ke header biru) -->
+                    <Border Grid.Row="1" Grid.RowSpan="2"
+                            Style="{StaticResource CardBorder}"
+                            Margin="16,0,16,0"
                         Padding="18,16"
                         Stroke="{AppThemeBinding Light=#E2E8F0, Dark=#334155}"
                         StrokeThickness="1">
@@ -190,7 +197,8 @@
                                     VerticalOptions="Center" />
                         </Grid>
                     </VerticalStackLayout>
-                </Border>
+                    </Border>
+                </Grid>
 
                 <!-- 3. PERSETUJUAN TIM (KHUSUS ATASAN) -->
                 <Border Margin="16,0"
@@ -286,69 +294,96 @@
                     </Border>
                 </Grid>
 
-                <!-- 5. ANNOUNCEMENTS -->
-                <Label Text="Announcements"
-                       Style="{StaticResource CardTitle}"
-                       Margin="16,4,16,-4" />
+                <!-- 5. ANNOUNCEMENTS (horizontal scroll + badge pill jumlah data) -->
+                <HorizontalStackLayout Spacing="8" Margin="16,4,16,-4">
+                    <Label Text="Announcements"
+                           Style="{StaticResource CardTitle}"
+                           VerticalOptions="Center" />
+                    <Border IsVisible="{Binding HasAnnouncements}"
+                            StrokeThickness="0"
+                            StrokeShape="RoundRectangle 12"
+                            Padding="10,2"
+                            BackgroundColor="{AppThemeBinding Light=#DBEAFE, Dark=#1E3A8A}"
+                            VerticalOptions="Center">
+                        <Label Text="{Binding AnnouncementCount}"
+                               FontSize="12"
+                               FontFamily="{StaticResource EmphasisFont}"
+                               FontAttributes="{StaticResource EmphasisAttributes}"
+                               TextColor="{AppThemeBinding Light=#1D4ED8, Dark=#93C5FD}"
+                               VerticalTextAlignment="Center" />
+                    </Border>
+                </HorizontalStackLayout>
 
-                <VerticalStackLayout Spacing="12" Margin="16,0"
-                                     BindableLayout.ItemsSource="{Binding Announcements}">
-                    <BindableLayout.ItemTemplate>
-                        <DataTemplate x:DataType="models:Announcement">
+                <ScrollView Orientation="Horizontal" HorizontalScrollBarVisibility="Never">
+                    <HorizontalStackLayout Spacing="12" Padding="16,0"
+                                           BindableLayout.ItemsSource="{Binding Announcements}">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="models:Announcement">
+                                <Border Style="{StaticResource OutlinedCardBorder}"
+                                        Stroke="{AppThemeBinding Light=#E2E8F0, Dark=#334155}"
+                                        WidthRequest="290"
+                                        Padding="16,14">
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer
+                                            Command="{Binding Source={RelativeSource AncestorType={x:Type vm:DashboardViewModel}}, Path=OpenAnnouncementCommand}"
+                                            CommandParameter="{Binding .}" />
+                                    </Border.GestureRecognizers>
+                                    <Grid RowDefinitions="Auto,Auto,*,Auto" RowSpacing="6">
+                                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                                            <Label Text="{x:Static ctl:Icons.Campaign}"
+                                                   Style="{StaticResource IconLabel}"
+                                                   FontSize="18"
+                                                   VerticalOptions="Center" />
+                                            <Label Grid.Column="1" Text="{Binding Title}"
+                                                   Style="{StaticResource CardTitle}"
+                                                   FontSize="15"
+                                                   MaxLines="1"
+                                                   LineBreakMode="TailTruncation"
+                                                   VerticalOptions="Center" />
+                                        </Grid>
+                                        <Label Grid.Row="1" Text="{Binding DateText}"
+                                               Style="{StaticResource MutedCaption}" />
+                                        <Label Grid.Row="2" Text="{Binding Content}"
+                                               MaxLines="3" LineHeight="1.35"
+                                               LineBreakMode="TailTruncation" />
+                                        <Button Grid.Row="3" Text="I've read this"
+                                                CornerRadius="10" HeightRequest="36" FontSize="13"
+                                                Margin="0,4,0,0"
+                                                Style="{StaticResource TonalButton}"
+                                                IsVisible="{Binding CanAcknowledge}"
+                                                Command="{Binding Source={RelativeSource AncestorType={x:Type vm:DashboardViewModel}}, Path=AcknowledgeCommand}"
+                                                CommandParameter="{Binding .}" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+
+                        <BindableLayout.EmptyView>
                             <Border Style="{StaticResource OutlinedCardBorder}"
                                     Stroke="{AppThemeBinding Light=#E2E8F0, Dark=#334155}"
-                                    Padding="16,14">
-                                <Grid RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="6">
-                                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                                    WidthRequest="320"
+                                    Padding="20,18">
+                                <HorizontalStackLayout Spacing="14" VerticalOptions="Center">
+                                    <Border WidthRequest="42" HeightRequest="42"
+                                            StrokeThickness="0" StrokeShape="RoundRectangle 21"
+                                            BackgroundColor="{AppThemeBinding Light=#F1F5F9, Dark=#334155}"
+                                            VerticalOptions="Center">
                                         <Label Text="{x:Static ctl:Icons.Campaign}"
                                                Style="{StaticResource IconLabel}"
-                                               FontSize="18"
-                                               VerticalOptions="Center" />
-                                        <Label Grid.Column="1" Text="{Binding Title}"
-                                               Style="{StaticResource CardTitle}"
-                                               FontSize="15" VerticalOptions="Center" />
-                                    </Grid>
-                                    <Label Grid.Row="1" Text="{Binding DateText}"
-                                           Style="{StaticResource MutedCaption}" />
-                                    <Label Grid.Row="2" Text="{Binding Content}"
-                                           MaxLines="3" LineHeight="1.35"
-                                           LineBreakMode="TailTruncation" />
-                                    <Button Grid.Row="3" Text="I've read this"
-                                            CornerRadius="10" HeightRequest="38" FontSize="13"
-                                            Margin="0,4,0,0"
-                                            Style="{StaticResource TonalButton}"
-                                            IsVisible="{Binding CanAcknowledge}"
-                                            Command="{Binding Source={RelativeSource AncestorType={x:Type vm:DashboardViewModel}}, Path=AcknowledgeCommand}"
-                                            CommandParameter="{Binding .}" />
-                                </Grid>
+                                               TextColor="{AppThemeBinding Light=#64748B, Dark=#94A3B8}"
+                                               FontSize="20" />
+                                    </Border>
+                                    <VerticalStackLayout Spacing="2" VerticalOptions="Center">
+                                        <Label Text="No announcements yet"
+                                               Style="{StaticResource CardTitle}" FontSize="14" />
+                                        <Label Text="Company updates and HR notices will appear here."
+                                               Style="{StaticResource MutedCaption}" FontSize="12" />
+                                    </VerticalStackLayout>
+                                </HorizontalStackLayout>
                             </Border>
-                        </DataTemplate>
-                    </BindableLayout.ItemTemplate>
-
-                    <BindableLayout.EmptyView>
-                        <Border Style="{StaticResource OutlinedCardBorder}"
-                                Stroke="{AppThemeBinding Light=#E2E8F0, Dark=#334155}"
-                                Padding="20,18">
-                            <HorizontalStackLayout Spacing="14" VerticalOptions="Center">
-                                <Border WidthRequest="42" HeightRequest="42"
-                                        StrokeThickness="0" StrokeShape="RoundRectangle 21"
-                                        BackgroundColor="{AppThemeBinding Light=#F1F5F9, Dark=#334155}"
-                                        VerticalOptions="Center">
-                                    <Label Text="{x:Static ctl:Icons.Campaign}"
-                                           Style="{StaticResource IconLabel}"
-                                           TextColor="{AppThemeBinding Light=#64748B, Dark=#94A3B8}"
-                                           FontSize="20" />
-                                </Border>
-                                <VerticalStackLayout Spacing="2" VerticalOptions="Center">
-                                    <Label Text="No announcements yet"
-                                           Style="{StaticResource CardTitle}" FontSize="14" />
-                                    <Label Text="Company updates and HR notices will appear here."
-                                           Style="{StaticResource MutedCaption}" FontSize="12" />
-                                </VerticalStackLayout>
-                            </HorizontalStackLayout>
-                        </Border>
-                    </BindableLayout.EmptyView>
-                </VerticalStackLayout>
+                        </BindableLayout.EmptyView>
+                    </HorizontalStackLayout>
+                </ScrollView>
 
                 <!-- 6. QUICK ACTIONS (kartu putih bersih + ikon semantik) -->
                 <Label Text="Quick Actions"

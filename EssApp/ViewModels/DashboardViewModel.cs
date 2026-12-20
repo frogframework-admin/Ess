@@ -43,7 +43,12 @@ public partial class DashboardViewModel : BaseViewModel
     [NotifyPropertyChangedFor(nameof(HasUnread), nameof(UnreadBadgeText))]
     private int unreadCount;
 
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasAnnouncements))]
+    private int announcementCount;
+
     public bool HasUnread => UnreadCount > 0;
+    public bool HasAnnouncements => AnnouncementCount > 0;
     public bool HasEmployeePhoto => EmployeePhoto is not null;
     public bool HasNoEmployeePhoto => EmployeePhoto is null;
     public string UnreadBadgeText => UnreadCount > 9 ? "9+" : UnreadCount.ToString();
@@ -129,6 +134,7 @@ public partial class DashboardViewModel : BaseViewModel
         Announcements.Clear();
         foreach (var item in newsTask.Result)
             Announcements.Add(item);
+        AnnouncementCount = Announcements.Count;
 
         if (employee.IsManager)
         {
@@ -247,6 +253,13 @@ public partial class DashboardViewModel : BaseViewModel
 
     [RelayCommand]
     private Task GoToWhoIsAwayAsync() => Shell.Current.GoToAsync(AppShell.Routes.WhoIsAway);
+
+    [RelayCommand]
+    private Task OpenAnnouncementAsync(Announcement? announcement) =>
+        announcement is null
+            ? Task.CompletedTask
+            : Shell.Current.GoToAsync(AppShell.Routes.AnnouncementDetail,
+                new Dictionary<string, object> { ["Announcement"] = announcement });
 
     [RelayCommand]
     private async Task AcknowledgeAsync(Announcement? announcement)
