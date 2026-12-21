@@ -29,7 +29,7 @@ public partial class ScheduleViewModel : BaseViewModel
     {
         var items = await _api.GetScheduleAsync(SelectedMonth);
         Days.Clear();
-        foreach (var d in items) Days.Add(d);
+        foreach (var d in items.OrderByDescending(d => d.Date)) Days.Add(d);
     }
 
     [RelayCommand]

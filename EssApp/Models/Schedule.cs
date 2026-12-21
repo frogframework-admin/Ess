@@ -34,6 +34,7 @@ public class ScheduleDay
 
     [JsonIgnore] public bool HasTime => !string.IsNullOrEmpty(TimeText);
     [JsonIgnore] public bool IsWork => Kind == ScheduleKind.Work;
+    [JsonIgnore] public bool IsOffOrHoliday => Kind == ScheduleKind.Rest || Kind == ScheduleKind.Holiday || IsPublicHoliday;
 }
 
 public enum PreferenceKind { Prefer, Avoid, Unavailable }
