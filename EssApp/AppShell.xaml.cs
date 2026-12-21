@@ -46,6 +46,8 @@ public partial class AppShell : Shell
         public const string AnnouncementDetail = "announcementdetail";
     }
 
+    private bool _isExitPromptOpen;
+
     public AppShell()
     {
         InitializeComponent();
@@ -85,5 +87,35 @@ public partial class AppShell : Shell
         Routing.RegisterRoute(Routes.AttendanceDetail, typeof(AttendanceDetailPage));
         Routing.RegisterRoute(Routes.DocumentSheet, typeof(DocumentSheetPage));
         Routing.RegisterRoute(Routes.AnnouncementDetail, typeof(AnnouncementDetailPage));
+    }
+
+    protected override bool OnBackButtonPressed()
+    {
+        if (base.OnBackButtonPressed())
+            return true;
+
+        if (!_isExitPromptOpen)
+        {
+            _isExitPromptOpen = true;
+            MainThread.BeginInvokeOnMainThread(async () =>
+            {
+                try
+                {
+                    var exit = await DisplayAlertAsync(
+                        "Exit App",
+                        "Are you sure you want to exit this application?",
+                        "Exit",
+                        "Cancel");
+                    if (exit)
+                        Application.Current?.Quit();
+                }
+                finally
+                {
+                    _isExitPromptOpen = false;
+                }
+            });
+        }
+
+        return true;
     }
 }
