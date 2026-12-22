@@ -955,10 +955,20 @@ public class MockEssApiService : IEssApiService
                     PublishedAt = today.AddDays(-12) }
         }.Select(a =>
         {
+            a.Name = $"ANN-{DateTime.Today.Year}-{a.Id:D5}";
+            a.Owner = "hr01";
+            a.AudienceLabel = "All employees";
             a.RequireAcknowledgment = a.Id == 3;
             a.Acknowledged = _acknowledged.Contains((Me.Id, a.Id));
             return a;
         }).ToList();
+    }
+
+    public async Task<Announcement> GetAnnouncementDetailAsync(int id)
+    {
+        var list = await GetAnnouncementsAsync();
+        return list.FirstOrDefault(a => a.Id == id)
+            ?? throw new InvalidOperationException("Announcement not found.");
     }
 
     public async Task AcknowledgeAnnouncementAsync(int id)

@@ -341,9 +341,18 @@
                                                    LineBreakMode="TailTruncation"
                                                    VerticalOptions="Center" />
                                         </Grid>
-                                        <Label Grid.Row="1" Text="{Binding DateText}"
-                                               Style="{StaticResource MutedCaption}" />
-                                        <Label Grid.Row="2" Text="{Binding Content}"
+                                        <HorizontalStackLayout Grid.Row="1" Spacing="8">
+                                            <Label Text="{Binding DateRangeText}"
+                                                   Style="{StaticResource MutedCaption}"
+                                                   VerticalOptions="Center" />
+                                            <Label Text="{x:Static ctl:Icons.Description}"
+                                                   Style="{StaticResource IconLabel}"
+                                                   FontSize="14"
+                                                   TextColor="{StaticResource Primary}"
+                                                   IsVisible="{Binding HasAttachment}"
+                                                   VerticalOptions="Center" />
+                                        </HorizontalStackLayout>
+                                        <Label Grid.Row="2" Text="{Binding PreviewText}"
                                                MaxLines="3" LineHeight="1.35"
                                                LineBreakMode="TailTruncation" />
                                         <Button Grid.Row="3" Text="I've read this"

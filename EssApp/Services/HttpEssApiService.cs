@@ -1350,26 +1350,62 @@ public class HttpEssApiService : IEssApiService
         return path;
     }
 
-    /// <summary>Belum ada endpoint pengumuman di ESS v1.</summary>
     public async Task<IReadOnlyList<Announcement>> GetAnnouncementsAsync()
     {
         var res = await SendAsync<FrogAnnouncementsResponse>(HttpMethod.Get, "api/ess/v1/announcements");
-        return res.Items.Select(a =>
-        {
-            var id = StableId(a.Name);
-            _announcementNameById[id] = a.Name;
-            _ = DateTime.TryParse(a.PublishFrom, CultureInfo.InvariantCulture, DateTimeStyles.None, out var from);
-            return new Announcement
-            {
-                Id = id,
-                Title = a.Title ?? string.Empty,
-                Content = a.Body ?? string.Empty,
-                PublishedAt = from == default ? DateTime.Today : from,
-                RequireAcknowledgment = a.RequireAcknowledgment,
-                Acknowledged = a.Acknowledged
-            };
-        }).ToList();
+        return res.Items.Select(MapAnnouncement).ToList();
     }
+
+    public async Task<Announcement> GetAnnouncementDetailAsync(int id)
+    {
+        if (!_announcementNameById.ContainsKey(id)) await GetAnnouncementsAsync();
+        if (!_announcementNameById.TryGetValue(id, out var name))
+            throw new InvalidOperationException("Pengumuman tidak ditemukan.");
+        var dto = await SendAsync<FrogAnnouncementItem>(HttpMethod.Get, $"api/ess/v1/announcements/{Uri.EscapeDataString(name)}");
+        return MapAnnouncement(dto);
+    }
+
+    private Announcement MapAnnouncement(FrogAnnouncementItem a)
+    {
+        var id = StableId(a.Name);
+        _announcementNameById[id] = a.Name;
+        _ = DateTime.TryParse(a.PublishFrom, CultureInfo.InvariantCulture, DateTimeStyles.None, out var from);
+        DateTime? to = DateTime.TryParse(a.PublishTo, CultureInfo.InvariantCulture, DateTimeStyles.None, out var parsedTo)
+            ? parsedTo
+            : null;
+
+        return new Announcement
+        {
+            Id = id,
+            Name = a.Name,
+            Title = a.Title ?? string.Empty,
+            Content = a.Body ?? string.Empty,
+            Excerpt = a.Excerpt ?? string.Empty,
+            PublishedAt = from == default ? DateTime.Today : from,
+            PublishTo = to,
+            Owner = a.Owner,
+            AudienceLabel = a.AudienceLabel,
+            RequireAcknowledgment = a.RequireAcknowledgment,
+            Acknowledged = a.Acknowledged,
+            BannerImageUrl = a.BannerImageUrl ?? a.BannerImage?.Url,
+            BannerImage = a.BannerImage is null ? null : MapAnnouncementMedia(a.BannerImage),
+            HasAttachment = a.HasAttachment,
+            Images = a.Images.Select(MapAnnouncementMedia).ToList(),
+            Documents = a.Documents.Select(MapAnnouncementMedia).ToList(),
+            Attachments = a.Attachments.Select(MapAnnouncementMedia).ToList()
+        };
+    }
+
+    private static AnnouncementMedia MapAnnouncementMedia(FrogAnnouncementMediaItem m) => new()
+    {
+        Id = m.Id ?? string.Empty,
+        Source = m.Source ?? string.Empty,
+        FileName = m.FileName ?? "Attachment",
+        ContentType = m.ContentType ?? string.Empty,
+        Size = m.Size,
+        Url = m.Url ?? string.Empty,
+        DownloadUrl = m.DownloadUrl ?? string.Empty
+    };
 
     public async Task AcknowledgeAnnouncementAsync(int id)
     {
@@ -2196,9 +2232,30 @@ public class HttpEssApiService : IEssApiService
         public string Name { get; set; } = string.Empty;
         public string? Title { get; set; }
         public string? Body { get; set; }
+        public string? Excerpt { get; set; }
         public string? PublishFrom { get; set; }
+        public string? PublishTo { get; set; }
+        public string? Owner { get; set; }
+        public string? AudienceLabel { get; set; }
         public bool RequireAcknowledgment { get; set; }
         public bool Acknowledged { get; set; }
+        public string? BannerImageUrl { get; set; }
+        public FrogAnnouncementMediaItem? BannerImage { get; set; }
+        public bool HasAttachment { get; set; }
+        public List<FrogAnnouncementMediaItem> Images { get; set; } = [];
+        public List<FrogAnnouncementMediaItem> Documents { get; set; } = [];
+        public List<FrogAnnouncementMediaItem> Attachments { get; set; } = [];
+    }
+
+    private sealed class FrogAnnouncementMediaItem
+    {
+        public string? Id { get; set; }
+        public string? Source { get; set; }
+        public string? FileName { get; set; }
+        public string? ContentType { get; set; }
+        public long Size { get; set; }
+        public string? Url { get; set; }
+        public string? DownloadUrl { get; set; }
     }
 
     private sealed class FrogGoalsResponse

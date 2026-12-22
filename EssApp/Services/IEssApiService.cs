@@ -74,6 +74,7 @@ public interface IEssApiService
     Task<string> DownloadPayslipPdfAsync(Payslip payslip);
 
     Task<IReadOnlyList<Announcement>> GetAnnouncementsAsync();
+    Task<Announcement> GetAnnouncementDetailAsync(int id);
     Task AcknowledgeAnnouncementAsync(int id);
 
     // Persetujuan lain (lembur, koreksi absensi, tukar shift, dsb.) untuk atasan

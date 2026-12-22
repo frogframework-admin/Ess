@@ -2,6 +2,7 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:vm="clr-namespace:EssApp.ViewModels"
+             xmlns:models="clr-namespace:EssApp.Models"
              xmlns:ctl="clr-namespace:EssApp.Controls"
              x:Class="EssApp.Views.AnnouncementDetailPage"
              x:DataType="vm:AnnouncementDetailViewModel"
@@ -10,46 +11,41 @@
     <ScrollView>
         <VerticalStackLayout Padding="16" Spacing="16">
 
+            <!-- Optional Banner Image -->
+            <Border IsVisible="{Binding HasBannerImage}"
+                    StrokeThickness="0"
+                    StrokeShape="RoundRectangle 16"
+                    Padding="0">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding OpenBannerCommand}" />
+                </Border.GestureRecognizers>
+                <Image Source="{Binding BannerImageSource}"
+                       Aspect="AspectFill"
+                       HeightRequest="190" />
+            </Border>
+
             <!-- Header -->
             <Border Style="{StaticResource CardBorder}"
                     Stroke="{AppThemeBinding Light=#E2E8F0, Dark=#334155}"
                     StrokeThickness="1"
                     Padding="18,16">
                 <VerticalStackLayout Spacing="10">
-                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
-                        <Border WidthRequest="42" HeightRequest="42"
-                                StrokeThickness="0" StrokeShape="RoundRectangle 12"
-                                BackgroundColor="{AppThemeBinding Light=#EFF6FF, Dark=#1E3A8A}"
-                                VerticalOptions="Start">
-                            <Label Text="{x:Static ctl:Icons.Campaign}"
-                                   Style="{StaticResource IconLabel}"
-                                   TextColor="{AppThemeBinding Light=#1D4ED8, Dark=#93C5FD}"
-                                   FontSize="22" />
-                        </Border>
-                        <VerticalStackLayout Grid.Column="1" Spacing="4">
-                            <Label Text="{Binding Announcement.Title}"
-                                   Style="{StaticResource CardTitle}"
-                                   FontSize="18" />
-                            <Label Text="{Binding Announcement.DateText}"
-                                   Style="{StaticResource MutedCaption}"
-                                   FontSize="12" />
-                        </VerticalStackLayout>
-                    </Grid>
-
-                    <!-- Status Pill -->
-                    <HorizontalStackLayout Spacing="8">
+                    <!-- Badges: Acknowledgment + Audience -->
+                    <FlexLayout Wrap="Wrap" Direction="Row" AlignItems="Center">
                         <Border IsVisible="{Binding CanAcknowledge}"
+                                Margin="0,0,8,4"
                                 StrokeThickness="0"
                                 StrokeShape="RoundRectangle 12"
                                 Padding="10,4"
                                 BackgroundColor="{AppThemeBinding Light=#FEF3C7, Dark=#78350F}">
-                            <Label Text="Action Required"
+                            <Label Text="Mandatory read"
                                    FontSize="11"
                                    FontFamily="{StaticResource EmphasisFont}"
                                    FontAttributes="{StaticResource EmphasisAttributes}"
                                    TextColor="{AppThemeBinding Light=#B45309, Dark=#FCD34D}" />
                         </Border>
                         <Border IsVisible="{Binding IsAcknowledged}"
+                                Margin="0,0,8,4"
                                 StrokeThickness="0"
                                 StrokeShape="RoundRectangle 12"
                                 Padding="10,4"
@@ -60,18 +56,120 @@
                                    FontAttributes="{StaticResource EmphasisAttributes}"
                                    TextColor="{AppThemeBinding Light=#166534, Dark=#86EFAC}" />
                         </Border>
+                        <Border IsVisible="{Binding HasAudience}"
+                                Margin="0,0,0,4"
+                                StrokeThickness="0"
+                                StrokeShape="RoundRectangle 12"
+                                Padding="10,4"
+                                BackgroundColor="{AppThemeBinding Light=#EFF6FF, Dark=#1E3A8A}">
+                            <Label Text="{Binding Announcement.AudienceLabel}"
+                                   FontSize="11"
+                                   FontFamily="{StaticResource EmphasisFont}"
+                                   FontAttributes="{StaticResource EmphasisAttributes}"
+                                   TextColor="{AppThemeBinding Light=#1D4ED8, Dark=#93C5FD}" />
+                        </Border>
+                    </FlexLayout>
+
+                    <Label Text="{Binding Announcement.Title}"
+                           Style="{StaticResource CardTitle}"
+                           FontSize="19" />
+
+                    <HorizontalStackLayout Spacing="14">
+                        <Label Text="{Binding Announcement.DateRangeText}"
+                               Style="{StaticResource MutedCaption}"
+                               FontSize="12" />
+                        <Label Text="{Binding Announcement.Owner, StringFormat='By {0}'}"
+                               Style="{StaticResource MutedCaption}"
+                               FontSize="12"
+                               IsVisible="{Binding HasOwner}" />
                     </HorizontalStackLayout>
                 </VerticalStackLayout>
             </Border>
 
-            <!-- Content -->
+            <!-- Rich HTML Content -->
             <Border Style="{StaticResource OutlinedCardBorder}"
                     Stroke="{AppThemeBinding Light=#E2E8F0, Dark=#334155}"
                     Padding="18,16">
                 <Label Text="{Binding Announcement.Content}"
+                       TextType="Html"
                        FontSize="15"
-                       LineHeight="1.45" />
+                       LineHeight="1.45"
+                       TextColor="{AppThemeBinding Light={StaticResource OnSurfaceLight}, Dark={StaticResource OnSurfaceDark}}" />
             </Border>
+
+            <!-- Additional Images -->
+            <VerticalStackLayout Spacing="8" IsVisible="{Binding HasExtraImages}">
+                <Label Text="Images" Style="{StaticResource CardTitle}" FontSize="15" />
+                <ScrollView Orientation="Horizontal" HorizontalScrollBarVisibility="Never">
+                    <HorizontalStackLayout Spacing="10"
+                                           BindableLayout.ItemsSource="{Binding ExtraImages}">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="vm:AnnouncementImagePreview">
+                                <Border Stroke="{AppThemeBinding Light=#E2E8F0, Dark=#334155}"
+                                        StrokeThickness="1"
+                                        StrokeShape="RoundRectangle 12"
+                                        Padding="0"
+                                        WidthRequest="150"
+                                        HeightRequest="110">
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer
+                                            Command="{Binding Source={RelativeSource AncestorType={x:Type vm:AnnouncementDetailViewModel}}, Path=OpenImagePreviewCommand}"
+                                            CommandParameter="{Binding .}" />
+                                    </Border.GestureRecognizers>
+                                    <Image Source="{Binding Source}" Aspect="AspectFill" />
+                                </Border>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </HorizontalStackLayout>
+                </ScrollView>
+            </VerticalStackLayout>
+
+            <!-- Documents / Attachments -->
+            <VerticalStackLayout Spacing="8" IsVisible="{Binding HasDocuments}">
+                <Label Text="Attachments" Style="{StaticResource CardTitle}" FontSize="15" />
+                <VerticalStackLayout Spacing="8"
+                                     BindableLayout.ItemsSource="{Binding Announcement.Documents}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="models:AnnouncementMedia">
+                            <Border Style="{StaticResource OutlinedCardBorder}"
+                                    Stroke="{AppThemeBinding Light=#E2E8F0, Dark=#334155}"
+                                    Padding="14,12">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer
+                                        Command="{Binding Source={RelativeSource AncestorType={x:Type vm:AnnouncementDetailViewModel}}, Path=OpenMediaCommand}"
+                                        CommandParameter="{Binding .}" />
+                                </Border.GestureRecognizers>
+                                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                                    <Border WidthRequest="38" HeightRequest="38"
+                                            StrokeThickness="0" StrokeShape="RoundRectangle 10"
+                                            BackgroundColor="{AppThemeBinding Light=#EFF6FF, Dark=#1E3A8A}"
+                                            VerticalOptions="Center">
+                                        <Label Text="{x:Static ctl:Icons.Description}"
+                                               Style="{StaticResource IconLabel}"
+                                               TextColor="{AppThemeBinding Light=#1D4ED8, Dark=#93C5FD}"
+                                               FontSize="20" />
+                                    </Border>
+                                    <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                                        <Label Text="{Binding FileName}"
+                                               Style="{StaticResource CardTitle}"
+                                               FontSize="14"
+                                               LineBreakMode="TailTruncation" />
+                                        <Label Text="{Binding SizeText}"
+                                               Style="{StaticResource MutedCaption}"
+                                               FontSize="12" />
+                                    </VerticalStackLayout>
+                                    <Label Grid.Column="2"
+                                           Text="{x:Static ctl:Icons.ChevronRight}"
+                                           Style="{StaticResource IconLabel}"
+                                           TextColor="{StaticResource TextSecondary}"
+                                           FontSize="20"
+                                           VerticalOptions="Center" />
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+            </VerticalStackLayout>
 
             <!-- Acknowledge Button -->
             <Button Text="I've read this"

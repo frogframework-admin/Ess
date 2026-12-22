@@ -1,4 +1,6 @@
+using System.Net;
 using System.Text.Json.Serialization;
+using System.Text.RegularExpressions;
 
 namespace EssApp.Models;
 
@@ -53,19 +55,74 @@ public class AuthResult
     public Employee Employee { get; set; } = new();
 }
 
+public class AnnouncementMedia
+{
+    public string Id { get; set; } = string.Empty;
+    public string Source { get; set; } = string.Empty;
+    public string FileName { get; set; } = string.Empty;
+    public string ContentType { get; set; } = string.Empty;
+    public long Size { get; set; }
+    public string Url { get; set; } = string.Empty;
+    public string DownloadUrl { get; set; } = string.Empty;
+
+    [JsonIgnore]
+    public string SizeText => Size switch
+    {
+        < 1024 => $"{Size} B",
+        < 1024 * 1024 => $"{Size / 1024.0:0.#} KB",
+        _ => $"{Size / (1024.0 * 1024.0):0.##} MB"
+    };
+}
+
 public class Announcement
 {
+    private static readonly Regex HtmlTagRegex = new("<[^>]+>", RegexOptions.Compiled);
+    private static readonly Regex WhitespaceRegex = new(@"\s+", RegexOptions.Compiled);
+
     public int Id { get; set; }
+    public string Name { get; set; } = string.Empty;
     public string Title { get; set; } = string.Empty;
     public string Content { get; set; } = string.Empty;
+    public string Excerpt { get; set; } = string.Empty;
     public DateTime PublishedAt { get; set; }
+    public DateTime? PublishTo { get; set; }
+    public string? Owner { get; set; }
+    public string? AudienceLabel { get; set; }
     public bool RequireAcknowledgment { get; set; }
     public bool Acknowledged { get; set; }
+    public string? BannerImageUrl { get; set; }
+    public AnnouncementMedia? BannerImage { get; set; }
+    public bool HasAttachment { get; set; }
+    public List<AnnouncementMedia> Images { get; set; } = new();
+    public List<AnnouncementMedia> Documents { get; set; } = new();
+    public List<AnnouncementMedia> Attachments { get; set; } = new();
 
     [JsonIgnore] public bool CanAcknowledge => RequireAcknowledgment && !Acknowledged;
+    [JsonIgnore] public bool HasBanner => !string.IsNullOrWhiteSpace(BannerImageUrl);
+    [JsonIgnore] public bool HasOwner => !string.IsNullOrWhiteSpace(Owner);
+    [JsonIgnore] public bool HasAudience => !string.IsNullOrWhiteSpace(AudienceLabel);
+    [JsonIgnore] public bool HasDocuments => Documents.Count > 0;
+    [JsonIgnore] public bool HasAttachments => Attachments.Count > 0;
 
     [JsonIgnore]
     public string DateText => PublishedAt.ToString("dd MMMM yyyy");
+
+    [JsonIgnore]
+    public string DateRangeText => PublishTo is { } to && to.Date >= PublishedAt.Date
+        ? $"{PublishedAt:dd MMM yyyy} – {to:dd MMM yyyy}"
+        : DateText;
+
+    [JsonIgnore]
+    public string PreviewText
+    {
+        get
+        {
+            if (!string.IsNullOrWhiteSpace(Excerpt)) return Excerpt;
+            if (string.IsNullOrWhiteSpace(Content)) return string.Empty;
+            var plain = WebUtility.HtmlDecode(HtmlTagRegex.Replace(Content, " "));
+            return WhitespaceRegex.Replace(plain, " ").Trim();
+        }
+    }
 }
 
 public class Subordinate
